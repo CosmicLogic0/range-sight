@@ -59,7 +59,7 @@ Draw outlines as clean lines, as particles, or both. Choose the particle type (d
 ### 📊 HUD panel
 Press **Numpad 9** for a small panel that lists which ranges are on, how many are nearby and the nearest one. Put it in any corner, move it, resize it, make it see-through, hide its background, pick which lines show, or switch to compact mode.
 
-![The HUD page with the HUD panel showing](https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/gallery/mod-settings-hud.jpg)
+![The HUD panel in the top-left corner](https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/gallery/mod-hud.jpg)
 
 ### 🔧 Behavior
 Set how far Range Sight looks, how often it updates, the most outlines to draw, chat messages on or off, and click sounds with a volume. Every key can be changed in Controls.

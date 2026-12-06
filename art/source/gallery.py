@@ -220,13 +220,14 @@ def versions(plugin=False):
     if plugin:
         im = title(im, 'One jar for every Paper version', 'Drop it in plugins/ with LogicLib Plugin. Players install nothing.')
     else:
-        im = title(im, 'Every version, Forge and NeoForge', 'Pick the file for your version on the Files tab.')
+        im = title(im, 'Every version: Forge, NeoForge and Fabric', 'Pick the file for your version and loader on the Files tab.')
     d = ImageDraw.Draw(im)
     vers = ['1.12.2', '1.16.5', '1.18.2', '1.19.2', '1.20.1', '1.21.1', '1.21.11', '26.1', '26.2', '26.3']
-    cols = [('Paper', vers)] if plugin else [('Forge', vers), ('NeoForge', ['1.20.1', '1.21.1', '1.21.11', '26.1', '26.2', '26.3'])]
+    cols = [('Paper', vers)] if plugin else [('Forge', vers), ('NeoForge', ['1.20.1', '1.21.1', '1.21.11', '26.1', '26.2', '26.3']),
+                                             ('Fabric', vers[1:])]
     x0 = 140 * S
     for ci, (loader, vs) in enumerate(cols):
-        y = (280 + ci * 330) * S
+        y = ((280 + ci * 330) if plugin else (250 + ci * 245)) * S
         d.text((x0, y), loader, font=f(B.FB, 48), fill=WHITE, anchor='ls')
         x = x0
         y += 40 * S

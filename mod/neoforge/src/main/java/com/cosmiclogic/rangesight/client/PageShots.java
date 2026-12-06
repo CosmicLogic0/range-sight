@@ -232,6 +232,7 @@ final class PageShots {
             view(mc, beacon.offset(-40, 15, -46), beacon.offset(2, -4, 6));
             mc.options.hideGui = false;
             mc.setScreen(new SettingsScreen(null));
+            parkMouse(mc);
             return 20;
         });
         STEPS.add(mc -> save(mc, "mod-settings"));
@@ -240,17 +241,19 @@ final class PageShots {
             RangeClient.config().applyPreset("colorblind");
             RangeClient.rescanNow();
             mc.setScreen(new SettingsScreen(null, "colors"));
+            parkMouse(mc);
             return 20;
         });
         STEPS.add(mc -> save(mc, "mod-settings-colors"));
+        // the HUD panel (numpad 9) over the world, with the default colors
         STEPS.add(mc -> {
             RangeClient.config().applyPreset("default");
             RangeClient.config().hudEnabled = true;
+            mc.setScreen(new HoldScreen());
             RangeClient.rescanNow();
-            mc.setScreen(new SettingsScreen(null, "hud"));
-            return 20;
+            return 30;
         });
-        STEPS.add(mc -> save(mc, "mod-settings-hud"));
+        STEPS.add(mc -> save(mc, "mod-hud"));
         STEPS.add(mc -> {
             RangeClient.config().hudEnabled = false;
             return 1;
@@ -399,7 +402,7 @@ final class PageShots {
         });
         STEPS.add(mc -> save(mc, "plugin-settings-menu"));
         STEPS.add(mc -> {
-            mc.setScreen(null);
+            mc.setScreen(new HoldScreen());   // not null: a closed screen ends the test run
             mc.options.guiScale().set(0);
             mc.resizeDisplay();
             command(mc, "range set preset colorblind");
@@ -477,6 +480,19 @@ final class PageShots {
             mc.player.getAbilities().flying = true;
             mc.player.onUpdateAbilities();
             command(mc, String.format(Locale.ROOT, "tp @s %.1f %.1f %.1f %.1f %.1f", x, y, z, yaw, pitch));
+        }
+    }
+
+    /** Moves the mouse to the top-left corner so no button is hovered (no tooltip in the picture). */
+    private static void parkMouse(Minecraft mc) {
+        try {
+            for (String f : new String[]{"xpos", "ypos"}) {
+                java.lang.reflect.Field field = net.minecraft.client.MouseHandler.class.getDeclaredField(f);
+                field.setAccessible(true);
+                field.setDouble(mc.mouseHandler, 1.0);
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            RangeSight.LOG.warn("Range Sight page shots: could not move the mouse ({})", e.toString());
         }
     }
 

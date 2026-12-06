@@ -61,9 +61,19 @@
    "Press Numpad 1-7 to switch a range; a message above the hotbar confirms it."
   ],
   [
+   "mod-hud",
+   "HUD panel (Numpad 9)",
+   "Which ranges are on, how many are near and the nearest one. Any corner, size and see-through level."
+  ],
+  [
    "mod-settings",
-   "Settings screen",
-   "Numpad . opens it: every range on or off, its color, line width and search distance."
+   "Settings: five pages, live preview",
+   "Ranges, Colors, Look, HUD and Behavior. Open with Numpad . or Config in the mod list."
+  ],
+  [
+   "mod-settings-colors",
+   "Color-blind friendly colors",
+   "Pick a preset (Default, Color-blind friendly, High contrast) or type any hex color."
   ],
   [
    "mod-key-binds",
@@ -72,8 +82,8 @@
   ],
   [
    "m06-versions",
-   "Every version, Forge and NeoForge",
-   "Minecraft 1.12.2 to 26.3, every file tested automatically."
+   "Every version: Forge, NeoForge and Fabric",
+   "Forge 1.12.2 to 26.3, NeoForge 1.20.1 to 26.3, Fabric 1.16.5 to 26.3. Every file tested in a real game."
   ]
  ],
  "plugin": [
@@ -121,6 +131,16 @@
    "plugin-chat-all",
    "Clear chat messages",
    "Every /range command answers in chat."
+  ],
+  [
+   "plugin-settings-menu",
+   "/range settings",
+   "Each player picks their own colors, particles, spacing and more from a clickable chat menu."
+  ],
+  [
+   "plugin-colorblind",
+   "Color-blind friendly preset",
+   "One click in /range settings switches every range to colors that are easy to tell apart."
   ],
   [
    "p03-only-you",
