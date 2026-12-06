@@ -19,7 +19,8 @@ final class TestHooks {
     }
 
     static void runCommand(MinecraftServer server, String command) {
-        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command);
+        // On the server thread: running it from the render thread races the server tick (crashed Fabric 1.20.1).
+        server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command));
     }
 
     private static final class Hold extends Screen {
