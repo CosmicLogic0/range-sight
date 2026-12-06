@@ -30,7 +30,7 @@ dependencies {
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-    if (java8) { annotationProcessor 'com.pkware.jabel:jabel-javac-plugin:1.0.1-1'; compileOnly 'com.pkware.jabel:jabel-javac-plugin:1.0.1-1' }
+    if (java8) { annotationProcessor 'com.pkware.jabel:jabel-javac-plugin:1.0.1-1' }   // processor path only, so the stubs don't load it
 }
 // Mod Menu's two API interfaces, compiled against but never shipped: Mod Menu itself is optional.
 // (stubs see the normal compile classpath, main sees the stubs; wiring them the other way round is a task cycle)
@@ -44,10 +44,13 @@ tasks.register('rsSources', Sync) {
     from('src/java')
     from("src/client-${band}/java")
     if (mcv != '1.21.1') {
-        from("../legacy/src/v/${mcv}/java") { exclude '**/HudHook.java' }   // HudHook = Forge's HUD event
+        from("../legacy/src/v/${mcv}/java")
         from('../legacy/shared/java')
     }
     from('../common/src/main/java')
+    // HudHook = Forge's HUD event (legacy 1.19.2/1.20.1). Excluded for the whole task: a from(...) { } block would be a
+    // child spec, copied after the plain from()s, so the shared copies would win over the version's own files.
+    exclude '**/HudHook.java'
     into gen
     inputs.property 'mc', mcv
 }

@@ -273,7 +273,7 @@ public final class SettingsCheck {
         });
         add(15, p -> check(p, p.particles() == savedA, "particles were still made with look = lines"));
         // HUD: drawn when on, in every corner, compact, background, scale.
-        add(5, p -> {
+        add(40, p -> {   // 2 seconds: with a screen open and software rendering, frames can be slow
             p.config().set(set("hud.enabled"), "true");
             mark = p.hudFrames();
         });
@@ -440,8 +440,9 @@ public final class SettingsCheck {
 
     /** Every piece of the HUD lies inside the screen. */
     private static boolean inside(Probe p, RangeConfig c) {
-        float s = HudLayout.scale(c);
-        for (HudLayout.Op op : p.hudOps()) {
+        List<HudLayout.Op> ops = p.hudOps();
+        float s = HudLayout.scale(c);   // after the layout: a HUD too big for the screen is drawn smaller
+        for (HudLayout.Op op : ops) {
             int x2 = op.isText() ? op.x1 : op.x2;
             int y2 = op.isText() ? op.y1 : op.y2;
             if (op.x1 * s < -1 || op.y1 * s < -1 || x2 * s > p.guiWidth() + 1 || y2 * s > p.guiHeight() + 1) {
