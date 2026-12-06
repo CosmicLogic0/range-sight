@@ -1,0 +1,44 @@
+name: probe
+on:
+  push:
+    branches: [probe]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { dir: mod, java: 21, task: ":forge:compileJava", name: forge-1.21.1 }
+          - { dir: mod/v26/neoforge, java: 25, task: compileJava, args: "-Pminecraft_version=26.3 -Pneo_version=26.3.0.115", name: neo-26.3 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "${{ matrix.java }}" }
+      - name: Resolve
+        working-directory: ${{ matrix.dir }}
+        run: |
+          chmod +x gradlew
+          ./gradlew ${{ matrix.task }} --no-daemon ${{ matrix.args }} > /tmp/b.log 2>&1 || true
+          grep -E "error:" -A2 /tmp/b.log | head -20; tail -3 /tmp/b.log
+      - name: javap
+        run: |
+          set +e +o pipefail
+          ALL=$(find ~/.gradle ${{ matrix.dir }} -name "*.jar" -size +1M 2>/dev/null)
+          MC=""; LOADER=""
+          for j in $ALL; do
+            L=$(unzip -Z1 "$j" 2>/dev/null)
+            echo "$L" | grep -q "^net/minecraft/client/Options.class$" && [ -z "$MC" ] && MC="$j"
+            echo "$L" | grep -qE "^net/minecraftforge/client/event/" && LOADER="$LOADER $j"
+          done
+          echo "MC=$MC"; echo "LOADER=$LOADER"
+          javap -cp "$MC" -p net.minecraft.client.Options 2>&1 | grep -iE "hide|hidden|gui" | head
+          javap -cp "$MC" -p net.minecraft.client.gui.Gui 2>&1 | grep -iE "hide|hidden|screen\(" | head
+          javap -cp "$MC" -p net.minecraft.client.Minecraft 2>&1 | grep -iE "hide|hidden|gui" | head
+          for j in $LOADER; do
+            case "$j" in *sources*|*javadoc*) continue;; esac
+            echo "#### $j"; unzip -Z1 "$j" | grep -E "client/event/[A-Za-z]*Gui[A-Za-z$]*\.class|Overlay[A-Za-z$]*\.class|LayeredDraw|ForgeLayer" | head -40
+            for c in 'net.minecraftforge.client.event.AddGuiOverlayLayersEvent' 'net.minecraftforge.client.event.RenderGuiOverlayEvent$Post' 'net.minecraftforge.client.event.CustomizeGuiOverlayEvent'; do javap -cp "$j:$MC" "$c" 2>/dev/null | head -20 | sed "s/^/[$c] /"; done
+          done
+          true
