@@ -1,0 +1,67 @@
+// Range Sight for Fabric on Minecraft 26.x (26.1.2, 26.2, 26.3). 26.x is unobfuscated, so this uses Loom's non-remapping
+// plugin (no mappings, no modImplementation). Build setup copied from CosmicLogic0/logiclib ports/fabric-26.
+// Sources, first copy of a file wins: this glue, the Forge 26 world render mixin (26.1 has its own copy, and its own
+// Screens), the entry points shared with ../fabric, the 26.x versions of the version-specific files, the shared code.
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+def mcv = project.minecraft_version as String
+def is261 = mcv.startsWith('26.1')
+version = project.mod_version
+group = 'com.cosmiclogic.rangesight'
+base { archivesName = "rangesight-fabric-${mcv}" }
+println "Range Sight (Fabric): Minecraft ${mcv}, loader ${project.loader_version}, Fabric API ${project.fabric_api_version}, Java 25"
+
+sourceSets { stubs }
+dependencies {
+    minecraft "com.mojang:minecraft:${mcv}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    compileOnly sourceSets.stubs.output
+}
+sourceSets.stubs.compileClasspath += sourceSets.main.compileClasspath
+sourceSets.stubs.java.srcDirs = ['../fabric/src/stubs']
+
+def gen = layout.buildDirectory.dir('gen-src'), res = layout.buildDirectory.dir('gen-res')
+tasks.register('rsSources', Sync) {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from('src/java')
+    if (is261) from('../v26/forge/src/java-26.1')                       // Screens + the 26.1 mixin
+    from('../v26/forge/src/java') { include '**/mixin/**' }
+    from('../fabric/src/java')
+    from('../v26/common/java')
+    from('../common/src/main/java')
+    into gen
+    inputs.property 'mc', mcv
+}
+def mcdep = project.findProperty('mc_dep') ?: mcv
+def props = ['version': project.mod_version, 'mcdep': mcdep, 'java': 25, 'mixinJava': 'JAVA_21', 'fabricApiId': 'fabric-api',
+             'mixins': '"mixins": ["rangesight.mixins.json"],']
+tasks.register('rsResources', Sync) {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from('../fabric/src/res')
+    from('../common/src/main/resources') { exclude 'pack.mcmeta' }
+    into res
+    inputs.properties props
+    filesMatching(['fabric.mod.json', 'rangesight.mixins.json']) { expand props }
+}
+sourceSets.main.java.srcDirs = [gen]
+sourceSets.main.resources.srcDirs = [res]
+compileJava.dependsOn rsSources
+processResources.dependsOn rsResources
+tasks.matching { it.name == 'sourcesJar' }.configureEach { dependsOn rsSources, rsResources }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.release = 25 }
+java { sourceCompatibility = JavaVersion.VERSION_25; targetCompatibility = JavaVersion.VERSION_25 }
+
+tasks.register('apiProbe') {
+    doLast {
+        def cp = sourceSets.main.compileClasspath.files.collect { it.absolutePath }.join(File.pathSeparator)
+        def javap = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }.get().executablePath.asFile.parentFile.toPath().resolve('javap').toString()
+        (project.findProperty('probe') ?: '').toString().split(',').findAll { it }.each { cls ->
+            def p = new ProcessBuilder(javap, '-cp', cp, cls).redirectErrorStream(true).start()
+            def f = (project.findProperty('probeFilter') ?: '.').toString()
+            println "===== ${cls}"; p.inputStream.text.readLines().findAll { it =~ f || it.startsWith('public') || it.startsWith('Error') }.each { println "  | ${it}" }; p.waitFor()
+        }
+    }
+}

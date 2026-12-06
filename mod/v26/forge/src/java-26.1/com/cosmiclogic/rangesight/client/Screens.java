@@ -16,4 +16,9 @@ final class Screens {
     static void open(Minecraft mc, Screen screen) {
         mc.setScreen(screen);
     }
+
+    /** The HUD is hidden (F1). */
+    static boolean hudHidden(Minecraft mc) {
+        return mc.options.hideGui;
+    }
 }

@@ -1,0 +1,91 @@
+// Range Sight for Fabric on Minecraft 1.16.5, 1.18.2, 1.19.2, 1.20.1, 1.21.1 and 1.21.11 (the versions that still use
+// obfuscated names), built with Fabric Loom and Mojang names. Build setup copied from CosmicLogic0/logiclib ports/fabric.
+// Sources, first copy of a file wins:
+//   src/java              Fabric entry points (both builds) + Mod Menu hook
+//   src/client-<band>/java the Fabric client glue for this band of versions (keys, ticks, HUD, world render hook)
+//   1.21.1:  ../common/src/main/java (the main build's code is the 1.21.1 code)
+//   others:  ../legacy/src/v/<mc>/java (minus the Forge-only HudHook), ../legacy/shared/java, ../common/src/main/java
+// Uses Fabric API (keys, tick/HUD/world events, loading the mod's language files), so it is a required dependency.
+plugins {
+    id 'fabric-loom' version "${loom_version}"
+}
+
+def mcv = project.minecraft_version as String
+def ver = { String v -> (v.tokenize('.').collect { it as int } + [0, 0, 0]).take(3) }
+def cmp = { String a, String b -> def x = ver(a), y = ver(b); for (int i = 0; i < 3; i++) { if (x[i] != y[i]) return x[i] <=> y[i] }; 0 }
+def javaVer = cmp(mcv, '1.17') < 0 ? 8 : cmp(mcv, '1.20.5') < 0 ? 17 : 21
+def java8 = javaVer < 16
+def band = cmp(mcv, '1.19') < 0 ? '1.16' : cmp(mcv, '1.21') < 0 ? '1.19' : mcv == '1.21.1' ? '1.21.1' : '1.21.11'
+def mixins = band == '1.21.11'
+println "Range Sight (Fabric): Minecraft ${mcv}, loader ${project.loader_version}, Fabric API ${project.fabric_api_version}, glue ${band}, Java ${javaVer}"
+
+version = project.mod_version
+group = 'com.cosmiclogic.rangesight'
+base { archivesName = "rangesight-fabric-${mcv}" }
+
+repositories { mavenCentral() }
+sourceSets { stubs }
+dependencies {
+    minecraft "com.mojang:minecraft:${mcv}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    compileOnly sourceSets.stubs.output
+    if (java8) { annotationProcessor 'com.pkware.jabel:jabel-javac-plugin:1.0.1-1'; compileOnly 'com.pkware.jabel:jabel-javac-plugin:1.0.1-1' }
+}
+// Mod Menu's two API interfaces, compiled against but never shipped: Mod Menu itself is optional.
+sourceSets.stubs.compileClasspath += sourceSets.main.compileClasspath
+sourceSets.stubs.java.srcDirs = ['src/stubs']
+
+def gen = layout.buildDirectory.dir('gen-src'), res = layout.buildDirectory.dir('gen-res')
+tasks.register('rsSources', Sync) {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from('src/java')
+    from("src/client-${band}/java")
+    if (mcv != '1.21.1') {
+        from("../legacy/src/v/${mcv}/java") { exclude '**/HudHook.java' }   // HudHook = Forge's HUD event
+        from('../legacy/shared/java')
+    }
+    from('../common/src/main/java')
+    into gen
+    inputs.property 'mc', mcv
+}
+def mcdep = project.findProperty('mc_dep') ?: mcv
+def props = ['version': project.mod_version, 'mcdep': mcdep, 'java': javaVer,
+             'mixins': mixins ? '"mixins": ["rangesight.mixins.json"],' : '',
+             'mixinJava': java8 ? 'JAVA_8' : javaVer >= 21 ? 'JAVA_21' : 'JAVA_17',
+             'fabricApiId': cmp(mcv, '1.19') < 0 ? 'fabric' : 'fabric-api']
+tasks.register('rsResources', Sync) {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from('src/res') { if (!mixins) exclude 'rangesight.mixins.json' }
+    // Fabric makes the mod's resource pack itself, so the Forge pack.mcmeta is left out.
+    from('../common/src/main/resources') { exclude 'pack.mcmeta' }
+    into res
+    inputs.properties props
+    filesMatching(['fabric.mod.json', 'rangesight.mixins.json']) { expand props }
+}
+sourceSets.main.java.srcDirs = [gen]
+sourceSets.main.resources.srcDirs = [res]
+compileJava.dependsOn rsSources
+processResources.dependsOn rsResources
+tasks.matching { it.name == 'sourcesJar' }.configureEach { dependsOn rsSources, rsResources }
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = javaVer
+    if (java8) { sourceCompatibility = '17'; options.compilerArgs += ['-Xlint:-options'] }   // Jabel: modern syntax, Java 8 classes
+}
+tasks.named('test') { enabled = false }
+
+// javap for API checks (CI probe only): -Pprobe=<class,...> [-PprobeFilter=<regex>]
+tasks.register('apiProbe') {
+    doLast {
+        def cp = sourceSets.main.compileClasspath.files.collect { it.absolutePath }.join(File.pathSeparator)
+        def javap = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }.get().executablePath.asFile.parentFile.toPath().resolve('javap').toString()
+        (project.findProperty('probe') ?: '').toString().split(',').findAll { it }.each { cls ->
+            def p = new ProcessBuilder(javap, '-cp', cp, cls).redirectErrorStream(true).start()
+            def f = (project.findProperty('probeFilter') ?: '.').toString()
+            println "===== ${cls}"; p.inputStream.text.readLines().findAll { it =~ f || it.startsWith('public') || it.startsWith('Error') }.each { println "  | ${it}" }; p.waitFor()
+        }
+    }
+}

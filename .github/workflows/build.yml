@@ -227,6 +227,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - name: Refresh the apt package list (mc-runtime-test installs Mesa; a stale list gives 404s)
+        run: sudo apt-get update -qq || true
       - name: Run the Minecraft client
         uses: headlesshq/mc-runtime-test@5.0.0
         with:
@@ -277,6 +279,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - name: Refresh the apt package list (mc-runtime-test installs Mesa; a stale list gives 404s)
+        run: sudo apt-get update -qq || true
       - name: Run the Minecraft client (real textures)
         uses: headlesshq/mc-runtime-test@5.0.0
         with:
@@ -344,6 +348,8 @@ jobs:
           echo '{"types":{"beacon":{"enabled":false},"conduit":{"enabled":false},"spawner":{"enabled":false},"raid":{"enabled":false},"sculk":{"enabled":false},"spawn_chunks":{"enabled":false}}}' > run/config/rangesight.json
           echo "plugin 127.0.0.1:25565" > run/config/rangesight-pageshots.txt
           printf 'renderDistance:16\nsimulationDistance:12\ngraphicsMode:1\ntutorialStep:none\nskipMultiplayerWarning:true\njoinedFirstServer:true\nnarrator:0\n' > run/options.txt
+      - name: Refresh the apt package list (mc-runtime-test installs Mesa; a stale list gives 404s)
+        run: sudo apt-get update -qq || true
       - name: Run the Minecraft client, joining the Paper server
         uses: headlesshq/mc-runtime-test@5.0.0
         with:
@@ -509,6 +515,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 25
+      - name: Refresh the apt package list (mc-runtime-test installs Mesa; a stale list gives 404s)
+        run: sudo apt-get update -qq || true
       - name: Run the Minecraft client
         uses: headlesshq/mc-runtime-test@5.0.0
         with:
@@ -711,6 +719,8 @@ jobs:
         with:
           distribution: zulu
           java-version: ${{ matrix.java }}
+      - name: Refresh the apt package list (mc-runtime-test installs Mesa; a stale list gives 404s)
+        run: sudo apt-get update -qq || true
       - name: Run the Minecraft client
         uses: headlesshq/mc-runtime-test@5.0.0
         with:
@@ -851,6 +861,8 @@ jobs:
         with:
           distribution: zulu
           java-version: 8
+      - name: Refresh the apt package list (mc-runtime-test installs Mesa; a stale list gives 404s)
+        run: sudo apt-get update -qq || true
       - name: Run the Minecraft client
         uses: headlesshq/mc-runtime-test@5.0.0
         with:
@@ -881,8 +893,213 @@ jobs:
 
   # ---------------------------------------------------------------- results back to the repo
   # ---------------------------------------------------------------- Release jars -> branch "dist" (only when EVERY test passed)
+  # ---------------------------------------------------------------- Mod on Fabric (mod/fabric = 1.16.5 - 1.21.11, mod/fabric-26 = 26.x)
+  # Setup copied from CosmicLogic0/stashradar .github/workflows/ports.yml (Fabric rows).
+  fabric-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mc: "1.16.5", dir: fabric, java: 21 }
+          - { mc: "1.18.2", dir: fabric, java: 21 }
+          - { mc: "1.19.2", dir: fabric, java: 21 }
+          - { mc: "1.20.1", dir: fabric, java: 21 }
+          - { mc: "1.21.1", dir: fabric, java: 21 }
+          - { mc: "1.21.11", dir: fabric, java: 21 }
+          - { mc: "26.1.2", dir: fabric-26, java: 25 }
+          - { mc: "26.2", dir: fabric-26, java: 25 }
+          - { mc: "26.3", dir: fabric-26, java: 25 }
+    name: fabric-build (${{ matrix.mc }})
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        id: javam
+        continue-on-error: true
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+      - uses: actions/setup-java@v4
+        if: steps.javam.outcome == 'failure'
+        with:
+          distribution: zulu
+          java-version: ${{ matrix.java }}
+      - name: Find the newest Fabric Loader, installer and Fabric API for ${{ matrix.mc }}
+        id: v
+        run: |
+          mc="${{ matrix.mc }}"
+          FL=$(curl -fsSL --retry 5 https://meta.fabricmc.net/v2/versions/loader | python3 -c 'import json,sys; print(next(x["version"] for x in json.load(sys.stdin) if x["stable"]))')
+          FI=$(curl -fsSL --retry 5 https://meta.fabricmc.net/v2/versions/installer | python3 -c 'import json,sys; print(next(x["version"] for x in json.load(sys.stdin) if x["stable"]))')
+          META=$(curl -fsSL --retry 5 https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml)
+          FAPI=$(echo "$META" | grep -oE "<version>[^<]*\+$mc</version>" | sed 's/<[^>]*>//g' | sort -V | tail -1)
+          [ -z "$FAPI" ] && FAPI=$(echo "$META" | grep -oE "<version>[^<]*\+${mc%.*}</version>" | sed 's/<[^>]*>//g' | sort -V | tail -1)
+          echo "Fabric Loader $FL, installer $FI, Fabric API $FAPI"
+          [ -n "$FL" ] && [ -n "$FAPI" ] || { echo "::error::no Fabric Loader / Fabric API for $mc"; exit 1; }
+          echo "args=-Ploader_version=$FL -Pfabric_api_version=$FAPI" >> "$GITHUB_OUTPUT"
+          printf 'loader=%s\ninstaller=%s\nfabric_api=%s\n' "$FL" "$FI" "$FAPI" > fabric-versions.txt
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+      - name: Build
+        working-directory: mod/${{ matrix.dir }}
+        run: |
+          mkdir -p ../../logs; chmod +x gradlew
+          LOG=../../logs/fabric-build-${{ matrix.mc }}.log
+          ./gradlew build --no-daemon --stacktrace -Pminecraft_version=${{ matrix.mc }} ${{ steps.v.outputs.args }} > $LOG 2>&1 \
+            || { echo "retrying once"; sleep 75; ./gradlew build --no-daemon --stacktrace -Pminecraft_version=${{ matrix.mc }} ${{ steps.v.outputs.args }} > $LOG 2>&1; } \
+            || { grep -E "error:|What went wrong|Caused by" -A3 $LOG | head -80; tail -20 $LOG; exit 1; }
+          tail -3 $LOG
+      - name: Keep jar + versions
+        run: |
+          mkdir -p out
+          find mod/${{ matrix.dir }}/build/libs -name "*.jar" ! -name "*-sources.jar" ! -name "*-dev*.jar" -exec cp {} out/ \;
+          cp fabric-versions.txt out/
+          unzip -p out/rangesight-fabric-*.jar fabric.mod.json
+          ls out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fabric-${{ matrix.mc }}
+          path: out/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: log-fabric-build-${{ matrix.mc }}
+          path: logs/
+
+  fabric-server-test:
+    needs: fabric-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mc: "1.16.5", java: 8 }
+          - { mc: "1.18.2", java: 17 }
+          - { mc: "1.19.2", java: 17 }
+          - { mc: "1.20.1", java: 17 }
+          - { mc: "1.21.1", java: 21 }
+          - { mc: "1.21.11", java: 21 }
+          - { mc: "26.1.2", java: 25 }
+          - { mc: "26.2", java: 25 }
+          - { mc: "26.3", java: 25 }
+    name: fabric-server-test (${{ matrix.mc }})
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        id: javam
+        continue-on-error: true
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+      - uses: actions/setup-java@v4
+        if: steps.javam.outcome == 'failure'
+        with:
+          distribution: zulu
+          java-version: ${{ matrix.java }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: fabric-${{ matrix.mc }}
+          path: jars
+      - name: Install the Fabric ${{ matrix.mc }} server + Fabric API
+        run: |
+          . <(sed 's/^/export /' jars/fabric-versions.txt)
+          mkdir -p server/mods && cd server
+          curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors -o fabric-server.jar "https://meta.fabricmc.net/v2/versions/loader/${{ matrix.mc }}/$loader/$installer/server/jar"
+          curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors -o "mods/fabric-api-$fabric_api.jar" "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/$fabric_api/fabric-api-$fabric_api.jar"
+          cp ../jars/*.jar mods/
+          ls mods
+      - name: Start server and check Range Sight
+        run: |
+          chmod +x ci/server-test.sh
+          ci/server-test.sh server "Range Sight loaded on Fabric" -- java -Xmx2G -jar fabric-server.jar nogui
+      - name: Keep log
+        if: always()
+        run: mkdir -p logs && cp server/server.log "logs/fabric-server-${{ matrix.mc }}.log" 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: log-fabric-server-${{ matrix.mc }}
+          path: logs/
+
+  fabric-client-test:
+    needs: fabric-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mc: "1.16.5", java: 8 }
+          - { mc: "1.18.2", java: 17 }
+          - { mc: "1.19.2", java: 17 }
+          - { mc: "1.20.1", java: 17 }
+          - { mc: "1.21.1", java: 21 }
+          - { mc: "1.21.11", java: 21 }
+          - { mc: "26.1.2", java: 25 }
+          - { mc: "26.2", java: 25 }
+          - { mc: "26.3", java: 25 }
+    name: fabric-client-test (${{ matrix.mc }})
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: fabric-${{ matrix.mc }}
+          path: jars
+      - name: Put Range Sight + Fabric API in run/mods, broken config, enable the self-test
+        run: |
+          . <(sed 's/^/export /' jars/fabric-versions.txt)
+          mkdir -p run/mods run/config
+          cp jars/*.jar run/mods/
+          curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors -o "run/mods/fabric-api-$fabric_api.jar" "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/$fabric_api/fabric-api-$fabric_api.jar"
+          # Edge case: a broken config file. The mod must keep it (as .broken-<date>), start with defaults and work.
+          printf '{"types":{"beacon":{"enabled":tru' > run/config/rangesight.json
+          echo on > run/config/rangesight-selftest.txt
+          ls run/mods
+      - uses: actions/setup-java@v4
+        id: javam
+        continue-on-error: true
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+      - uses: actions/setup-java@v4
+        if: steps.javam.outcome == 'failure'
+        with:
+          distribution: zulu
+          java-version: ${{ matrix.java }}
+      - name: Refresh the apt package list (mc-runtime-test installs Mesa; a stale list gives 404s)
+        run: sudo apt-get update -qq || true
+      - name: Run the Minecraft client
+        uses: headlesshq/mc-runtime-test@5.0.0
+        with:
+          mc: ${{ matrix.mc }}
+          modloader: fabric
+          mc-runtime-test: fabric
+          java: ${{ matrix.java }}
+      - name: Check Range Sight found the test beacon, drew outlines and passed the settings test
+        run: |
+          LOG=/tmp/all-client.log; { zcat -f run/logs/*.log.gz 2>/dev/null || true; cat run/logs/latest.log; } > $LOG
+          grep -E "Range Sight (loaded|client|drawing|rendered)" "$LOG" || true
+          grep -q "Range Sight loaded on Fabric" "$LOG" || { echo "::error::Range Sight did not load"; exit 1; }
+          grep -q "Range Sight client ready" "$LOG" || { echo "::error::Range Sight client did not start"; exit 1; }
+          grep -q "Range Sight is ready" "$LOG" || { echo "::error::Range Sight text was not translated (language file not loaded)"; exit 1; }
+          grep -q "Range Sight client self-test PASS" "$LOG" || { echo "::error::client self-test did not pass"; grep "self-test" "$LOG"; exit 1; }
+          grep -q "every setting: bad value -> default, good value kept, reset OK" "$LOG" || { echo "::error::settings test did not run"; exit 1; }
+          grep -q "has a mistake" "$LOG" && ls run/config/ | grep -q "rangesight.json.broken-" || { echo "::error::broken config was not kept"; exit 1; }
+          grep -q "Range Sight rendered its first frame" "$LOG" || { echo "::error::Range Sight never drew a frame"; exit 1; }
+          if grep -Ei "rangesight|range sight" "$LOG" | grep -Ei "mixin.*(fail|error)|InjectionError|Critical injection"; then echo "::error::Range Sight mixin problem"; exit 1; fi
+          echo "PASS"
+      - name: Keep log
+        if: always()
+        run: mkdir -p logs && { zcat -f run/logs/*.log.gz 2>/dev/null || true; cat run/logs/latest.log; } > "logs/fabric-client-${{ matrix.mc }}.log" 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: log-fabric-client-${{ matrix.mc }}
+          path: logs/
+
   export:
-    needs: [plugin-build, paper-test, mod-build, mod-server-test, mod-client-test, mod26-build, mod26-server-test, mod26-client-test, legacy-build, legacy-server-test, legacy-client-test, v12-build, v12-server-test, v12-client-test]
+    needs: [plugin-build, paper-test, mod-build, mod-server-test, mod-client-test, mod26-build, mod26-server-test, mod26-client-test, legacy-build, legacy-server-test, legacy-client-test, v12-build, v12-server-test, v12-client-test, fabric-build, fabric-server-test, fabric-client-test]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -903,7 +1120,7 @@ jobs:
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" dist
 
   results:
-    needs: [plugin-build, paper-test, mod-build, mod-server-test, mod-client-test, page-shots, plugin-shots, mod26-build, mod26-server-test, mod26-client-test, legacy-build, legacy-server-test, legacy-client-test, v12-build, v12-server-test, v12-client-test]
+    needs: [plugin-build, paper-test, mod-build, mod-server-test, mod-client-test, page-shots, plugin-shots, mod26-build, mod26-server-test, mod26-client-test, legacy-build, legacy-server-test, legacy-client-test, v12-build, v12-server-test, v12-client-test, fabric-build, fabric-server-test, fabric-client-test]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -934,15 +1151,18 @@ jobs:
             echo "- v12-build: ${{ needs.v12-build.result }}"
             echo "- v12-server-test: ${{ needs.v12-server-test.result }}"
             echo "- v12-client-test: ${{ needs.v12-client-test.result }}"
+            echo "- fabric-build: ${{ needs.fabric-build.result }}"
+            echo "- fabric-server-test: ${{ needs.fabric-server-test.result }}"
+            echo "- fabric-client-test: ${{ needs.fabric-client-test.result }}"
             echo
             echo "## Self-test lines"
             grep -h "self-test" paper-*.log 2>/dev/null || true
             echo
             echo "## Range Sight lines (mod)"
-            for f in mod-*.log mod26-*.log legacy-*.log v12-*.log; do [ -f "$f" ] && { echo "### $f"; grep -h "Range Sight \(loaded\|client\|drawing\|rendered\)" "$f" | sed 's/^.*\]: //' | head -6; }; done
+            for f in mod-*.log mod26-*.log legacy-*.log v12-*.log fabric-*.log; do [ -f "$f" ] && { echo "### $f"; grep -h "Range Sight \(loaded\|client\|drawing\|rendered\)" "$f" | sed 's/^.*\]: //' | head -6; }; done
             echo
             echo "## Build errors (if any)"
-            grep -h -A3 "error:\|What went wrong" v12-build-*.log legacy-build-*.log mod26-build-*.log mod-build.log plugin-build.log 2>/dev/null | head -80 || true
+            grep -h -A3 "error:\|What went wrong" fabric-build-*.log v12-build-*.log legacy-build-*.log mod26-build-*.log mod-build.log plugin-build.log 2>/dev/null | head -80 || true
           } > SUMMARY.md
           echo "${GITHUB_SHA}" > COMMIT
           git init -q -b ci-results && git config user.name ci && git config user.email ci@example.com

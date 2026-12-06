@@ -14,7 +14,7 @@ import java.util.Locale;
  *
  * <p>Dust at size 1 goes through LogicLib (long-distance particles, visible past 32 blocks). Other particle types and
  * dust sizes are spawned here as normal particles (visible within 32 blocks) until LogicLib can do them too
- * (Library Request LR-016).
+ * (Library Request LR-018). Temporary: replace with LR-018 when it is ready.
  */
 final class Effects {
 

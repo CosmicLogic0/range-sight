@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "rangesight",
+  "version": "${version}",
+  "name": "Range Sight",
+  "description": "See invisible ranges: beacons, conduits, spawners, raids, sculk sensors and shriekers, each with its own color and toggle key.",
+  "authors": ["CosmicLogic"],
+  "contact": {
+    "homepage": "https://github.com/CosmicLogic0/range-sight",
+    "sources": "https://github.com/CosmicLogic0/range-sight",
+    "issues": "https://github.com/CosmicLogic0/range-sight/issues"
+  },
+  "license": "LicenseRef-All-Rights-Reserved",
+  "icon": "rangesight.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.cosmiclogic.rangesight.RangeSightFabric"],
+    "client": ["com.cosmiclogic.rangesight.client.RangeSightFabricClient"],
+    "modmenu": ["com.cosmiclogic.rangesight.RangeSightModMenu"]
+  },
+  ${mixins}
+  "depends": {
+    "fabricloader": ">=0.14.0",
+    "minecraft": "${mcdep}",
+    "java": ">=${java}",
+    "${fabricApiId}": "*"
+  }
+}

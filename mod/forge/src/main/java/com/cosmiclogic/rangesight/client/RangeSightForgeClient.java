@@ -23,8 +23,9 @@ public final class RangeSightForgeClient {
         modBus.addListener(RangeSightForgeClient::onRegisterKeys);
         MinecraftForge.EVENT_BUS.addListener(RangeSightForgeClient::onClientTick);
         MinecraftForge.EVENT_BUS.addListener(RangeSightForgeClient::onRenderLevel);
-        // The HUD (1.2.0), drawn after the rest of the in-game HUD.
-        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.client.event.RenderGuiEvent.Post e) -> RangeClient.onHud(e.getGuiGraphics()));
+        // The HUD (1.2.0). Forge 1.21.1 has no "after the HUD" event; the chat event fires once per frame while the
+        // in-game HUD is drawn (and not when it is hidden with F1), so the panel is drawn there, just before the chat.
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.client.event.CustomizeGuiOverlayEvent.Chat e) -> RangeClient.onHud(e.getGuiGraphics()));
     }
 
     private static void onRegisterKeys(RegisterKeyMappingsEvent event) {
