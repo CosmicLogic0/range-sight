@@ -32,7 +32,7 @@ jobs:
             echo "$L" | grep -qE "^net/minecraftforge/client/event/" && LOADER="$LOADER $j"
           done
           echo "MC=$MC"; echo "LOADER=$LOADER"
-          javap -cp "$MC" -p net.minecraft.client.Options 2>&1 | grep -iE "hide|hidden|gui" | head
+          javap -cp "$MC" -p net.minecraft.client.gui.Hud 2>&1 | grep -iE "boolean|hid|visible" | head -30
           javap -cp "$MC" -p net.minecraft.client.gui.Gui 2>&1 | grep -E "boolean|Hud|hud|visible|Visible" | head -40; javap -cp "$MC" -p net.minecraft.client.KeyboardHandler 2>&1 | grep -iE "boolean|gui" | head; javap -cp "$MC" -c -p net.minecraft.client.KeyboardHandler 2>&1 | grep -B3 -A12 "keyToggleGui" | head -60
           javap -cp "$MC" -p net.minecraft.client.Minecraft 2>&1 | grep -iE "hide|hidden|gui" | head
           for j in $LOADER; do
