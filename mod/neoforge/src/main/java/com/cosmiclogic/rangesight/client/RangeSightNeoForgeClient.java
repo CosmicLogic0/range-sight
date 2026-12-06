@@ -27,6 +27,9 @@ public final class RangeSightNeoForgeClient {
             RangeClient.onClientTick();
             PageShots.tick(); // CI only: does nothing unless config/rangesight-pageshots.txt exists
         });
+        // The HUD (1.2.0), drawn after the rest of the in-game HUD.
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderGuiEvent.Post.class,
+                event -> RangeClient.onHud(event.getGuiGraphics()));
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, event -> {
             if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
                 RangeClient.onRender(event.getPoseStack(), event.getCamera().getPosition());

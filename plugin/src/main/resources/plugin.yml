@@ -9,7 +9,7 @@ depend: [LogicLib]
 commands:
   range:
     description: Show or hide range outlines (only you see them).
-    usage: /range [beacon|conduit|spawner|raid|sculk|spawnchunks|trial|all|off|list|help]
+    usage: /range [beacon|conduit|spawner|raid|sculk|spawnchunks|trial|all|off|list|settings|set|reset|help]
     permission: rangesight.use
 permissions:
   rangesight.use:

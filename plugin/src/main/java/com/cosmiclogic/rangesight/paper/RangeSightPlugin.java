@@ -26,12 +26,18 @@ import java.util.UUID;
 public final class RangeSightPlugin extends JavaPlugin implements Listener {
 
     static final String PREFIX = "&8[&bRange Sight&8]";
-    private static final String[] WORDS = {"all", "off", "list", "help", "reload"};
+    private static final String[] WORDS = {"all", "off", "list", "help", "settings", "set", "reset", "reload"};
 
     /** Each player's chosen ranges. Kept when they log out, until the server restarts. */
     private final Map<UUID, Set<RangeType>> shown = new HashMap<>();
     private RangeDrawer drawer;
     private PluginSettings settings = new PluginSettings();
+    private PrefsStore prefs;
+    /** Ticks since each player's outlines were last drawn (their own redraw speed). */
+    private final Map<UUID, Integer> sinceDraw = new HashMap<>();
+    /** Players who clicked "Reset to defaults" once (the second click resets). */
+    private final Set<UUID> resetArmed = new java.util.HashSet<>();
+    private boolean warnedActionBar;
 
     @Override
     public void onEnable() {
@@ -40,10 +46,11 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
             return;
         }
         drawer = new RangeDrawer(this);
+        prefs = new PrefsStore(getDataFolder(), getLogger());
         loadSettings();
         getServer().getPluginManager().registerEvents(this, this);
-        // Particles fade after about a second, so redraw every second.
-        Bukkit.getScheduler().runTaskTimer(this, this::drawAll, 20L, 20L);
+        // Each player's outlines are redrawn at their own speed (every 20 ticks by default); checked every 10 ticks.
+        Bukkit.getScheduler().runTaskTimer(this, this::drawAll, 20L, 10L);
         getLogger().info("Range Sight " + getDescription().getVersion() + " enabled on Minecraft " + LogicVersion.current()
                 + " (long-distance particles " + (settings.farParticles && LogicParticles.farSupported() ? "on" : "off") + ")");
     }
@@ -67,6 +74,17 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
             getLogger().warning(problem);
         }
         drawer.settings(settings);
+        if (prefs != null) {
+            prefs.clear(); // re-read with the new limits; values over the limits fall back to the server default
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                PlayerPrefs p = prefs.get(player.getUniqueId(), settings);
+                List<String> changed = p.fitTo(settings.limits, settings.playerDefaults);
+                if (!changed.isEmpty()) {
+                    prefs.save(player.getUniqueId(), p, settings);
+                    LogicText.send(player, PREFIX, "&eThe server's new limits changed your settings: &f" + String.join(", ", changed));
+                }
+            }
+        }
     }
 
     @Override
@@ -76,14 +94,33 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
-        drawer.forget(event.getPlayer().getUniqueId());
+        UUID id = event.getPlayer().getUniqueId();
+        drawer.forget(id);
+        prefs.unload(id);
+        sinceDraw.remove(id);
+        resetArmed.remove(id);
     }
 
     private void drawAll() {
         for (Player player : Bukkit.getOnlinePlayers()) {
             Set<RangeType> types = shown.get(player.getUniqueId());
-            if (types != null && !types.isEmpty()) {
-                drawer.draw(player, types);
+            if (types == null || types.isEmpty()) {
+                continue;
+            }
+            PlayerPrefs p = prefs.get(player.getUniqueId(), settings);
+            int since = sinceDraw.getOrDefault(player.getUniqueId(), Integer.MAX_VALUE / 2) + 10;
+            if (since < p.refresh) {
+                sinceDraw.put(player.getUniqueId(), since);
+                continue;
+            }
+            sinceDraw.put(player.getUniqueId(), 0);
+            drawer.draw(player, types, p);
+            if (p.actionbar) {
+                String line = drawer.summary(player, types, p);
+                if (line != null && !Effects.actionBar(player, line) && !warnedActionBar) {
+                    warnedActionBar = true;
+                    getLogger().warning("This server can't show text above the hotbar; the Range Sight summary is off here.");
+                }
             }
         }
     }
@@ -115,21 +152,72 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
         }
         Player player = (Player) sender;
         Set<RangeType> types = shown.computeIfAbsent(player.getUniqueId(), id -> EnumSet.noneOf(RangeType.class));
+        PlayerPrefs mine = prefs.get(player.getUniqueId(), settings);
+        if (!arg.equals("reset")) {
+            resetArmed.remove(player.getUniqueId());
+        }
+        if (arg.equals("settings") || arg.equals("options")) {
+            SettingsMenu.send(player, mine, settings.limits, false);
+            return true;
+        }
+        if (arg.equals("set") || arg.equals("next")) {
+            if (args.length < 3) {
+                LogicText.send(player, PREFIX, "&cUse &f/" + label + " set <setting> <value>&c, or &f/" + label
+                        + " settings &cfor the clickable menu.");
+                return true;
+            }
+            String why;
+            if (arg.equals("next")) {
+                int dir = args[2].startsWith("-") ? -1 : 1;
+                why = PlayerPrefs.setting(args[1]) == null ? "no setting called '" + args[1] + "'" : null;
+                if (why == null) {
+                    mine.next(args[1], dir, settings.limits);
+                }
+            } else {
+                why = mine.set(args[1], args[2], settings.limits);
+            }
+            if (why != null) {
+                LogicText.send(player, PREFIX, "&c" + args[1] + ": " + why + ". Nothing changed.");
+            } else {
+                prefs.save(player.getUniqueId(), mine, settings);
+                sinceDraw.remove(player.getUniqueId()); // redraw right away
+                SettingsMenu.send(player, mine, settings.limits, false);
+            }
+            return true;
+        }
+        if (arg.equals("reset")) {
+            boolean confirmed = args.length > 1 && args[1].equalsIgnoreCase("confirm") && resetArmed.contains(player.getUniqueId());
+            if (!confirmed) {
+                resetArmed.add(player.getUniqueId());
+                SettingsMenu.send(player, mine, settings.limits, true);
+                return true;
+            }
+            resetArmed.remove(player.getUniqueId());
+            mine.reset(settings.playerDefaults);
+            prefs.save(player.getUniqueId(), mine, settings);
+            LogicText.send(player, PREFIX, "&7Your settings are back to the server's defaults.");
+            SettingsMenu.send(player, mine, settings.limits, false);
+            return true;
+        }
 
         if (arg.isEmpty() || arg.equals("all")) {
             if (!types.isEmpty() && arg.isEmpty()) {
                 types.clear();
-                LogicText.send(player, PREFIX, "&7Outlines &coff&7.");
+                tell(player, mine, "&7Outlines &coff&7.");
+                Effects.click(player, false, mine);
             } else {
                 types.addAll(EnumSet.allOf(RangeType.class));
-                LogicText.send(player, PREFIX, "&7Showing &aall ranges&7. Type &f/" + label + " off &7to hide them, or &f/"
-                        + label + " help&7.");
+                tell(player, mine, "&7Showing &aall ranges&7. Type &f/" + label + " off &7to hide them, &f/" + label
+                        + " settings &7to change how they look, or &f/" + label + " help&7.");
+                Effects.click(player, true, mine);
             }
+            sinceDraw.remove(player.getUniqueId());
             return true;
         }
         if (arg.equals("off")) {
             types.clear();
-            LogicText.send(player, PREFIX, "&7Outlines &coff&7.");
+            tell(player, mine, "&7Outlines &coff&7.");
+            Effects.click(player, false, mine);
             return true;
         }
         if (arg.equals("list")) {
@@ -142,16 +230,40 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
             return true;
         }
         if (types.remove(type)) {
-            LogicText.send(player, PREFIX, "&7" + type.label + " &coff&7.");
+            tell(player, mine, "&7" + type.label + " &coff&7.");
+            Effects.click(player, false, mine);
         } else {
             types.add(type);
-            LogicText.send(player, PREFIX, "&7" + type.label + " &aon&7.");
+            sinceDraw.remove(player.getUniqueId());
+            tell(player, mine, "&7" + type.label + " &aon&7.");
+            Effects.click(player, true, mine);
             String missing = notOnThisVersion(type);
             if (missing != null) {
                 LogicText.send(player, PREFIX, "&e" + missing);
             }
         }
         return true;
+    }
+
+    /** A switch message, unless the player turned messages off. */
+    private static void tell(Player player, PlayerPrefs p, String message) {
+        if (p.messages) {
+            LogicText.send(player, PREFIX, message);
+        }
+    }
+
+    /** Self-test: put config.yml's settings back after testing bad ones. */
+    void reloadForTest() {
+        loadSettings();
+    }
+
+    /** CI only. */
+    PrefsStore prefsStore() {
+        return prefs;
+    }
+
+    PluginSettings settings() {
+        return settings;
     }
 
     /** A note when a type can't exist on this Minecraft version, or null. */
@@ -183,6 +295,10 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
         }
         LogicText.send(sender, " &f/" + label + " all &7/ &f/" + label + " off &7- everything on / off");
         LogicText.send(sender, " &f/" + label + " list &7- what you have on");
+        LogicText.send(sender, " &f/" + label + " settings &7- your own colors, particles, summary and sounds (clickable)");
+        LogicText.send(sender, " &f/" + label + " set <setting> <value> &7- e.g. &f/" + label + " set color.beacon #FF8800&7, &f/"
+                + label + " set particle end_rod");
+        LogicText.send(sender, " &f/" + label + " reset &7- your settings back to the server's defaults");
         if (sender.hasPermission("rangesight.admin")) {
             LogicText.send(sender, " &f/" + label + " reload &7- reload config.yml (colors, scan distance)");
         }
@@ -199,6 +315,35 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         List<String> out = new ArrayList<>();
+        if (args.length == 2 && args[0].equalsIgnoreCase("set")) {
+            List<String> keys = new ArrayList<>();
+            for (PlayerPrefs.Setting st : PlayerPrefs.SETTINGS) {
+                keys.add(st.key);
+            }
+            for (RangeType type : RangeType.values()) {
+                keys.add("color." + type.id);
+            }
+            for (String k : keys) {
+                if (k.startsWith(args[1].toLowerCase())) {
+                    out.add(k);
+                }
+            }
+            return out;
+        }
+        if (args.length == 3 && args[0].equalsIgnoreCase("set")) {
+            PlayerPrefs.Setting st = PlayerPrefs.setting(args[1]);
+            if (st != null && st.kind == PlayerPrefs.Kind.CHOICE) {
+                for (String c : st.choices) {
+                    if (c.startsWith(args[2].toLowerCase())) {
+                        out.add(c);
+                    }
+                }
+            } else if (st != null && st.kind == PlayerPrefs.Kind.BOOL) {
+                out.add("on");
+                out.add("off");
+            }
+            return out;
+        }
         if (args.length == 1) {
             String start = args[0].toLowerCase();
             List<String> all = new ArrayList<>();

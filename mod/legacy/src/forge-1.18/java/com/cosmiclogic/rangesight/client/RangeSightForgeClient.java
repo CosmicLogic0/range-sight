@@ -22,6 +22,12 @@ public final class RangeSightForgeClient {
                 () -> new net.minecraftforge.client.ConfigGuiHandler.ConfigGuiFactory((mc, parent) -> new SettingsScreen(parent)));
         FMLJavaModLoadingContext.get().getModEventBus().addListener((FMLClientSetupEvent e) ->
                 e.enqueueWork(() -> RangeClient.keys().forEach(ClientRegistry::registerKeyBinding)));
+        // The HUD (1.2.0), drawn after the rest of the in-game HUD.
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.client.event.RenderGameOverlayEvent.Post e) -> {
+            if (e.getType() == net.minecraftforge.client.event.RenderGameOverlayEvent.ElementType.ALL) {
+                RangeClient.onHud(e.getMatrixStack());
+            }
+        });
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent e) -> {
             if (e.phase == TickEvent.Phase.END) {
                 RangeClient.onClientTick();

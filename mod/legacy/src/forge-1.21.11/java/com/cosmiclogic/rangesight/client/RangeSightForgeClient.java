@@ -22,6 +22,10 @@ public final class RangeSightForgeClient {
                 () -> new net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> new SettingsScreen(parent)));
         RegisterKeyMappingsEvent.getBus(FMLJavaModLoadingContext.get().getModBusGroup()).addListener(e -> RangeClient.keys().forEach(e::register));
         TickEvent.ClientTickEvent.Post.BUS.addListener(e -> RangeClient.onClientTick());
+        // The HUD (1.2.0): one more layer on top of the in-game HUD.
+        net.minecraftforge.client.event.AddGuiOverlayLayersEvent.BUS.addListener(e -> e.getLayeredDraw().add(
+                net.minecraft.resources.Identifier.fromNamespaceAndPath(com.cosmiclogic.rangesight.RangeSight.MOD_ID, "hud"),
+                (graphics, delta) -> RangeClient.onHud(graphics)));
     }
 
     /** Called at the end of LevelRenderer.renderLevel: the camera rotation is applied by hand there. */

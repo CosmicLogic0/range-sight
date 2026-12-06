@@ -209,6 +209,7 @@ final class SelfTest {
         boolean spawnOk = LogicVersion.current().isAtLeast(1, 21, 9) ? chunks == null : chunks != null;
         if (missing.isEmpty() && extra.isEmpty() && spawnOk) {
             log.info("Range Sight self-test PASS");
+            PrefsSelfTest.run(drawer, log);
             return true;
         }
         log.severe("Range Sight self-test FAIL: missing " + missing + ", unexpected " + extra + ", spawn chunks ok " + spawnOk);

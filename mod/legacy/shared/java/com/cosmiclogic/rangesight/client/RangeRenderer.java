@@ -11,6 +11,11 @@ import java.util.List;
 /** Draws all outlines in one batch per frame (older versions; the vertex call differs, see {@link Mc#line}). */
 public final class RangeRenderer {
 
+    /** Frames drawn, the line alpha and ring pieces of the last frame (automatic test). */
+    static int frames;
+    static int lastAlpha;
+    static int ringSegments;
+
     private RangeRenderer() {
     }
 
@@ -24,6 +29,12 @@ public final class RangeRenderer {
         Mc.lineWidth(lineWidth);
         VertexConsumer lines = buffers.getBuffer(Mc.lineType());
         PoseStack.Pose pose = poseStack.last();
+        RangeConfig config = RangeClient.config();
+        int alpha = config == null ? 255 : Math.round(255 * config.lineOpacity / 100f);
+        boolean ring = config == null || config.playerRing;
+        frames++;
+        lastAlpha = alpha;
+        ringSegments = 0;
         double ringY = playerY + 0.05;
         for (RangeShape shape : shapes) {
             double reach = shape.kind == RangeShape.Kind.SPHERE ? shape.d : 0;
@@ -31,8 +42,13 @@ public final class RangeRenderer {
                     && shape.distanceSq(camera.x, camera.y, camera.z) > (maxDistance + reach) * (maxDistance + reach)) {
                 continue;
             }
-            emit(lines, pose, shape.segments, camera, shape.color, lineWidth);
-            emit(lines, pose, shape.playerRing(ringY), camera, shape.color, lineWidth);
+            int argb = alpha << 24 | shape.color & 0xFFFFFF;
+            emit(lines, pose, shape.segments, camera, argb, lineWidth);
+            if (ring) {
+                double[] ringSeg = shape.playerRing(ringY);
+                ringSegments += ringSeg.length / 6;
+                emit(lines, pose, ringSeg, camera, argb, lineWidth);
+            }
         }
         buffers.endBatch(Mc.lineType());
         Mc.lineWidth(1.0f);

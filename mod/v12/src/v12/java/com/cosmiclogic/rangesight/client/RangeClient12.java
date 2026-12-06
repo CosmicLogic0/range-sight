@@ -47,16 +47,33 @@ import java.util.Map;
  */
 public final class RangeClient12 {
 
-    private static final int SCAN_EVERY_TICKS = 20;
-    private static final int MAX_SHAPES = 48;
     private static final int[] MC_VERSION = {1, 12, 2};
 
     private static RangeConfig config;
     private static final Map<RangeType, KeyBinding> TYPE_KEYS = new EnumMap<>(RangeType.class);
     private static KeyBinding allKey;
     private static KeyBinding settingsKey;
+    private static KeyBinding hudKey;
+    private static volatile RangeStats stats = RangeStats.EMPTY;
+    private static int particleWait;
+    /** Automatic test counters. */
+    static int scans;
+    static int messages;
+    static int hints;
+    static int lineFrames;
+    static int lastAlpha;
+    static int ringSegments;
+    static int lastTotal;
+    private static SettingsCheck settingsCheck;
+    /** An invisible, non-pausing screen kept open during the self-test. */
+    private static final net.minecraft.client.gui.GuiScreen HOLD = new net.minecraft.client.gui.GuiScreen() {
+        @Override
+        public boolean doesGuiPauseGame() {
+            return false;
+        }
+    };
     private static volatile List<RangeShape> shapes = Collections.emptyList();
-    private static int ticks = SCAN_EVERY_TICKS;
+    private static int ticks = Integer.MAX_VALUE - 1;
     /** The world the outlines belong to; a new world or dimension clears them right away. */
     private static Object shapesLevel;
     private static boolean loggedFirstDraw;
@@ -77,6 +94,21 @@ public final class RangeClient12 {
         }
         allKey = new KeyBinding(RangeType.KEY_ALL, lwjgl2Key(RangeType.KEY_ALL_DEFAULT), RangeType.KEY_CATEGORY);
         settingsKey = new KeyBinding(RangeType.KEY_SETTINGS, lwjgl2Key(RangeType.KEY_SETTINGS_DEFAULT), RangeType.KEY_CATEGORY);
+        hudKey = new KeyBinding(RangeType.KEY_HUD, lwjgl2Key(RangeType.KEY_HUD_DEFAULT), RangeType.KEY_CATEGORY);
+    }
+
+    static RangeStats stats() {
+        return stats;
+    }
+
+    static List<RangeShape> current() {
+        return shapes;
+    }
+
+    /** Scan right now (automatic test) and return the drawn outlines. */
+    static List<RangeShape> rescanNow() {
+        scanNow(Minecraft.getMinecraft());
+        return shapes;
     }
 
     static RangeConfig config() {
@@ -85,7 +117,7 @@ public final class RangeClient12 {
 
     /** Settings changed: scan again on the next tick. */
     static void rescanSoon() {
-        ticks = SCAN_EVERY_TICKS;
+        ticks = Integer.MAX_VALUE - 1;
     }
 
     public static void init() {
@@ -94,6 +126,7 @@ public final class RangeClient12 {
         }
         ClientRegistry.registerKeyBinding(allKey);
         ClientRegistry.registerKeyBinding(settingsKey);
+        ClientRegistry.registerKeyBinding(hudKey);
         MinecraftForge.EVENT_BUS.register(new Events());
         RangeSight.LOG.info("Range Sight client ready");
     }
@@ -109,6 +142,7 @@ public final class RangeClient12 {
             case 325: return 76;
             case 326: return 77;  // numpad 6
             case 327: return 71;  // numpad 7
+            case 329: return 73;  // numpad 9
             case 330: return 83;  // numpad . (decimal)
             default: return 0;
         }
@@ -126,17 +160,26 @@ public final class RangeClient12 {
         public void onRenderWorldLast(RenderWorldLastEvent event) {
             render(event.getPartialTicks());
         }
+
+        @SubscribeEvent
+        public void onOverlay(net.minecraftforge.client.event.RenderGameOverlayEvent.Post event) {
+            if (event.getType() == net.minecraftforge.client.event.RenderGameOverlayEvent.ElementType.ALL) {
+                Fx12.hud(Minecraft.getMinecraft(), config, stats, RangeType.availableTypes(VERSION));
+            }
+        }
     }
 
     // ---------------------------------------------------------------- tick
     private static void tick() {
         Minecraft mc = Minecraft.getMinecraft();
+        Object back = SettingsRows.tickPreview(); // the settings screen's Preview is over
+        if (back != null) {
+            mc.displayGuiScreen((net.minecraft.client.gui.GuiScreen) back);
+        }
         boolean changed = false;
         for (Map.Entry<RangeType, KeyBinding> e : TYPE_KEYS.entrySet()) {
             while (e.getValue().isPressed()) {
-                boolean on = !config.isEnabled(e.getKey());
-                config.setEnabled(e.getKey(), on);
-                say(mc, e.getKey().labelKey(), on);
+                switchType(mc, e.getKey());
                 changed = true;
             }
         }
@@ -149,40 +192,92 @@ public final class RangeClient12 {
             boolean on = !config.anyEnabled();
             config.setAll(on);
             say(mc, RangeSight.MOD_ID + ".all", on);
+            if (config.sounds) {
+                Fx12.click(mc, on, config.soundVolume);
+            }
             changed = true;
+        }
+        while (hudKey.isPressed()) {
+            config.hudEnabled = !config.hudEnabled;
+            config.save();
+            say(mc, RangeType.KEY_HUD, config.hudEnabled);
         }
         if (mc.world == null || mc.player == null) {
             shapes = Collections.emptyList();
-            ticks = SCAN_EVERY_TICKS;
+            stats = RangeStats.EMPTY;
+            ticks = Integer.MAX_VALUE - 1;
             return;
         }
         if (mc.world != shapesLevel) {
             shapesLevel = mc.world;
             shapes = Collections.emptyList(); // never draw the old dimension's outlines in the new one
-            ticks = SCAN_EVERY_TICKS;
+            ticks = Integer.MAX_VALUE - 1;
         }
         showHints(mc);
         selfTest(mc);
-        if (changed || ++ticks >= SCAN_EVERY_TICKS) {
+        if (changed || ++ticks >= config.updateTicks) {
             ticks = 0;
-            shapes = config.anyEnabled() ? scan(mc) : Collections.<RangeShape>emptyList();
+            scanNow(mc);
             if (!loggedFirstDraw && !shapes.isEmpty()) {
                 loggedFirstDraw = true;
                 RangeSight.LOG.info("Range Sight drawing " + shapes.size() + " outlines");
             }
         }
+        tickParticles(mc);
+    }
+
+    /** What a range's key does: switch it, show the message, play the click (if sounds are on). */
+    static void switchType(Minecraft mc, RangeType type) {
+        boolean on = !config.isEnabled(type);
+        config.setEnabled(type, on);
+        say(mc, type.labelKey(), on);
+        if (config.sounds) {
+            Fx12.click(mc, on, config.soundVolume);
+        }
+    }
+
+    private static void scanNow(Minecraft mc) {
+        scans++;
+        if (!config.anyEnabled() || mc.player == null) {
+            shapes = Collections.emptyList();
+            stats = RangeStats.EMPTY;
+            return;
+        }
+        List<RangeShape> all = scan(mc);
+        stats = RangeStats.of(all, mc.player.posX, mc.player.posY, mc.player.posZ);
+        lastTotal = all.size();
+        shapes = all.size() > config.maxOutlines ? new ArrayList<>(all.subList(0, config.maxOutlines)) : all;
+    }
+
+    private static void tickParticles(final Minecraft mc) {
+        if ("lines".equals(config.style) || shapes.isEmpty()) {
+            particleWait = 0;
+            return;
+        }
+        if (particleWait > 0) {
+            particleWait--;
+            return;
+        }
+        particleWait = config.particleLifetime - 1;
+        ParticlePoints.make(shapes, config, mc.player.posY, (x, y, z, argb) ->
+                Fx12.particle(mc, config.particleType, x, y, z, argb, config.particleSize, config.particleLifetime));
     }
 
     /** Once per install: how to use Range Sight. Once per broken config: where the old file went. */
     private static void showHints(Minecraft mc) {
-        if (!config.hintShown && mc.player.ticksExisted > 40) {
+        if (!config.hintShown && config.tip && mc.player.ticksExisted > 40) {
             config.hintShown = true;
             config.save();
+            hints++;
             chat(mc, RangeSight.MOD_ID + ".hint", allKey.getDisplayName(), false);
         }
         if (config.brokenFileNote != null && mc.player.ticksExisted > 40) {
             chat(mc, RangeSight.MOD_ID + ".broken_config", config.brokenFileNote, true);
             config.brokenFileNote = null;
+        }
+        if (!config.badValues.isEmpty() && mc.player.ticksExisted > 40) {
+            chat(mc, RangeSight.MOD_ID + ".bad_values", String.join(", ", config.badValues), true);
+            config.badValues.clear();
         }
     }
 
@@ -195,13 +290,14 @@ public final class RangeClient12 {
     }
 
     private static void say(Minecraft mc, String key, boolean on) {
-        if (mc.player == null) {
+        if (mc.player == null || !config.messages) {
             return;
         }
+        messages++;
         TextComponentTranslation msg = new TextComponentTranslation(key);
-        msg.setStyle(new Style().setColor(TextFormatting.AQUA));
+        msg.setStyle(new Style().setColor(Fx12.nearest(config.messageColor & 0xFFFFFF)));
         TextComponentTranslation state = new TextComponentTranslation(on ? "options.on" : "options.off");
-        state.setStyle(new Style().setColor(on ? TextFormatting.GREEN : TextFormatting.RED));
+        state.setStyle(new Style().setColor(Fx12.nearest((on ? config.messageOnColor : config.messageOffColor) & 0xFFFFFF)));
         mc.player.sendStatusMessage(msg.appendSibling(new TextComponentString(": ")).appendSibling(state), true);
     }
 
@@ -235,7 +331,7 @@ public final class RangeClient12 {
             }
         }
         out.sort(Comparator.comparingDouble(s -> s.distanceSq(px, py, pz)));
-        return out.size() > MAX_SHAPES ? new ArrayList<>(out.subList(0, MAX_SHAPES)) : out;
+        return out;
     }
 
     private static void addTileEntity(WorldClient world, TileEntity te, List<RangeShape> out) {
@@ -266,7 +362,7 @@ public final class RangeClient12 {
             }
             int color = config.color(RangeType.SPAWNER);
             out.add(RangeShape.sphere(RangeType.SPAWNER, color, x, y, z, playerRange));
-            out.add(RangeShape.box(RangeType.SPAWNER, color, x - spawnRange, p.getY() - 1, z - spawnRange,
+            out.add(RangeShape.box(RangeType.SPAWNER, config.spawnBoxColor(), x - spawnRange, p.getY() - 1, z - spawnRange,
                     x + spawnRange, p.getY() + 2, z + spawnRange));
         }
     }
@@ -297,9 +393,13 @@ public final class RangeClient12 {
         List<RangeShape> current = shapes;
         Minecraft mc = Minecraft.getMinecraft();
         Entity view = mc.getRenderViewEntity();
-        if (current.isEmpty() || view == null || mc.player == null) {
+        if (current.isEmpty() || view == null || mc.player == null || "particles".equals(config.style)) {
             return;
         }
+        int alpha = Math.round(255 * config.lineOpacity / 100f);
+        lineFrames++;
+        lastAlpha = alpha;
+        ringSegments = 0;
         double cx = view.lastTickPosX + (view.posX - view.lastTickPosX) * partialTicks;
         double cy = view.lastTickPosY + (view.posY - view.lastTickPosY) * partialTicks;
         double cz = view.lastTickPosZ + (view.posZ - view.lastTickPosZ) * partialTicks;
@@ -316,8 +416,12 @@ public final class RangeClient12 {
         BufferBuilder buf = tess.getBuffer();
         buf.begin(GL11.GL_LINES, DefaultVertexFormats.POSITION_COLOR);
         for (RangeShape shape : current) {
-            emit(buf, shape.segments, cx, cy, cz, shape.color);
-            emit(buf, shape.playerRing(ringY), cx, cy, cz, shape.color);
+            emit(buf, shape.segments, cx, cy, cz, shape.color, alpha);
+            if (config.playerRing) {
+                double[] ring = shape.playerRing(ringY);
+                ringSegments += ring.length / 6;
+                emit(buf, ring, cx, cy, cz, shape.color, alpha);
+            }
         }
         tess.draw();
         GlStateManager.glLineWidth(1.0f);
@@ -330,20 +434,43 @@ public final class RangeClient12 {
         }
     }
 
-    private static void emit(BufferBuilder buf, double[] seg, double cx, double cy, double cz, int argb) {
+    private static void emit(BufferBuilder buf, double[] seg, double cx, double cy, double cz, int argb, int alpha) {
         int r = argb >> 16 & 255;
         int g = argb >> 8 & 255;
         int b = argb & 255;
         for (int i = 0; i + 5 < seg.length; i += 6) {
-            buf.pos(seg[i] - cx, seg[i + 1] - cy, seg[i + 2] - cz).color(r, g, b, 255).endVertex();
-            buf.pos(seg[i + 3] - cx, seg[i + 4] - cy, seg[i + 5] - cz).color(r, g, b, 255).endVertex();
+            buf.pos(seg[i] - cx, seg[i + 1] - cy, seg[i + 2] - cz).color(r, g, b, alpha).endVertex();
+            buf.pos(seg[i + 3] - cx, seg[i + 4] - cy, seg[i + 5] - cz).color(r, g, b, alpha).endVertex();
         }
     }
 
     // ---------------------------------------------------------------- CI self-test
     /** Only with config/rangesight-selftest.txt (CI): builds a beacon pyramid in single player and checks it is found. */
     private static void selfTest(Minecraft mc) {
-        if (!config.selfTest || selfTestStage >= 3) {
+        if (!config.selfTest || selfTestStage == 3 || selfTestStage > 4) {
+            return;
+        }
+        if (mc.currentScreen == null && selfTestStage != 2 && !SettingsRows.previewing()) {
+            mc.displayGuiScreen(HOLD); // keeps the test runner from closing the game while the test still runs
+        }
+        if (selfTestStage == 4) {
+            if (++selfTestTicks < 30) {
+                return; // let the spawners arrive on the client
+            }
+            settingsCheck.tick(new Probe12(mc));
+            if (!settingsCheck.done()) {
+                return;
+            }
+            if (!settingsCheck.passed()) {
+                selfTestStage = 3;
+                mc.displayGuiScreen(null);
+                return;
+            }
+            mc.displayGuiScreen(new SettingsScreen12(null)); // builds every button: a crash here fails the test
+            RangeSight.LOG.info("Range Sight client self-test PASS: found the beacon's 50-block range, every setting works"
+                    + " (bad values fall back, reset works, {} checks), settings screen opened", settingsCheck.checks());
+            selfTestStage = 2;
+            selfTestTicks = 0;
             return;
         }
         if (selfTestStage == 2) {
@@ -352,7 +479,7 @@ public final class RangeClient12 {
                 boolean open = mc.currentScreen instanceof SettingsScreen12;
                 mc.displayGuiScreen(null);
                 RangeSight.LOG.info("Range Sight client self-test: settings screen {}", open ? "OK" : "was closed early");
-                selfTestStage = 3;
+                selfTestStage = 5;
             }
             return;
         }
@@ -382,7 +509,7 @@ public final class RangeClient12 {
             selfTestStage = 1;
             selfTestTicks = 0;
         } else if (++selfTestTicks >= 30) {
-            shapes = scan(mc);
+            scanNow(mc);
             boolean found = false;
             for (RangeShape s : shapes) {
                 if (s.type == RangeType.BEACON && Math.round(s.c - s.a) == 101) {
@@ -390,14 +517,157 @@ public final class RangeClient12 {
                 }
             }
             if (found) {
-                mc.displayGuiScreen(new SettingsScreen12(null)); // builds every button: a crash here fails the test
-                RangeSight.LOG.info("Range Sight client self-test PASS: found the beacon's 50-block range ({} outlines),"
-                        + " settings screen opened", shapes.size());
+                RangeSight.LOG.info("Range Sight client self-test: found the beacon's 50-block range ({} outlines),"
+                        + " now the settings", shapes.size());
+                final BlockPos at = new BlockPos(mc.player);
+                server.addScheduledTask(() -> {
+                    WorldServer w = server.getWorld(dim0(mc));
+                    for (int i = 0; i < 3; i++) {
+                        w.setBlockState(at.add(-6 + 6 * i, 9, 8), Blocks.MOB_SPAWNER.getDefaultState(), 3);
+                    }
+                });
+                settingsCheck = new SettingsCheck();
+                selfTestStage = 4;
             } else {
                 RangeSight.LOG.error("Range Sight client self-test FAIL: beacon range not found ({} outlines)", shapes.size());
+                selfTestStage = 3;
+                mc.displayGuiScreen(null);
             }
-            selfTestStage = 2;
             selfTestTicks = 0;
+        }
+    }
+
+    private static int dim0(Minecraft mc) {
+        return mc.world.provider.getDimension();
+    }
+
+    /** What the settings test can see and do on 1.12.2. */
+    private static final class Probe12 implements SettingsCheck.Probe {
+        private final Minecraft mc;
+
+        Probe12(Minecraft mc) {
+            this.mc = mc;
+        }
+
+        @Override
+        public RangeConfig config() {
+            return config;
+        }
+
+        @Override
+        public Path testDir() {
+            return config.dir().resolve("rangesight-settingstest");
+        }
+
+        @Override
+        public List<RangeShape> rescan() {
+            return rescanNow();
+        }
+
+        @Override
+        public RangeStats stats() {
+            return stats;
+        }
+
+        @Override
+        public int foundTotal() {
+            return lastTotal;
+        }
+
+        @Override
+        public int scans() {
+            return scans;
+        }
+
+        @Override
+        public int lineFrames() {
+            return lineFrames;
+        }
+
+        @Override
+        public int lastLineAlpha() {
+            return lastAlpha;
+        }
+
+        @Override
+        public int ringSegments() {
+            return ringSegments;
+        }
+
+        @Override
+        public int particles() {
+            return Fx12.particles;
+        }
+
+        @Override
+        public int sounds() {
+            return Fx12.sounds;
+        }
+
+        @Override
+        public int messages() {
+            return messages;
+        }
+
+        @Override
+        public int hints() {
+            return hints;
+        }
+
+        @Override
+        public int hudFrames() {
+            return Fx12.hudFrames;
+        }
+
+        @Override
+        public List<HudLayout.Op> hudOps() {
+            return HudLayout.build(config, stats, RangeType.availableTypes(VERSION), Fx12::translate,
+                    mc.fontRenderer::getStringWidth, mc.fontRenderer.FONT_HEIGHT, guiWidth(), guiHeight());
+        }
+
+        @Override
+        public int guiWidth() {
+            return new net.minecraft.client.gui.ScaledResolution(mc).getScaledWidth();
+        }
+
+        @Override
+        public int guiHeight() {
+            return new net.minecraft.client.gui.ScaledResolution(mc).getScaledHeight();
+        }
+
+        @Override
+        public void pressKey(RangeType type) {
+            switchType(mc, type);
+        }
+
+        @Override
+        public void openSettings(String page) {
+            mc.displayGuiScreen(new SettingsScreen12(null, page));
+        }
+
+        @Override
+        public String settingsPage() {
+            return mc.currentScreen instanceof SettingsScreen12 ? ((SettingsScreen12) mc.currentScreen).page() : null;
+        }
+
+        @Override
+        public boolean pressSettingsButton(String tipKey) {
+            return mc.currentScreen instanceof SettingsScreen12 && ((SettingsScreen12) mc.currentScreen).pressByTip(tipKey);
+        }
+
+        @Override
+        public void closeScreen() {
+            mc.displayGuiScreen(null);
+        }
+
+        @Override
+        public void log(String message) {
+            RangeSight.LOG.info("Range Sight client self-test: " + message);
+        }
+
+        @Override
+        public void fail(String message) {
+            RangeSight.LOG.error("Range Sight client self-test FAIL: settings: " + message);
         }
     }
 }

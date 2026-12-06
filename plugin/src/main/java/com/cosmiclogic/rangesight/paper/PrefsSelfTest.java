@@ -1,0 +1,193 @@
+package com.cosmiclogic.rangesight.paper;
+
+import org.bukkit.Bukkit;
+import org.bukkit.configuration.file.YamlConfiguration;
+
+import java.io.File;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.logging.Logger;
+
+/**
+ * Console check of the 1.2.0 player settings on a real server (part of "range selftest"): bad values are refused,
+ * every setting can be changed and reset, the owner's limits hold, player files survive a save/load and a broken file
+ * is kept, drawing follows spacing/shape/colors, every particle type exists on this version, config.yml mistakes fall
+ * back to defaults, and the clickable menu is valid for this version's /tellraw.
+ */
+final class PrefsSelfTest {
+
+    private int checks;
+    private final List<String> failures = new ArrayList<>();
+
+    private PrefsSelfTest() {
+    }
+
+    static boolean run(RangeDrawer drawer, Logger log) {
+        PrefsSelfTest t = new PrefsSelfTest();
+        try {
+            t.all(drawer, log);
+        } catch (Throwable e) {
+            t.failures.add("threw " + e);
+        }
+        if (t.failures.isEmpty()) {
+            log.info("Range Sight settings self-test PASS (" + t.checks + " checks)");
+            return true;
+        }
+        log.severe("Range Sight settings self-test FAIL: " + t.failures);
+        return false;
+    }
+
+    private void check(boolean ok, String what) {
+        checks++;
+        if (!ok) {
+            failures.add(what);
+        }
+    }
+
+    private void all(RangeDrawer drawer, Logger log) throws Exception {
+        PluginSettings server = drawer.plugin.settings();
+        PlayerPrefs.Limits all = PlayerPrefs.allowAll();
+        // Defaults = the 1.1.0 look.
+        PlayerPrefs d = new PlayerPrefs();
+        check(d.particle.equals("dust") && d.size == 1.0 && d.spacing == 0.5 && d.shape.equals("ring") && d.refresh == 20
+                && !d.actionbar && d.messages && !d.sounds, "built-in defaults changed");
+        // Every setting: bad value refused and nothing changes; a step changes it; reset brings defaults back.
+        PlayerPrefs p = new PlayerPrefs();
+        for (PlayerPrefs.Setting s : PlayerPrefs.SETTINGS) {
+            String before = p.get(s.key);
+            String bad = s.kind == PlayerPrefs.Kind.BOOL ? "maybe" : s.kind == PlayerPrefs.Kind.CHOICE ? "nope" : String.valueOf(s.max + 100);
+            check(p.set(s.key, bad, all) != null && p.get(s.key).equals(before), s.key + ": bad value was taken");
+            check(p.set(s.key, "abc#!", all) != null && p.get(s.key).equals(before), s.key + ": junk was taken");
+            p.next(s.key, 1, all);
+            check(!p.get(s.key).equals(before), s.key + ": could not be changed");
+        }
+        for (RangeType type : RangeType.values()) {
+            check(p.set("color." + type.id, "#12345G", all) != null, "color." + type.id + ": bad hex taken");
+            check(p.set("color." + type.id, "#FF8800", all) == null && p.color(type) == 0xFF8800, "color." + type.id + ": #FF8800 not taken");
+        }
+        check(p.preset.equals("custom"), "own colors should make the preset custom");
+        check(!p.sameAs(d), "settings did not change");
+        p.reset(d);
+        check(p.sameAs(d), "reset did not bring back the defaults");
+        // Presets incl. color-blind.
+        check(p.set("preset", "colorblind", all) == null && p.color(RangeType.BEACON) == 0x56B4E9, "color-blind preset");
+        check(p.set("preset", "default", all) == null && p.color(RangeType.BEACON) == RangeType.BEACON.color.asRGB(), "default preset");
+        // Owner limits.
+        PlayerPrefs.Limits tight = PlayerPrefs.allowAll();
+        tight.maxSize = 2;
+        tight.minSpacing = 1;
+        tight.minRefresh = 40;
+        tight.particles = new ArrayList<>(Collections.singletonList("dust"));
+        tight.fullShapes = false;
+        tight.sounds = false;
+        tight.customColors = false;
+        check(p.set("size", "3", tight) != null, "size over the owner's limit taken");
+        check(p.set("spacing", "0.5", tight) != null, "spacing under the owner's limit taken");
+        check(p.set("refresh", "20", tight) != null, "refresh under the owner's limit taken");
+        check(p.set("particle", "flame", tight) != null, "particle the owner didn't allow taken");
+        check(p.set("shape", "full", tight) != null, "full shapes taken while the owner turned them off");
+        check(p.set("sounds", "on", tight) != null, "sounds taken while the owner turned them off");
+        check(p.set("color.beacon", "#000000", tight) != null, "custom color taken while the owner turned them off");
+        check(p.set("preset", "high_contrast", tight) == null, "presets should stay allowed");
+        PlayerPrefs over = new PlayerPrefs();
+        over.set("size", "4", all);
+        over.set("particle", "flame", all);
+        over.set("refresh", "10", all);
+        List<String> changed = over.fitTo(tight, d);
+        check(changed.contains("size") && changed.contains("particle") && changed.contains("refresh") && over.size == 1.0
+                && over.particle.equals("dust"), "tightened limits did not fall back to the defaults: " + changed);
+        // Player files.
+        PrefsStore store = new PrefsStore(drawer.plugin.getDataFolder(), log);
+        UUID id = UUID.randomUUID();
+        PlayerPrefs saved = server.playerDefaults.copy();
+        saved.set("particle", "end_rod", all);
+        saved.set("color.spawner", "#00FF00", all);
+        saved.set("actionbar", "on", all);
+        store.save(id, saved, server);
+        File file = store.file(id);
+        check(file.isFile(), "player file not written");
+        check(store.load(id, server).sameAs(saved), "player file did not load back the same");
+        Files.write(file.toPath(), "particle: [unclosed\n  - : :".getBytes("UTF-8"));
+        PlayerPrefs fromBroken = store.load(id, server);
+        check(fromBroken.sameAs(server.playerDefaults), "broken player file did not give the defaults");
+        File[] kept = file.getParentFile().listFiles((dir, name) -> name.startsWith(id + ".yml.broken-"));
+        check(kept != null && kept.length == 1, "broken player file was not kept");
+        Files.write(file.toPath(), "particle: rainbow\nsize: 99\ncolor:\n  beacon: '#ABCDEF'\n".getBytes("UTF-8"));
+        PlayerPrefs partly = store.load(id, server);
+        check(partly.particle.equals(server.playerDefaults.particle) && partly.size == server.playerDefaults.size
+                && partly.color(RangeType.BEACON) == 0xABCDEF, "a player file with some bad values lost the good ones");
+        store.save(id, server.playerDefaults.copy(), server);
+        check(!file.exists(), "a player back on the defaults should have no file");
+        if (kept != null) {
+            for (File k : kept) {
+                k.delete();
+            }
+        }
+        // Drawing follows spacing, shape, colors and the particle limit.
+        List<RangeDrawer.Source> sources = new ArrayList<>();
+        sources.add(RangeDrawer.Source.sphere(RangeType.SPAWNER, 0, 64, 0, 16, null));
+        sources.add(RangeDrawer.Source.square(RangeType.BEACON, -50, -50, 51, 51, 10));
+        Set<RangeType> types = EnumSet.allOf(RangeType.class);
+        PlayerPrefs look = new PlayerPrefs();
+        int normal = count(sources, types, look);
+        look.set("spacing", "2", all);
+        int sparse = count(sources, types, look);
+        look.set("shape", "full", all);
+        int full = count(sources, types, look);
+        look.set("spacing", "0.25", all);
+        int capped = count(sources, types, look);
+        check(normal > sparse && sparse > 0, "spacing had no effect (" + normal + " vs " + sparse + ")");
+        check(full > sparse, "full shapes drew no more than rings");
+        check(capped <= RangeDrawer.MAX_POINTS, "particle limit not kept");
+        final List<Integer> colors = new ArrayList<>();
+        look.set("color.spawner", "#123456", all);
+        RangeDrawer.Pen pen = new RangeDrawer.Pen(null, look, false) {
+            @Override
+            void point(double x, double y, double z, int rgb) {
+                colors.add(rgb);
+            }
+        };
+        RangeDrawer.drawSources(pen, sources.subList(0, 1), types, look, 64);
+        check(!colors.isEmpty() && colors.get(0) == 0x123456, "the player's own color was not used");
+        // Every particle type exists here.
+        for (String type : PlayerPrefs.PARTICLES) {
+            check(Effects.resolve(type) != null, "particle " + type + " not found on this server");
+        }
+        // config.yml mistakes -> warning + default.
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.set("players.max-size", "huge");
+        yaml.set("players.min-spacing", 99);
+        yaml.set("players.sounds", "sometimes");
+        yaml.set("players.particles", java.util.Arrays.asList("dust", "lava_bubbles"));
+        yaml.set("players.defaults.size", 9);
+        yaml.set("players.defaults.particle", "end_rod");
+        PluginSettings bad = PluginSettings.from(yaml);
+        check(bad.limits.maxSize == 2 && bad.limits.minSpacing == 0.5 && bad.limits.sounds, "bad limits did not fall back");
+        check(bad.limits.particles.equals(Collections.singletonList("dust")), "unknown particle not skipped: " + bad.limits.particles);
+        check(bad.playerDefaults.size == 1.0, "bad default size taken");
+        check(bad.playerDefaults.particle.equals("dust"), "a default particle the limits don't allow was taken");
+        check(bad.problems.size() >= 6, "config problems not reported (" + bad.problems + ")");
+        for (RangeType type : RangeType.values()) {
+            type.color = org.bukkit.Color.fromRGB(server.playerDefaults.color(type)); // from(...) above reset the colors
+        }
+        drawer.plugin.reloadForTest();
+        // The clickable menu (every line goes through this version's /tellraw).
+        List<SettingsMenu.Line> lines = SettingsMenu.build(server.playerDefaults, server.limits, true);
+        for (SettingsMenu.Line line : lines) {
+            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "tellraw @a " + line.json());
+        }
+        log.info("Self-test: settings menu sent with /tellraw (" + lines.size() + " lines)");
+        check(lines.size() >= 12, "menu too short");
+    }
+
+    private static int count(List<RangeDrawer.Source> sources, Set<RangeType> types, PlayerPrefs prefs) {
+        RangeDrawer.Pen pen = new RangeDrawer.Pen(null, prefs, false);
+        RangeDrawer.drawSources(pen, sources, types, prefs, 64);
+        return pen.points;
+    }
+}

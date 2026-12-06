@@ -20,3 +20,34 @@ colors:
   sculk: '#1ED9C8'
   spawnchunks: '#FFE14D'
   trial: '#B06CFF'
+
+# What players can change for themselves with /range settings (1.2.0). Each player's choices are saved in
+# plugins/RangeSight/players/<uuid>.yml. Values over these limits are refused (and lowered after /range reload).
+players:
+  # Let players pick their own outline colors (#RRGGBB). Color presets stay available either way.
+  custom-colors: true
+  # Particles players may pick. dust is the classic look and is always allowed.
+  particles: [dust, end_rod, flame, happy_villager, crit]
+  # Biggest dust particle size (0.5-4).
+  max-size: 2.0
+  # Smallest gap between two particles, in blocks (0.25-4). Smaller = more particles.
+  min-spacing: 0.5
+  # Fastest redraw, in ticks (10-100; 20 = once a second).
+  min-refresh-ticks: 20
+  # Allow "full" shapes (whole spheres instead of the ring at the player's height). More particles.
+  full-shapes: true
+  # Allow players to turn on the click sound.
+  sounds: true
+  # Settings for players who haven't changed anything (same keys as /range set).
+  defaults:
+    preset: default
+    particle: dust
+    size: 1.0
+    spacing: 0.5
+    refresh: 20
+    shape: ring
+    actionbar: false
+    compact: false
+    messages: true
+    sounds: false
+    volume: 100

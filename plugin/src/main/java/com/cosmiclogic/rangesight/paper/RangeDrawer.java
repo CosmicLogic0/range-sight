@@ -1,6 +1,5 @@
 package com.cosmiclogic.rangesight.paper;
 
-import com.cosmiclogic.logiclib.paper.LogicParticles;
 import com.cosmiclogic.logiclib.paper.LogicVersion;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -28,7 +27,6 @@ import java.util.UUID;
  */
 final class RangeDrawer {
 
-    private static final double LINE_STEP = 0.5;
     /** Trial spawner default "required_player_range" (vanilla 1.21). */
     static final int TRIAL_SPAWNER_DEFAULT_RANGE = 14;
     /** Vault: a player within this many blocks makes it "active" (vanilla 1.21). */
@@ -39,7 +37,7 @@ final class RangeDrawer {
     private static final Set<String> CONDUIT_FRAME = new HashSet<>(Arrays.asList(
             "PRISMARINE", "PRISMARINE_BRICKS", "SEA_LANTERN", "DARK_PRISMARINE"));
 
-    private final RangeSightPlugin plugin;
+    final RangeSightPlugin plugin;
     private final Map<UUID, Scan> scans = new HashMap<>();
     private volatile PluginSettings settings = new PluginSettings();
 
@@ -52,67 +50,186 @@ final class RangeDrawer {
         scans.clear();
     }
 
-    void draw(Player player, Set<RangeType> types) {
+    /** Most particles per player per redraw, so big bases can't flood a player's game. */
+    static final int MAX_POINTS = 2500;
+
+    /** Draws the player's chosen ranges in their own style (1.2.0). Returns how many particles were sent. */
+    int draw(Player player, Set<RangeType> types, PlayerPrefs prefs) {
         Location eye = player.getLocation();
         double y = eye.getY() + 0.15;
         World world = player.getWorld();
+        Scan scan = scan(player, types);
+        Pen pen = new Pen(player, prefs, settings.farParticles);
+        drawSources(pen, scan.sources, types, prefs, y);
+        if (types.contains(RangeType.SPAWN_CHUNKS)) {
+            int[] chunks = spawnChunks(world);
+            if (chunks != null) {
+                pen.square(chunks[0] * 16, chunks[1] * 16, (chunks[2] + 1) * 16, (chunks[3] + 1) * 16, y,
+                        prefs.color(RangeType.SPAWN_CHUNKS));
+            }
+        }
+        return pen.points;
+    }
 
+    private Scan scan(Player player, Set<RangeType> types) {
+        World world = player.getWorld();
         Scan scan = scans.get(player.getUniqueId());
         long now = System.currentTimeMillis();
-        boolean raids = types.contains(RangeType.RAID);
         if (scan == null || now - scan.time > settings.rescanMs || !scan.world.equals(world.getName()) || !scan.types.equals(types)) {
-            scan = new Scan(world.getName(), now, findSources(world, player.getLocation(), raids, types), types);
+            scan = new Scan(world.getName(), now, findSources(world, player.getLocation(), types.contains(RangeType.RAID), types), types);
             scans.put(player.getUniqueId(), scan);
         }
+        return scan;
+    }
 
-        for (Source s : scan.sources) {
+    /** Puts every source's outline on the pen (also used by the self-test with no player). */
+    static void drawSources(Pen pen, List<Source> sources, Set<RangeType> types, PlayerPrefs prefs, double y) {
+        boolean full = prefs.shape.equals("full");
+        for (Source s : sources) {
             if (!types.contains(s.type)) {
                 continue;
             }
+            int color = s.dark ? darker(prefs.color(s.type)) : prefs.color(s.type);
             switch (s.kind) {
                 case SQUARE:
                     if (y >= s.minY) {
-                        square(player, world, s.x1, s.z1, s.x2, s.z2, y, s.type.color, settings.farParticles);
+                        pen.square(s.x1, s.z1, s.x2, s.z2, y, color);
+                    }
+                    if (full) {
+                        pen.square(s.x1, s.z1, s.x2, s.z2, s.minY, color);
                     }
                     break;
                 case SPHERE:
                     double r = RangeMath.sliceRadius(s.radius, y - s.cy);
                     if (r > 0.5) {
-                        LogicParticles.circle(player, new Location(world, s.cx, y, s.cz), r, s.color != null ? s.color : s.type.color,
-                                settings.farParticles);
+                        pen.circle(s.cx, y, s.cz, r, color);
+                    }
+                    if (full) {
+                        for (int i = -2; i <= 2; i++) {
+                            double dy = s.radius * i / 3.0;
+                            pen.circle(s.cx, s.cy + dy, s.cz, RangeMath.sliceRadius(s.radius, dy), color);
+                        }
                     }
                     break;
                 case BOX:
-                    LogicParticles.box(player, s.x1, s.minY, s.z1, s.x2, s.maxY, s.z2, s.type.color, settings.farParticles);
+                    pen.box(s.x1, s.minY, s.z1, s.x2, s.maxY, s.z2, color);
                     break;
                 default:
                     break;
             }
         }
+    }
 
-        if (types.contains(RangeType.SPAWN_CHUNKS)) {
-            int[] chunks = spawnChunks(world);
-            if (chunks != null) {
-                square(player, world, chunks[0] * 16, chunks[1] * 16, (chunks[2] + 1) * 16, (chunks[3] + 1) * 16, y,
-                        RangeType.SPAWN_CHUNKS.color, settings.farParticles);
+    /** The action-bar summary: count per type, a check mark when the player is inside one. Null before the first scan. */
+    String summary(Player player, Set<RangeType> types, PlayerPrefs prefs) {
+        Scan scan = scans.get(player.getUniqueId());
+        if (scan == null) {
+            return null;
+        }
+        Location at = player.getLocation();
+        StringBuilder sb = new StringBuilder();
+        for (RangeType t : RangeType.values()) {
+            if (!types.contains(t)) {
+                continue;
             }
+            int count = 0;
+            boolean inside = false;
+            for (Source s : scan.sources) {
+                if (s.type != t || s.kind == Kind.BOX || s.dark) {
+                    continue;
+                }
+                count++;
+                inside |= s.contains(at);
+            }
+            if (t == RangeType.SPAWN_CHUNKS) {
+                int[] c = spawnChunks(player.getWorld());
+                count = c == null ? 0 : 1;
+                inside = c != null && (at.getBlockX() >> 4) >= c[0] && (at.getBlockX() >> 4) <= c[2]
+                        && (at.getBlockZ() >> 4) >= c[1] && (at.getBlockZ() >> 4) <= c[3];
+            }
+            if (sb.length() > 0) {
+                sb.append("§7  ");
+            }
+            sb.append(Effects.legacyColor(prefs.color(t))).append("■ ");
+            if (!prefs.compact) {
+                sb.append(t.label).append(": ");
+            }
+            sb.append(inside ? "✔" : String.valueOf(count));
+        }
+        return sb.toString();
+    }
+
+    static int darker(int rgb) {
+        int r = (rgb >> 16 & 0xFF) * 3 / 5;
+        int g = (rgb >> 8 & 0xFF) * 3 / 5;
+        int b = (rgb & 0xFF) * 3 / 5;
+        return r << 16 | g << 8 | b;
+    }
+
+    /** Puts particles along shapes, evenly spaced by the player's spacing, up to {@link #MAX_POINTS}. */
+    static class Pen {
+        final Player player;
+        final PlayerPrefs prefs;
+        final boolean far;
+        int points;
+
+        Pen(Player player, PlayerPrefs prefs, boolean far) {
+            this.player = player;
+            this.prefs = prefs;
+            this.far = far;
+        }
+
+        void point(double x, double y, double z, int rgb) {
+            if (points < MAX_POINTS) {
+                points++;
+                if (player != null) {
+                    Effects.point(player, x, y, z, rgb, prefs, far);
+                }
+            }
+        }
+
+        void line(double x1, double y1, double z1, double x2, double y2, double z2, int rgb) {
+            double dx = x2 - x1;
+            double dy = y2 - y1;
+            double dz = z2 - z1;
+            double len = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            int n = Math.max(1, (int) Math.ceil(len / Math.max(0.25, prefs.spacing)));
+            for (int i = 0; i <= n; i++) {
+                double t = (double) i / n;
+                point(x1 + dx * t, y1 + dy * t, z1 + dz * t, rgb);
+            }
+        }
+
+        void square(double x1, double z1, double x2, double z2, double y, int rgb) {
+            line(x1, y, z1, x2, y, z1, rgb);
+            line(x2, y, z1, x2, y, z2, rgb);
+            line(x2, y, z2, x1, y, z2, rgb);
+            line(x1, y, z2, x1, y, z1, rgb);
+        }
+
+        void circle(double cx, double y, double cz, double r, int rgb) {
+            if (r <= 0) {
+                return;
+            }
+            int n = Math.max(12, (int) Math.ceil(2 * Math.PI * r / Math.max(0.25, prefs.spacing)));
+            for (int i = 0; i < n; i++) {
+                double a = 2 * Math.PI * i / n;
+                point(cx + Math.cos(a) * r, y, cz + Math.sin(a) * r, rgb);
+            }
+        }
+
+        void box(double x1, double y1, double z1, double x2, double y2, double z2, int rgb) {
+            square(x1, z1, x2, z2, y1, rgb);
+            square(x1, z1, x2, z2, y2, rgb);
+            line(x1, y1, z1, x1, y2, z1, rgb);
+            line(x2, y1, z1, x2, y2, z1, rgb);
+            line(x2, y1, z2, x2, y2, z2, rgb);
+            line(x1, y1, z2, x1, y2, z2, rgb);
         }
     }
 
     void forget(UUID player) {
         scans.remove(player);
-    }
-
-    private static void square(Player player, World world, double x1, double z1, double x2, double z2, double y, Color color,
-                               boolean far) {
-        Location a = new Location(world, x1, y, z1);
-        Location b = new Location(world, x2, y, z1);
-        Location c = new Location(world, x2, y, z2);
-        Location d = new Location(world, x1, y, z2);
-        LogicParticles.line(player, a, b, LINE_STEP, color, far);
-        LogicParticles.line(player, b, c, LINE_STEP, color, far);
-        LogicParticles.line(player, c, d, LINE_STEP, color, far);
-        LogicParticles.line(player, d, a, LINE_STEP, color, far);
     }
 
     /** All range sources near a location for the given types, nearest first (at most max-outlines). */
@@ -206,8 +323,9 @@ final class RangeDrawer {
                 break;
             case "SCULK_SHRIEKER":
                 out.add(Source.sphere(RangeType.SCULK, x + 0.5, y + 0.5, z + 0.5, RangeMath.SHRIEKER_LISTEN_RANGE, null));
-                out.add(Source.sphere(RangeType.SCULK, x + 0.5, y + 0.5, z + 0.5, RangeMath.SHRIEKER_DARKNESS_RANGE,
-                        Color.fromRGB(0x7A3CC8)));
+                Source dark = Source.sphere(RangeType.SCULK, x + 0.5, y + 0.5, z + 0.5, RangeMath.SHRIEKER_DARKNESS_RANGE, null);
+                dark.dark = true; // the shrieker's Darkness reach: a darker sculk color
+                out.add(dark);
                 break;
             default:
                 break;
@@ -319,6 +437,8 @@ final class RangeDrawer {
         double x1, z1, x2, z2, minY, maxY;
         double cx, cy, cz, radius;
         Color color;
+        /** Drawn in a darker shade of the type's color (a shrieker's Darkness). */
+        boolean dark;
 
         static Source square(RangeType type, double x1, double z1, double x2, double z2, double minY) {
             Source s = new Source();
@@ -373,6 +493,17 @@ final class RangeDrawer {
                 default:
                     return type.id + " box " + (int) Math.round((x2 - x1) / 2);
             }
+        }
+
+        /** The player is inside this range (squares: within the area at any height above minY). */
+        boolean contains(Location at) {
+            if (kind == Kind.SQUARE) {
+                return at.getX() >= x1 && at.getX() <= x2 && at.getZ() >= z1 && at.getZ() <= z2 && at.getY() >= minY;
+            }
+            double dx = at.getX() - cx;
+            double dy = at.getY() - cy;
+            double dz = at.getZ() - cz;
+            return dx * dx + dy * dy + dz * dz <= radius * radius;
         }
 
         double distanceSq(Location at) {

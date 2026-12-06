@@ -34,6 +34,7 @@ final class ClientSelfTest {
     private static boolean checkedStale;
     private static int arrivedTicks;
     private static int loadingTicks;
+    private static SettingsCheck settings;
 
     private ClientSelfTest() {
     }
@@ -49,7 +50,7 @@ final class ClientSelfTest {
         if (hold == null) {
             hold = TestHooks.holdScreen();
         }
-        if (Screens.current(mc) == null && stage != 5) {
+        if (Screens.current(mc) == null && stage != 5 && !SettingsRows.previewing()) {
             Screens.open(mc, hold); // also after the dimension change, which replaces it with a loading screen
         }
         ticks++;
@@ -149,6 +150,30 @@ final class ClientSelfTest {
             if (!arrived(mc)) {
                 return;
             }
+            // More outlines next to the player for the settings test (it checks the outline limit).
+            BlockPos at = mc.player.blockPosition();
+            server.execute(() -> {
+                ServerLevel level = server.getLevel(Level.OVERWORLD);
+                if (level != null) {
+                    for (int i = 0; i < 3; i++) {
+                        level.setBlock(at.offset(-6 + 6 * i, 9, 8), Blocks.SPAWNER.defaultBlockState(), 3);
+                    }
+                }
+            });
+            settings = new SettingsCheck();
+            next(6);
+        } else if (stage == 6) {
+            if (ticks < 30) {
+                return; // let the spawners arrive on the client
+            }
+            settings.tick(new Probe(mc, config));
+            if (!settings.done()) {
+                return;
+            }
+            if (!settings.passed()) {
+                return; // already reported by the probe
+            }
+            RangeSight.LOG.info("Range Sight client self-test: settings OK ({} checks)", settings.checks());
             // Last: open the settings screen and let it draw for a moment (catches screen crashes on every version).
             Screens.open(mc, new SettingsScreen(null));
             next(5);
@@ -159,7 +184,8 @@ final class ClientSelfTest {
             }
             Screens.open(mc, hold);
             RangeSight.LOG.info("Range Sight client self-test PASS: found the beacon's 50-block range in the Overworld"
-                    + " and the Nether{}, old outlines were cleared on the dimension change, and the settings screen works",
+                    + " and the Nether{}, old outlines were cleared on the dimension change, every setting works"
+                    + " (bad values fall back, reset works), and the settings screen works",
                     TrialScan.SUPPORTED ? ", plus trial spawner and vault ranges" : "");
             finish(mc);
         }
@@ -228,5 +254,139 @@ final class ClientSelfTest {
     private static void finish(Minecraft mc) {
         stage = DONE;
         Screens.open(mc, null); // let the test runner close the game (also after a failure in a loading screen)
+    }
+
+    /** What the settings test can see and do in this game. */
+    private static final class Probe implements SettingsCheck.Probe {
+        private final Minecraft mc;
+        private final RangeConfig config;
+
+        Probe(Minecraft mc, RangeConfig config) {
+            this.mc = mc;
+            this.config = config;
+        }
+
+        @Override
+        public RangeConfig config() {
+            return config;
+        }
+
+        @Override
+        public java.nio.file.Path testDir() {
+            return config.dir().resolve("rangesight-settingstest");
+        }
+
+        @Override
+        public List<RangeShape> rescan() {
+            return RangeClient.rescanNow();
+        }
+
+        @Override
+        public RangeStats stats() {
+            return RangeClient.stats();
+        }
+
+        @Override
+        public int foundTotal() {
+            return Features.lastTotal;
+        }
+
+        @Override
+        public int scans() {
+            return RangeClient.scans;
+        }
+
+        @Override
+        public int lineFrames() {
+            return RangeRenderer.frames;
+        }
+
+        @Override
+        public int lastLineAlpha() {
+            return RangeRenderer.lastAlpha;
+        }
+
+        @Override
+        public int ringSegments() {
+            return RangeRenderer.ringSegments;
+        }
+
+        @Override
+        public int particles() {
+            return Particles.spawned;
+        }
+
+        @Override
+        public int sounds() {
+            return Sounds.played;
+        }
+
+        @Override
+        public int messages() {
+            return RangeClient.messages;
+        }
+
+        @Override
+        public int hints() {
+            return RangeClient.hints;
+        }
+
+        @Override
+        public int hudFrames() {
+            return HudDraw.frames;
+        }
+
+        @Override
+        public List<HudLayout.Op> hudOps() {
+            return HudLayout.build(config, RangeClient.stats(), RangeClient.types(), HudDraw::translate, mc.font::width,
+                    mc.font.lineHeight, guiWidth(), guiHeight());
+        }
+
+        @Override
+        public int guiWidth() {
+            return mc.getWindow().getGuiScaledWidth();
+        }
+
+        @Override
+        public int guiHeight() {
+            return mc.getWindow().getGuiScaledHeight();
+        }
+
+        @Override
+        public void pressKey(RangeType type) {
+            RangeClient.switchType(mc, type);
+        }
+
+        @Override
+        public void openSettings(String page) {
+            Screens.open(mc, new SettingsScreen(null, page));
+        }
+
+        @Override
+        public String settingsPage() {
+            Screen s = Screens.current(mc);
+            return s instanceof SettingsScreen ? ((SettingsScreen) s).page() : null;
+        }
+
+        @Override
+        public boolean pressSettingsButton(String tipKey) {
+            Screen s = Screens.current(mc);
+            return s instanceof SettingsScreen && ((SettingsScreen) s).pressByTip(tipKey);
+        }
+
+        @Override
+        public void closeScreen() {
+            Screens.open(mc, null);
+        }
+
+        @Override
+        public void log(String message) {
+            RangeSight.LOG.info("Range Sight client self-test: " + message);
+        }
+
+        @Override
+        public void fail(String message) {
+            ClientSelfTest.fail(mc, "settings: " + message);
+        }
     }
 }

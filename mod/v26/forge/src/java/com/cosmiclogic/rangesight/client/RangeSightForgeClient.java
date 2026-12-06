@@ -17,5 +17,9 @@ public final class RangeSightForgeClient {
                 () -> new net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> new SettingsScreen(parent)));
         RegisterKeyMappingsEvent.BUS.addListener(event -> RangeClient.keys().forEach(event::register));
         TickEvent.ClientTickEvent.Post.BUS.addListener(event -> RangeClient.onClientTick());
+        // The HUD (1.2.0): one more layer on top of the in-game HUD.
+        net.minecraftforge.client.event.AddGuiOverlayLayersEvent.BUS.addListener(event -> event.getLayeredDraw().add(
+                net.minecraft.resources.Identifier.fromNamespaceAndPath(com.cosmiclogic.rangesight.RangeSight.MOD_ID, "hud"),
+                (graphics, delta) -> RangeClient.onHud(graphics)));
     }
 }

@@ -23,6 +23,8 @@ public final class RangeSightForgeClient {
         modBus.addListener(RangeSightForgeClient::onRegisterKeys);
         MinecraftForge.EVENT_BUS.addListener(RangeSightForgeClient::onClientTick);
         MinecraftForge.EVENT_BUS.addListener(RangeSightForgeClient::onRenderLevel);
+        // The HUD (1.2.0), drawn after the rest of the in-game HUD.
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.client.event.RenderGuiEvent.Post e) -> RangeClient.onHud(e.getGuiGraphics()));
     }
 
     private static void onRegisterKeys(RegisterKeyMappingsEvent event) {

@@ -1,0 +1,77 @@
+package com.cosmiclogic.rangesight.paper;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class PlayerPrefsTest {
+
+    private final PlayerPrefs.Limits all = PlayerPrefs.allowAll();
+
+    @Test
+    void everySettingRefusesBadValuesAndCanChange() {
+        PlayerPrefs p = new PlayerPrefs();
+        PlayerPrefs d = new PlayerPrefs();
+        for (PlayerPrefs.Setting s : PlayerPrefs.SETTINGS) {
+            String before = p.get(s.key);
+            assertNotNull(p.set(s.key, "not a value", all), s.key);
+            assertEquals(before, p.get(s.key), s.key);
+            p.next(s.key, 1, all);
+            assertNotEquals(before, p.get(s.key), s.key);
+        }
+        p.reset(d);
+        assertTrue(p.sameAs(d));
+    }
+
+    @Test
+    void mapRoundTripKeepsEverything() {
+        PlayerPrefs p = new PlayerPrefs();
+        p.set("color.beacon", "#FF8800", all);
+        p.set("particle", "end_rod", all);
+        p.set("actionbar", "on", all);
+        Map<String, String> m = p.toMap();
+        PlayerPrefs q = new PlayerPrefs();
+        assertTrue(q.fromMap(m, all).isEmpty());
+        assertTrue(q.sameAs(p));
+        assertEquals("custom", q.preset);
+    }
+
+    @Test
+    void ownerLimitsAreKept() {
+        PlayerPrefs.Limits l = PlayerPrefs.allowAll();
+        l.particles = new ArrayList<>(Collections.singletonList("dust"));
+        l.maxSize = 2;
+        PlayerPrefs p = new PlayerPrefs();
+        assertNotNull(p.set("particle", "flame", l));
+        assertNotNull(p.set("size", "2.5", l));
+        assertNull(p.set("size", "2", l));
+        p.next("particle", 1, l);
+        assertEquals("dust", p.particle, "next() must skip particles the owner doesn't allow");
+        PlayerPrefs over = new PlayerPrefs();
+        over.set("size", "4", all);
+        assertTrue(over.fitTo(l, new PlayerPrefs()).contains("size"));
+        assertEquals(1.0, over.size);
+    }
+
+    @Test
+    void badSavedValuesFallBackOneByOne() {
+        PlayerPrefs p = new PlayerPrefs();
+        Map<String, String> m = new PlayerPrefs().toMap();
+        m.put("size", "99");
+        m.put("color.spawner", "pink");
+        m.put("particle", "flame");
+        assertEquals(2, p.fromMap(m, all).size());
+        assertEquals(1.0, p.size);
+        assertEquals("flame", p.particle);
+        assertFalse(p.sameAs(new PlayerPrefs()));
+    }
+}

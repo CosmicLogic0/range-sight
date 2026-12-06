@@ -105,7 +105,7 @@ jobs:
       - name: Start server, run self-test
         run: |
           chmod +x ci/server-test.sh
-          AFTER_START="range selftest" ci/server-test.sh server "Range Sight self-test PASS" -- java -Xmx1500M -jar paper.jar nogui
+          AFTER_START="range selftest" ci/server-test.sh server "Range Sight settings self-test PASS" -- java -Xmx1500M -jar paper.jar nogui
       - name: Broken config.yml was kept, defaults used, no errors from Range Sight
         run: |
           grep -q "Your file was kept as config.yml.broken" server/server.log || { echo "broken config.yml was not kept"; exit 1; }
@@ -114,6 +114,10 @@ jobs:
           if grep -E "(ERROR|SEVERE)\]: \[RangeSight\]" server/server.log; then echo "Range Sight logged an error"; exit 1; fi
           grep "long-distance particles" server/server.log
           if grep -q "has not responded for" server/server.log; then echo "the server froze (watchdog)"; exit 1; fi
+          # The clickable /range settings menu must be valid text for this version's /tellraw.
+          grep -q "settings menu sent with /tellraw" server/server.log || { echo "settings menu not tested"; exit 1; }
+          if grep -iE "Invalid (chat component|json)|Unknown or incomplete command|Expected .* at position|Malformed" server/server.log; then
+            echo "the settings menu is not valid on this version"; exit 1; fi
       - name: Keep log
         if: always()
         run: mkdir -p logs && cp server/server.log "logs/paper-${{ matrix.mc }}.log" 2>/dev/null || true
@@ -238,6 +242,7 @@ jobs:
           grep -q "Range Sight is ready" "$LOG" || { echo "::error::Range Sight text was not translated (language file not loaded)"; exit 1; }
           if grep -Eq "Error reading pack metadata|load mod.rangesight pack metadata" "$LOG"; then echo "::error::Range Sight resources (key names, text) did not load"; grep -i "pack metadata" "$LOG" | head -3; exit 1; fi
           grep -q "Range Sight client self-test PASS" "$LOG" || { echo "::error::client self-test did not pass"; grep "self-test" "$LOG"; exit 1; }
+          grep -q "every setting: bad value -> default, good value kept, reset OK" "$LOG" || { echo "::error::settings test did not run"; exit 1; }
           grep -q "has a mistake" "$LOG" && ls run/config/ | grep -q "rangesight.json.broken-" || { echo "::error::broken config was not kept"; exit 1; }
           grep -q "Range Sight rendered its first frame" "$LOG" || { echo "::error::Range Sight never drew a frame"; exit 1; }
           echo "PASS: client scanned and drew outlines."
@@ -519,6 +524,7 @@ jobs:
           grep -q "Range Sight is ready" "$LOG" || { echo "::error::Range Sight text was not translated (language file not loaded)"; exit 1; }
           if grep -Eq "Error reading pack metadata|load mod.rangesight pack metadata" "$LOG"; then echo "::error::Range Sight resources (key names, text) did not load"; grep -i "pack metadata" "$LOG" | head -3; exit 1; fi
           grep -q "Range Sight client self-test PASS" "$LOG" || { echo "::error::client self-test did not pass"; grep "self-test" "$LOG"; exit 1; }
+          grep -q "every setting: bad value -> default, good value kept, reset OK" "$LOG" || { echo "::error::settings test did not run"; exit 1; }
           grep -q "has a mistake" "$LOG" && ls run/config/ | grep -q "rangesight.json.broken-" || { echo "::error::broken config was not kept"; exit 1; }
           grep -q "Range Sight rendered its first frame" "$LOG" || { echo "::error::Range Sight never drew a frame"; exit 1; }
           echo "PASS: client found the test beacon and drew outlines."
@@ -720,6 +726,7 @@ jobs:
           grep -q "Range Sight is ready" "$LOG" || { echo "::error::Range Sight text was not translated (language file not loaded)"; exit 1; }
           if grep -Eq "Error reading pack metadata|load mod.rangesight pack metadata" "$LOG"; then echo "::error::Range Sight resources (key names, text) did not load"; grep -i "pack metadata" "$LOG" | head -3; exit 1; fi
           grep -q "Range Sight client self-test PASS" "$LOG" || { echo "::error::client self-test did not pass"; grep "self-test" "$LOG"; exit 1; }
+          grep -q "every setting: bad value -> default, good value kept, reset OK" "$LOG" || { echo "::error::settings test did not run"; exit 1; }
           grep -q "has a mistake" "$LOG" && ls run/config/ | grep -q "rangesight.json.broken-" || { echo "::error::broken config was not kept"; exit 1; }
           grep -q "Range Sight rendered its first frame" "$LOG" || { echo "::error::Range Sight never drew a frame"; exit 1; }
           echo "PASS"
@@ -859,6 +866,7 @@ jobs:
           grep -q "Range Sight is ready" "$LOG" || { echo "::error::Range Sight text was not translated (language file not loaded)"; exit 1; }
           if grep -Eq "Error reading pack metadata|load mod.rangesight pack metadata" "$LOG"; then echo "::error::Range Sight resources (key names, text) did not load"; grep -i "pack metadata" "$LOG" | head -3; exit 1; fi
           grep -q "Range Sight client self-test PASS" "$LOG" || { echo "::error::client self-test did not pass"; grep "self-test" "$LOG"; exit 1; }
+          grep -q "every setting: bad value -> default, good value kept, reset OK" "$LOG" || { echo "::error::settings test did not run"; exit 1; }
           grep -q "has a mistake" "$LOG" && ls run/config/ | grep -q "rangesight.json.broken-" || { echo "::error::broken config was not kept"; exit 1; }
           grep -q "Range Sight rendered its first frame" "$LOG" || { echo "::error::Range Sight never drew a frame"; exit 1; }
           echo "PASS"

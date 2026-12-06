@@ -1,0 +1,443 @@
+package com.cosmiclogic.rangesight.paper;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * One player's own Range Sight settings (1.2.0): colors, how outlines are drawn, the action-bar summary and sounds.
+ * Plain Java (no server calls) so it can be unit-tested. Every value goes through {@link #set}, which checks it against
+ * the setting's own limits and the server owner's {@link Limits}; a bad value changes nothing.
+ */
+final class PlayerPrefs {
+
+    /** Kinds of settings. */
+    enum Kind { BOOL, INT, DECIMAL, CHOICE, COLOR }
+
+    /** One setting: the key players type in /range set, its kind and limits. */
+    static final class Setting {
+        final String key;
+        final Kind kind;
+        final double min;
+        final double max;
+        final double step;
+        final String[] choices;
+        final String help;
+
+        Setting(String key, Kind kind, double min, double max, double step, String help, String... choices) {
+            this.key = key;
+            this.kind = kind;
+            this.min = min;
+            this.max = max;
+            this.step = step;
+            this.help = help;
+            this.choices = choices;
+        }
+    }
+
+    static final String[] PRESETS = {"default", "colorblind", "high_contrast", "custom"};
+    static final String[] PARTICLES = {"dust", "end_rod", "flame", "happy_villager", "crit"};
+    static final String[] SHAPES = {"ring", "full"};
+
+    static final List<Setting> SETTINGS = Collections.unmodifiableList(Arrays.asList(
+            new Setting("preset", Kind.CHOICE, 0, 0, 0, "color set: default, colorblind (Okabe-Ito), high_contrast, custom", PRESETS),
+            new Setting("particle", Kind.CHOICE, 0, 0, 0, "which particle draws the outlines (only dust takes the range colors)", PARTICLES),
+            new Setting("size", Kind.DECIMAL, 0.5, 4, 0.25, "size of dust particles"),
+            new Setting("spacing", Kind.DECIMAL, 0.25, 4, 0.25, "blocks between two particles (bigger = fewer particles)"),
+            new Setting("refresh", Kind.INT, 10, 100, 10, "redraw every this many ticks (20 = 1 second); particles fade in about a second"),
+            new Setting("shape", Kind.CHOICE, 0, 0, 0, "ring = only where the range meets your height, full = whole spheres", SHAPES),
+            new Setting("actionbar", Kind.BOOL, 0, 0, 0, "a summary of nearby ranges above your hotbar"),
+            new Setting("compact", Kind.BOOL, 0, 0, 0, "shorter summary: only counts"),
+            new Setting("messages", Kind.BOOL, 0, 0, 0, "chat messages when you switch a range"),
+            new Setting("sounds", Kind.BOOL, 0, 0, 0, "a click when you switch a range"),
+            new Setting("volume", Kind.INT, 0, 100, 10, "click volume in percent")));
+
+    /** What the server owner allows (config.yml "players:" section). */
+    static final class Limits {
+        boolean customColors = true;
+        List<String> particles = new ArrayList<>(Arrays.asList(PARTICLES));
+        double maxSize = 2;
+        double minSpacing = 0.5;
+        int minRefresh = 20;
+        boolean fullShapes = true;
+        boolean sounds = true;
+        /** Defaults for players who haven't changed anything (also checked against the limits). */
+        final Map<String, String> defaults = new LinkedHashMap<>();
+    }
+
+    // values (defaults = how Range Sight Plugin 1.1.0 looked)
+    String preset = "default";
+    String particle = "dust";
+    double size = 1.0;
+    double spacing = 0.5;
+    int refresh = 20;
+    String shape = "ring";
+    boolean actionbar = false;
+    boolean compact = false;
+    boolean messages = true;
+    boolean sounds = false;
+    int volume = 100;
+    /** Each range's color as 0xRRGGBB. */
+    final int[] colors = new int[RangeType.values().length];
+
+    PlayerPrefs() {
+        presetColors("default", colors);
+    }
+
+    /** Built-in defaults, then the owner's defaults from config.yml (bad ones are reported and skipped). */
+    static PlayerPrefs defaults(Limits limits, List<String> problems) {
+        PlayerPrefs p = new PlayerPrefs();
+        for (Map.Entry<String, String> e : limits.defaults.entrySet()) {
+            String why = p.set(e.getKey(), e.getValue(), limits);
+            if (why != null) {
+                problems.add("players.defaults." + e.getKey() + ": " + why + "; using " + p.get(e.getKey()));
+            }
+        }
+        return p;
+    }
+
+    static Setting setting(String key) {
+        for (Setting s : SETTINGS) {
+            if (s.key.equalsIgnoreCase(key)) {
+                return s;
+            }
+        }
+        return null;
+    }
+
+    /** Current value as text (also "color.<type>" keys). */
+    String get(String key) {
+        RangeType type = colorKey(key);
+        if (type != null) {
+            return hex(colors[type.ordinal()]);
+        }
+        switch (key.toLowerCase(Locale.ROOT)) {
+            case "preset": return preset;
+            case "particle": return particle;
+            case "size": return trim(size);
+            case "spacing": return trim(spacing);
+            case "refresh": return String.valueOf(refresh);
+            case "shape": return shape;
+            case "actionbar": return String.valueOf(actionbar);
+            case "compact": return String.valueOf(compact);
+            case "messages": return String.valueOf(messages);
+            case "sounds": return String.valueOf(sounds);
+            case "volume": return String.valueOf(volume);
+            default: return null;
+        }
+    }
+
+    /**
+     * Sets a value from text. Returns null if it was taken, else why not (and nothing changes). Values beyond the
+     * owner's limits are refused, not silently changed, so the player knows.
+     */
+    String set(String key, String text, Limits limits) {
+        if (key == null || text == null) {
+            return "missing value";
+        }
+        String t = text.trim().toLowerCase(Locale.ROOT);
+        RangeType type = colorKey(key);
+        if (type != null) {
+            if (!limits.customColors) {
+                return "the server owner turned off custom colors";
+            }
+            Integer c = parseHex(t);
+            if (c == null) {
+                return "'" + text + "' is not a #RRGGBB color";
+            }
+            colors[type.ordinal()] = c;
+            preset = matchingPreset();
+            return null;
+        }
+        Setting s = setting(key);
+        if (s == null) {
+            return "no setting called '" + key + "'";
+        }
+        Object value;
+        switch (s.kind) {
+            case BOOL:
+                if (!t.equals("true") && !t.equals("false") && !t.equals("on") && !t.equals("off")) {
+                    return "use on or off";
+                }
+                value = t.equals("true") || t.equals("on");
+                break;
+            case INT:
+            case DECIMAL: {
+                double d;
+                try {
+                    d = Double.parseDouble(t);
+                } catch (NumberFormatException e) {
+                    return "'" + text + "' is not a number";
+                }
+                if (Double.isNaN(d) || d < s.min || d > s.max || (s.kind == Kind.INT && d != Math.rint(d))) {
+                    return "use " + (s.kind == Kind.INT ? "a whole number " : "a number ") + "from " + trim(s.min) + " to " + trim(s.max);
+                }
+                value = d;
+                break;
+            }
+            case CHOICE:
+                if (!Arrays.asList(s.choices).contains(t)) {
+                    return "use one of: " + String.join(", ", s.choices);
+                }
+                value = t;
+                break;
+            default:
+                return "can't set this";
+        }
+        String limit = checkLimits(s.key, value, limits);
+        if (limit != null) {
+            return limit;
+        }
+        switch (s.key) {
+            case "preset":
+                // Presets are always allowed (even with custom colors off); "custom" keeps the current colors.
+                preset = (String) value;
+                presetColors(preset, colors);
+                break;
+            case "particle": particle = (String) value; break;
+            case "size": size = (Double) value; break;
+            case "spacing": spacing = (Double) value; break;
+            case "refresh": refresh = (int) Math.round((Double) value); break;
+            case "shape": shape = (String) value; break;
+            case "actionbar": actionbar = (Boolean) value; break;
+            case "compact": compact = (Boolean) value; break;
+            case "messages": messages = (Boolean) value; break;
+            case "sounds": sounds = (Boolean) value; break;
+            case "volume": volume = (int) Math.round((Double) value); break;
+            default: return "can't set this";
+        }
+        return null;
+    }
+
+    private static String checkLimits(String key, Object value, Limits limits) {
+        switch (key) {
+            case "particle":
+                return limits.particles.contains(value) ? null : "the server owner allows only: " + String.join(", ", limits.particles);
+            case "size":
+                return (Double) value <= limits.maxSize ? null : "the server owner allows up to " + trim(limits.maxSize);
+            case "spacing":
+                return (Double) value >= limits.minSpacing ? null : "the server owner allows at least " + trim(limits.minSpacing);
+            case "refresh":
+                return (Double) value >= limits.minRefresh ? null : "the server owner allows at least " + limits.minRefresh;
+            case "shape":
+                return limits.fullShapes || !"full".equals(value) ? null : "the server owner turned off full shapes";
+            case "sounds":
+                return limits.sounds || !Boolean.TRUE.equals(value) ? null : "the server owner turned off sounds";
+            default:
+                return null;
+        }
+    }
+
+    /**
+     * After the owner tightens the limits (/range reload), values a player chose earlier may be over them: those go
+     * back to the server's default for that setting. Returns the keys that were changed.
+     */
+    List<String> fitTo(Limits limits, PlayerPrefs serverDefaults) {
+        List<String> changed = new ArrayList<>();
+        for (Setting s : SETTINGS) {
+            String v = get(s.key);
+            PlayerPrefs probe = copy();
+            if (probe.set(s.key, v, limits) != null) {
+                set(s.key, serverDefaults.get(s.key), allowAll());
+                changed.add(s.key);
+            }
+        }
+        if (!limits.customColors && preset.equals("custom")) {
+            presetColors(serverDefaults.preset.equals("custom") ? "default" : serverDefaults.preset, colors);
+            preset = matchingPreset();
+            changed.add("colors");
+        }
+        return changed;
+    }
+
+    /** One step to the next value (for the clickable settings menu). Returns the new value as text. */
+    String next(String key, int direction, Limits limits) {
+        Setting s = setting(key);
+        if (s == null) {
+            return null;
+        }
+        String now = get(s.key);
+        List<String> options = new ArrayList<>();
+        switch (s.kind) {
+            case BOOL:
+                options.add("false");
+                options.add("true");
+                break;
+            case CHOICE:
+                options.addAll(Arrays.asList(s.choices));
+                break;
+            default:
+                for (double v = s.min; v <= s.max + 1e-9; v += s.step) {
+                    options.add(s.kind == Kind.INT ? String.valueOf((int) Math.round(v)) : trim(v));
+                }
+        }
+        int i = options.indexOf(now);
+        for (int tries = 0; tries < options.size(); tries++) {
+            i = Math.floorMod(i + direction, options.size());
+            if (set(s.key, options.get(i), limits) == null) {
+                break; // skip values the owner doesn't allow
+            }
+        }
+        return get(s.key);
+    }
+
+    void reset(PlayerPrefs serverDefaults) {
+        copyFrom(serverDefaults);
+    }
+
+    boolean sameAs(PlayerPrefs other) {
+        if (!Arrays.equals(colors, other.colors)) {
+            return false;
+        }
+        for (Setting s : SETTINGS) {
+            if (!get(s.key).equals(other.get(s.key))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    PlayerPrefs copy() {
+        PlayerPrefs p = new PlayerPrefs();
+        p.copyFrom(this);
+        return p;
+    }
+
+    private void copyFrom(PlayerPrefs o) {
+        preset = o.preset;
+        particle = o.particle;
+        size = o.size;
+        spacing = o.spacing;
+        refresh = o.refresh;
+        shape = o.shape;
+        actionbar = o.actionbar;
+        compact = o.compact;
+        messages = o.messages;
+        sounds = o.sounds;
+        volume = o.volume;
+        System.arraycopy(o.colors, 0, colors, 0, colors.length);
+    }
+
+    /** Everything as text, for saving (setting keys and color.<type>). */
+    Map<String, String> toMap() {
+        Map<String, String> out = new LinkedHashMap<>();
+        for (Setting s : SETTINGS) {
+            out.put(s.key, get(s.key));
+        }
+        for (RangeType t : RangeType.values()) {
+            out.put("color." + t.id, hex(colors[t.ordinal()]));
+        }
+        return out;
+    }
+
+    /**
+     * Loads saved values; each bad one keeps the default and is reported. Colors are loaded before the preset so a
+     * saved "custom" keeps its colors.
+     */
+    List<String> fromMap(Map<String, String> saved, Limits limits) {
+        List<String> problems = new ArrayList<>();
+        for (RangeType t : RangeType.values()) {
+            String v = saved.get("color." + t.id);
+            if (v != null) {
+                Integer c = parseHex(v);
+                if (c == null) {
+                    problems.add("color." + t.id + ": '" + v + "' is not a #RRGGBB color");
+                } else if (limits.customColors) {
+                    colors[t.ordinal()] = c;
+                }
+            }
+        }
+        for (Setting s : SETTINGS) {
+            String v = saved.get(s.key);
+            if (v == null || (s.key.equals("preset") && v.equals("custom"))) {
+                continue;
+            }
+            String why = set(s.key, v, limits);
+            if (why != null) {
+                problems.add(s.key + ": " + why);
+            }
+        }
+        preset = matchingPreset();
+        return problems;
+    }
+
+    int color(RangeType type) {
+        return colors[type.ordinal()];
+    }
+
+    private String matchingPreset() {
+        int[] c = new int[colors.length];
+        for (String p : PRESETS) {
+            if (p.equals("custom")) {
+                continue;
+            }
+            presetColors(p, c);
+            if (Arrays.equals(c, colors)) {
+                return p;
+            }
+        }
+        return "custom";
+    }
+
+    /** Fills {@code out} with a preset's colors ("custom" leaves it as it is). Same sets as the mod. */
+    static void presetColors(String preset, int[] out) {
+        int[] c;
+        switch (preset) {
+            case "colorblind":
+                c = new int[]{0x56B4E9, 0x0072B2, 0xD55E00, 0xE69F00, 0x009E73, 0xF0E442, 0xCC79A7};
+                break;
+            case "high_contrast":
+                c = new int[]{0x00FFFF, 0xFFFFFF, 0xFF0000, 0xFF8000, 0x00FF00, 0xFFFF00, 0xFF00FF};
+                break;
+            case "default":
+                c = new int[RangeType.values().length];
+                for (RangeType t : RangeType.values()) {
+                    c[t.ordinal()] = t.color.asRGB();
+                }
+                break;
+            default:
+                return;
+        }
+        System.arraycopy(c, 0, out, 0, out.length);
+    }
+
+    static Limits allowAll() {
+        Limits l = new Limits();
+        l.maxSize = 4;
+        l.minSpacing = 0.25;
+        l.minRefresh = 10;
+        return l;
+    }
+
+    private static RangeType colorKey(String key) {
+        String k = key.toLowerCase(Locale.ROOT);
+        return k.startsWith("color.") ? RangeType.byId(k.substring(6)) : null;
+    }
+
+    static Integer parseHex(String text) {
+        String hex = text.trim();
+        if (hex.startsWith("#")) {
+            hex = hex.substring(1);
+        }
+        if (!hex.matches("[0-9a-fA-F]{6}")) {
+            return null;
+        }
+        return Integer.parseInt(hex, 16);
+    }
+
+    static String hex(int rgb) {
+        return String.format(Locale.ROOT, "#%06X", rgb & 0xFFFFFF);
+    }
+
+    static String trim(double d) {
+        if (d == Math.rint(d)) {
+            return String.valueOf((long) d);
+        }
+        String s = String.format(Locale.ROOT, "%.2f", d);
+        return s.endsWith("0") ? s.substring(0, s.length() - 1) : s;
+    }
+}

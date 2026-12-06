@@ -2,33 +2,48 @@ package com.cosmiclogic.rangesight.client;
 
 import com.cosmiclogic.rangesight.RangeSight;
 import com.cosmiclogic.rangesight.RangeType;
-import net.minecraft.client.resources.language.I18n;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
+import java.util.function.IntSupplier;
+import java.util.function.Supplier;
 
 /**
  * What the settings screen shows, without any screen code, so every Minecraft version (each with its own button
- * classes) builds the same screen: one row per range type (on/off and color), then All on/All off, line width,
- * search distance and Done. Coordinates are relative to the screen's center and top row.
+ * classes, 1.12.2 to 26.3) builds the same screen. Five pages (Ranges, Colors, Look, HUD, Behavior) chosen with tabs
+ * at the top; Preview, Reset to defaults and Done at the bottom. Coordinates are relative to the screen's center
+ * and the top of the page's content.
+ *
+ * <p>Text comes through a translate function (each version has its own language class).
  */
-final class SettingsRows {
+public final class SettingsRows {
 
-    static final int ROW = 22;
+    public static final int ROW = 22;
+    public static final String[] PAGES = {"ranges", "colors", "look", "hud", "behavior"};
 
-    /** One button: where it goes, what it says, what it does. */
-    static final class Spec {
-        final int x;
-        final int row;
-        final int width;
-        private final java.util.function.Supplier<String> label;
+    /** Button, or a text box (for #RRGGBB colors). */
+    public enum Kind { BUTTON, FIELD }
+
+    /** One widget: where it goes, what it says, what it does. */
+    public static final class Spec {
+        public final Kind kind;
+        public final int x;
+        public final int row;
+        public final int width;
+        private final Supplier<String> label;
         /** Text color (0xRRGGBB) or -1 for the normal color. */
-        private final java.util.function.IntSupplier color;
-        final String tip;
-        final Runnable press;
+        private final IntSupplier color;
+        public final String tip;
+        public final Runnable press;
+        /** Text boxes only: called with the new text; returns false if it isn't a valid value (nothing changes). */
+        public final Function<String, Boolean> edit;
+        /** False for a button that can't be used right now. */
+        public final boolean active;
 
-        Spec(int x, int row, int width, java.util.function.Supplier<String> label, java.util.function.IntSupplier color,
-             String tip, Runnable press) {
+        Spec(Kind kind, int x, int row, int width, Supplier<String> label, IntSupplier color, String tip,
+             Runnable press, Function<String, Boolean> edit, boolean active) {
+            this.kind = kind;
             this.x = x;
             this.row = row;
             this.width = width;
@@ -36,66 +51,224 @@ final class SettingsRows {
             this.color = color;
             this.tip = tip;
             this.press = press;
+            this.edit = edit;
+            this.active = active;
         }
 
-        String label() {
+        public String label() {
             return label.get();
         }
 
-        int color() {
+        public int color() {
             return color.getAsInt();
         }
     }
 
+    /** What the screen needs from its version: language, and the actions behind the bottom buttons. */
+    public interface Host {
+        String tr(String key, Object... args);
+
+        /** Rebuilds the screen on another page. */
+        void showPage(String page);
+
+        /** Hides the screen for a few seconds so you can see the world (and HUD) with the new settings. */
+        void preview();
+
+        boolean canPreview();
+
+        void close();
+    }
+
+    private static boolean resetArmed;
+
     private SettingsRows() {
     }
 
-    static String title() {
-        return I18n.get(RangeSight.MOD_ID + ".settings.title");
+    public static String title(Host h) {
+        return h.tr(RangeSight.MOD_ID + ".settings.title");
     }
 
-    /** The help line under the buttons. */
-    static String keysLine() {
-        return I18n.get(RangeSight.MOD_ID + ".settings.keys");
+    /** Content rows of the tallest page, so the screen layout doesn't jump between pages. */
+    public static int rows() {
+        return 7;
     }
 
-    /** Number of rows, for centering the screen. */
-    static int rows(int[] mc) {
-        return (RangeType.availableTypes(mc).size() + 1) / 2 + 3;
-    }
-
-    static List<Spec> build(RangeConfig config, int[] mc, Runnable closer) {
+    public static List<Spec> build(final RangeConfig c, int[] mc, final String page, final Host h) {
         List<Spec> out = new ArrayList<>();
-        List<RangeType> types = RangeType.availableTypes(mc);
-        String id = RangeSight.MOD_ID;
-        for (int i = 0; i < types.size(); i++) {
-            RangeType type = types.get(i);
-            int col = i % 2 == 0 ? -205 : 5;
-            int row = i / 2;
-            out.add(new Spec(col, row, 150,
-                    () -> I18n.get(id + (config.isEnabled(type) ? ".settings.on" : ".settings.off"), I18n.get(type.labelKey())),
-                    () -> config.isEnabled(type) ? -1 : 0xA0A0A0,
-                    id + ".help." + type.id,
-                    () -> config.setEnabled(type, !config.isEnabled(type))));
-            out.add(new Spec(col + 152, row, 48,
-                    () -> I18n.get(id + ".settings.color"),
-                    () -> config.color(type) & 0xFFFFFF,
-                    id + ".settings.color.tip",
-                    () -> config.nextColor(type)));
+        final String id = RangeSight.MOD_ID;
+        // tabs (row -1)
+        for (int i = 0; i < PAGES.length; i++) {
+            final String p = PAGES[i];
+            out.add(new Spec(Kind.BUTTON, -205 + i * 83, -1, 79, () -> (p.equals(page) ? "> " : "") + h.tr(id + ".page." + p)
+                    + (p.equals(page) ? " <" : ""), () -> -1, id + ".page." + p + ".tip", () -> h.showPage(p), null, !p.equals(page)));
         }
-        int row = (types.size() + 1) / 2;
-        out.add(new Spec(-205, row, 98, () -> I18n.get(id + ".settings.all_on"), () -> -1, null, () -> config.setAll(true)));
-        out.add(new Spec(-103, row, 98, () -> I18n.get(id + ".settings.all_off"), () -> -1, null, () -> config.setAll(false)));
-        out.add(new Spec(5, row, 200, () -> I18n.get(id + ".settings.width", Math.round(config.lineWidth)), () -> -1,
-                id + ".settings.width.tip", config::nextLineWidth));
-        out.add(new Spec(-205, row + 1, 410, () -> I18n.get(id + ".settings.distance", config.scanChunks), () -> -1,
-                id + ".settings.distance.tip", config::nextScanChunks));
-        out.add(new Spec(-100, row + 2, 200, () -> I18n.get("gui.done"), () -> -1, null, closer));
+        switch (page) {
+            case "colors":
+                colors(out, c, mc, h);
+                break;
+            case "look":
+                generic(out, c, RangeConfig.PAGE_LOOK, h);
+                break;
+            case "hud":
+                generic(out, c, RangeConfig.PAGE_HUD, h);
+                colorField(out, c, RangeConfig.setting("hud.textColor"), 6, 0, h);
+                colorField(out, c, RangeConfig.setting("hud.backgroundColor"), 6, 1, h);
+                break;
+            case "behavior":
+                generic(out, c, RangeConfig.PAGE_BEHAVIOR, h);
+                break;
+            default:
+                ranges(out, c, mc, h);
+        }
+        // bottom row
+        int bottom = rows();
+        out.add(new Spec(Kind.BUTTON, -205, bottom, 132, () -> h.tr(id + ".settings.preview"), () -> -1,
+                id + ".settings.preview.tip", h::preview, null, h.canPreview()));
+        out.add(new Spec(Kind.BUTTON, -69, bottom, 136, () -> h.tr(resetArmed ? id + ".settings.reset.confirm" : id + ".settings.reset"),
+                () -> resetArmed ? 0xFF5555 : -1, id + ".settings.reset.tip", () -> {
+                    if (resetArmed) {
+                        c.resetToDefaults();
+                        resetArmed = false;
+                    } else {
+                        resetArmed = true;
+                    }
+                }, null, true));
+        out.add(new Spec(Kind.BUTTON, 71, bottom, 134, () -> h.tr("gui.done"), () -> -1, null, h::close, null, true));
         return out;
     }
 
-    /** Tooltip text for a button, or null. */
-    static String tip(Spec spec) {
-        return spec.tip == null ? null : I18n.get(spec.tip);
+    /** Any other button cancels a half-done reset. */
+    public static void pressed(Spec spec) {
+        if (!(RangeSight.MOD_ID + ".settings.reset.tip").equals(spec.tip)) {
+            resetArmed = false;
+        }
+    }
+
+    private static void ranges(List<Spec> out, final RangeConfig c, int[] mc, final Host h) {
+        final String id = RangeSight.MOD_ID;
+        List<RangeType> types = RangeType.availableTypes(mc);
+        for (int i = 0; i < types.size(); i++) {
+            final RangeType type = types.get(i);
+            int col = i % 2 == 0 ? -205 : 5;
+            int row = i / 2;
+            out.add(new Spec(Kind.BUTTON, col, row, 150,
+                    () -> h.tr(id + (c.isEnabled(type) ? ".settings.on" : ".settings.off"), h.tr(type.labelKey())),
+                    () -> c.isEnabled(type) ? -1 : 0xA0A0A0, id + ".help." + type.id,
+                    () -> c.setEnabled(type, !c.isEnabled(type)), null, true));
+            out.add(new Spec(Kind.BUTTON, col + 152, row, 48, () -> "■■■", () -> c.color(type) & 0xFFFFFF,
+                    id + ".settings.color.tip", () -> c.nextColor(type), null, true));
+        }
+        int row = (types.size() + 1) / 2;
+        out.add(new Spec(Kind.BUTTON, -205, row, 98, () -> h.tr(id + ".settings.all_on"), () -> -1, null, () -> c.setAll(true), null, true));
+        out.add(new Spec(Kind.BUTTON, -103, row, 98, () -> h.tr(id + ".settings.all_off"), () -> -1, null, () -> c.setAll(false), null, true));
+        out.add(new Spec(Kind.BUTTON, 5, row, 200, () -> h.tr(id + ".settings.keys.short"), () -> -1, id + ".settings.keys", () -> { }, null, false));
+    }
+
+    private static void colors(List<Spec> out, final RangeConfig c, int[] mc, final Host h) {
+        final String id = RangeSight.MOD_ID;
+        final RangeConfig.Setting preset = RangeConfig.setting("colors.preset");
+        out.add(new Spec(Kind.BUTTON, -205, 0, 410, () -> h.tr(preset.labelKey(), value(c, preset, h)), () -> -1,
+                preset.labelKey() + ".tip", () -> c.step(preset, 1), null, true));
+        List<RangeType> types = RangeType.availableTypes(mc);
+        int i = 0;
+        for (final RangeType type : types) {
+            int col = i % 2 == 0 ? -205 : 5;
+            int row = 1 + i / 2;
+            out.add(new Spec(Kind.BUTTON, col, row, 120, () -> "■ " + h.tr(type.labelKey()), () -> c.color(type) & 0xFFFFFF,
+                    id + ".settings.color.tip", () -> c.nextColor(type), null, true));
+            out.add(new Spec(Kind.FIELD, col + 122, row, 78, () -> RangeConfig.hex(c.color(type)), () -> -1,
+                    id + ".settings.hex.tip", null, text -> c.setColor(type, text), true));
+            i++;
+        }
+        for (String key : new String[]{"colors.sculkDarkness", "colors.spawnerBox", "colors.messages", "colors.messageOn", "colors.messageOff"}) {
+            colorField(out, c, RangeConfig.setting(key), 1 + i / 2, i % 2, h);
+            i++;
+        }
+    }
+
+    /** A color setting: its name (in its color; click = next color) and a #RRGGBB box. */
+    private static void colorField(List<Spec> out, final RangeConfig c, final RangeConfig.Setting s, int row, int column, final Host h) {
+        int col = column == 0 ? -205 : 5;
+        out.add(new Spec(Kind.BUTTON, col, row, 120, () -> "■ " + h.tr(s.labelKey() + ".name"), () -> {
+                    Integer rgb = RangeConfig.parseColorOrNull(c.get(s));
+                    return rgb == null ? -1 : rgb & 0xFFFFFF;
+                }, s.labelKey() + ".tip", () -> c.step(s, 1), null, true));
+        out.add(new Spec(Kind.FIELD, col + 122, row, 78, () -> c.get(s), () -> -1, RangeSight.MOD_ID + ".settings.hex.tip", null,
+                text -> {
+                    boolean ok = c.set(s, text);
+                    if (ok) {
+                        c.save();
+                    }
+                    return ok;
+                }, true));
+    }
+
+    /** Every non-color setting of a page: on/off settings as one button, numbers and choices as - [value] +. */
+    private static void generic(List<Spec> out, final RangeConfig c, String page, final Host h) {
+        int i = 0;
+        for (final RangeConfig.Setting s : RangeConfig.SETTINGS) {
+            if (!s.page.equals(page) || s.kind == RangeConfig.Kind.COLOR || s.kind == RangeConfig.Kind.COLOR_AUTO) {
+                continue;
+            }
+            int col = i % 2 == 0 ? -205 : 5;
+            int row = i / 2;
+            String tip = s.labelKey() + ".tip";
+            if (s.kind == RangeConfig.Kind.BOOL) {
+                out.add(new Spec(Kind.BUTTON, col, row, 200, () -> h.tr(s.labelKey(), value(c, s, h)),
+                        () -> Boolean.parseBoolean(c.get(s)) ? -1 : 0xA0A0A0, tip, () -> c.step(s, 1), null, true));
+            } else {
+                out.add(new Spec(Kind.BUTTON, col, row, 20, () -> "-", () -> -1, tip, () -> c.step(s, -1), null, true));
+                out.add(new Spec(Kind.BUTTON, col + 22, row, 156, () -> h.tr(s.labelKey(), value(c, s, h)), () -> -1, tip,
+                        () -> c.step(s, 1), null, true));
+                out.add(new Spec(Kind.BUTTON, col + 180, row, 20, () -> "+", () -> -1, tip, () -> c.step(s, 1), null, true));
+            }
+            i++;
+        }
+    }
+
+    /** A setting's value as shown on its button. */
+    static String value(RangeConfig c, RangeConfig.Setting s, Host h) {
+        String v = c.get(s);
+        switch (s.kind) {
+            case BOOL:
+                return h.tr(Boolean.parseBoolean(v) ? "options.on" : "options.off");
+            case CHOICE:
+                return h.tr(RangeSight.MOD_ID + ".choice." + v);
+            default:
+                return v;
+        }
+    }
+
+    /** Tooltip text for a widget, or null. */
+    public static String tip(Spec spec, Host h) {
+        return spec.tip == null ? null : h.tr(spec.tip);
+    }
+
+    // ---------------------------------------------------------------- preview (screen hidden for a moment)
+
+    private static Object previewScreen;
+    private static int previewTicks;
+
+    /** Remembers the screen to bring back and how long to wait. */
+    public static void startPreview(Object screen, int ticks) {
+        previewScreen = screen;
+        previewTicks = ticks;
+    }
+
+    /** Called every client tick; returns the screen to reopen when the preview ends (else null). */
+    public static Object tickPreview() {
+        if (previewTicks <= 0) {
+            return null;
+        }
+        if (--previewTicks > 0) {
+            return null;
+        }
+        Object s = previewScreen;
+        previewScreen = null;
+        return s;
+    }
+
+    public static boolean previewing() {
+        return previewTicks > 0;
     }
 }
