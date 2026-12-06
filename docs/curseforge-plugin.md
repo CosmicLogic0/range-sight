@@ -1,4 +1,4 @@
-![Range Sight Plugin](https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/header.png)
+![Range Sight Plugin](https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/header-1.2.0.png)
 
 **Type /range. See the range.**
 

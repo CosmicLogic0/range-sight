@@ -1,7 +1,7 @@
-<p><img alt="Range Sight" src="https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/header.png" /></p>
+<p><img alt="Range Sight" src="https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/header-1.2.0.png" /></p>
 <p><strong>Stop guessing. See the range.</strong></p>
 <p>Is the spawner close enough to activate? Does the beacon reach your base? Will the sculk sensor hear you? Minecraft never shows you, so you guess, walk, count blocks and guess again. <strong>Range Sight draws every invisible range right in your world.</strong></p>
-<p>🆕 <strong>1.1.0:</strong> trial spawner and vault ranges, a settings screen (colors, line width, search distance), a one-time tip on your first world, and a safer settings file.</p>
+<p>🆕 <strong>1.2.0, make it yours:</strong> now on <strong>Fabric</strong> too, plus settings for everything: color presets (including a <strong>color-blind friendly</strong> one) or any hex color, lines or particles, a HUD panel, update speed, sounds and more, all with a live preview and <strong>Reset to defaults</strong>.</p>
 <hr />
 <p>🧩 <strong>Works on any server.</strong> Range Sight is client-side, so you can use it in single player and on servers that don't have it installed.</p>
 <h2>🔥 What it does</h2>
@@ -24,16 +24,26 @@
 <p>See how close you have to get before a trial spawner wakes up (14 blocks) and before a vault opens for you (4 blocks). Minecraft 1.21 and newer, since older versions don't have these blocks.</p>
 <p><img alt="A trial spawner and a vault with their ranges" src="https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/gallery/mod-trial.jpg" /></p>
 <p><img alt="Every range, its own color and key" src="https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/ranges.png" /></p>
-<h3>⚙️ Settings screen</h3>
-<p>Press <strong>Numpad .</strong> (or click <strong>Config</strong> in the mod list) to turn each range on or off, pick its color, and set the line width and how far Range Sight looks. Every button explains itself when you hover over it. Works on every version, 1.12.2 to 26.3.</p>
+<h3>⚙️ Make it yours</h3>
+<p>Press <strong>Numpad .</strong> (or click <strong>Config</strong> in the mod list) to open the settings. Five pages: <strong>Ranges, Colors, Look, HUD and Behavior</strong>. Every change shows right away, and <strong>Preview</strong> hides the screen for a few seconds so you can see the result in your world. Hover any button to see what it does. Works on every version, 1.12.2 to 26.3.</p>
 <p><img alt="The Range Sight settings screen" src="https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/gallery/mod-settings.jpg" /></p>
-<h3>🎨 Its own color for every range</h3>
-<p>Every type has its own color, so you always know what you're looking at. Click <strong>Color</strong> in the settings screen to try another one, or type any <code>#RRGGBB</code> color into <code>config/rangesight.json</code>.</p>
+<h3>🎨 Colors, including color-blind friendly</h3>
+<p>Every range has its own color, so you always know what you're looking at. Pick a preset (<strong>Default</strong>, <strong>Color-blind friendly</strong> or <strong>High contrast</strong>) or type any hex code for each range, the spawner boxes, the Darkness area and the chat messages.</p>
+<p><img alt="The Colors page with the color-blind friendly preset" src="https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/gallery/mod-settings-colors.jpg" /></p>
+<h3>✨ Lines, particles or both</h3>
+<p>Draw outlines as clean lines, as particles, or both. Choose the particle type (dust, end rod, flame, happy villager or crit), its size, the spacing and how long it lasts. Lines get a width, a see-through level and an optional ring around you.</p>
+<h3>📊 HUD panel</h3>
+<p>Press <strong>Numpad 9</strong> for a small panel that lists which ranges are on, how many are nearby and the nearest one. Put it in any corner, move it, resize it, make it see-through, hide its background, pick which lines show, or switch to compact mode.</p>
+<p><img alt="The HUD panel in the top-left corner" src="https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/gallery/mod-hud.jpg" /></p>
+<h3>🔧 Behavior</h3>
+<p>Set how far Range Sight looks, how often it updates, the most outlines to draw, chat messages on or off, and click sounds with a volume. Every key can be changed in Controls.</p>
+<h3>↩️ Reset to defaults</h3>
+<p>One button (click it twice, so you can't hit it by accident) puts every setting back the way it started. Which ranges are on is kept.</p>
 <h3>⚡ No lag</h3>
-<p>Range Sight looks for range blocks once a second, not every frame, and draws all the outlines in one go. Only the closest 48 are drawn. On a slow computer, lower the search distance in the settings screen.</p>
+<p>Range Sight looks for range blocks once a second, not every frame, and draws all the outlines in one go. Only the closest 48 are drawn. On a slow computer, lower the search distance, the update speed or the outline limit in the settings.</p>
 <p><img alt="Sculk ranges" src="https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/gallery/mod-sculk.jpg" /></p>
 <h3>💾 It remembers</h3>
-<p>Which ranges are on and your colors are saved to <code>config/rangesight.json</code>. If that file ever gets a typo, Range Sight keeps your file (as <code>rangesight.json.broken-&lt;date&gt;</code>), starts with the default settings and tells you in chat, instead of crashing or wiping it.</p>
+<p>Every setting is saved to <code>config/rangesight.json</code>, grouped by page, so you can also edit it by hand. Old files from 1.0 and 1.1 still work and look the same. A bad value (like <code>"lineWidth": "huge"</code>) gives a chat warning and uses the default for just that setting. If the whole file gets a typo, Range Sight keeps it (as <code>rangesight.json.broken-&lt;date&gt;</code>), starts with the defaults and tells you in chat. It never crashes or wipes your settings.</p>
 <h2>🎮 Controls</h2>
 <table>
 <thead>
@@ -76,6 +86,10 @@
 <td>Every range on / off</td>
 </tr>
 <tr>
+<td><strong>Numpad 9</strong></td>
+<td>HUD panel on / off</td>
+</tr>
+<tr>
 <td><strong>Numpad .</strong></td>
 <td>Open the settings screen</td>
 </tr>
@@ -87,6 +101,7 @@
 <ul>
 <li><strong>Forge:</strong> Minecraft 1.12.2, 1.16.5, 1.18.2, 1.19.2, 1.20.1, 1.21.1, 1.21.11, 26.1, 26.2 and 26.3</li>
 <li><strong>NeoForge:</strong> Minecraft 1.20.1, 1.21.1, 1.21.11, 26.1, 26.2 and 26.3</li>
+<li><strong>Fabric:</strong> Minecraft 1.16.5, 1.18.2, 1.19.2, 1.20.1, 1.21.1, 1.21.11, 26.1, 26.2 and 26.3, with <a href="https://www.curseforge.com/minecraft/mc-mods/fabric-api">Fabric API</a>. <a href="https://www.curseforge.com/minecraft/mc-mods/modmenu">Mod Menu</a> is optional and adds the <strong>Config</strong> button.</li>
 <li><strong>Paper:</strong> want this on your server for everyone? Get <strong><a href="https://www.curseforge.com/minecraft/bukkit-plugins/range-sight">Range Sight Plugin</a></strong>.</li>
 <li>Pick the file for your Minecraft version and loader on the Files tab.</li>
 <li>Client-side only. Install it on your own game; servers don't need it.</li>

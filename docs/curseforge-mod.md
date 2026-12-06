@@ -1,4 +1,4 @@
-![Range Sight](https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/header.png)
+![Range Sight](https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/header-1.2.0.png)
 
 **Stop guessing. See the range.**
 
