@@ -18,9 +18,10 @@ dependencies {
     minecraft "com.mojang:minecraft:${mcv}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-    compileOnly sourceSets.stubs.output
 }
-sourceSets.stubs.compileClasspath += sourceSets.main.compileClasspath
+// (stubs see the normal compile classpath, main sees the stubs; wiring them the other way round is a task cycle)
+sourceSets.stubs.compileClasspath += configurations.compileClasspath
+sourceSets.main.compileClasspath += sourceSets.stubs.output
 sourceSets.stubs.java.srcDirs = ['../fabric/src/stubs']
 
 def gen = layout.buildDirectory.dir('gen-src'), res = layout.buildDirectory.dir('gen-res')

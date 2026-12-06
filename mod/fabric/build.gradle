@@ -30,11 +30,12 @@ dependencies {
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-    compileOnly sourceSets.stubs.output
     if (java8) { annotationProcessor 'com.pkware.jabel:jabel-javac-plugin:1.0.1-1'; compileOnly 'com.pkware.jabel:jabel-javac-plugin:1.0.1-1' }
 }
 // Mod Menu's two API interfaces, compiled against but never shipped: Mod Menu itself is optional.
-sourceSets.stubs.compileClasspath += sourceSets.main.compileClasspath
+// (stubs see the normal compile classpath, main sees the stubs; wiring them the other way round is a task cycle)
+sourceSets.stubs.compileClasspath += configurations.compileClasspath
+sourceSets.main.compileClasspath += sourceSets.stubs.output
 sourceSets.stubs.java.srcDirs = ['src/stubs']
 
 def gen = layout.buildDirectory.dir('gen-src'), res = layout.buildDirectory.dir('gen-res')

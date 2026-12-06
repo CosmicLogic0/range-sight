@@ -43,7 +43,18 @@ public final class HudLayout {
     private HudLayout() {
     }
 
+    private static RangeConfig fittedFor;
+    private static int fittedFrom;
+    private static float fitted;
+
+    /**
+     * The HUD's scale as last laid out by {@link #build}: the chosen size, made smaller when the panel would not fit
+     * on the screen at that size (a big HUD on a small window). Call it right after build, on the same thread.
+     */
     public static float scale(RangeConfig c) {
+        if (c == fittedFor && c.hudScale == fittedFrom) {
+            return fitted;
+        }
         return c.hudScale / 100f;
     }
 
@@ -128,13 +139,20 @@ public final class HudLayout {
 
     /** Moves the text pieces into the chosen corner (+ offset) and puts the background behind them. */
     private static List<Op> place(RangeConfig c, List<Op> pieces, int w, int h, int guiWidth, int guiHeight, int alpha) {
-        float s = scale(c);
+        int boxW = w + 2 * PAD;
+        int boxH = h + 2 * PAD;
+        float s = c.hudScale / 100f;
+        float fit = Math.min(guiWidth / (float) boxW, guiHeight / (float) boxH);
+        if (s > fit) {
+            s = Math.max(0.25f, fit);   // shrink to fit the screen instead of hanging off it
+        }
+        fittedFor = c;
+        fittedFrom = c.hudScale;
+        fitted = s;
         int areaW = Math.round(guiWidth / s);
         int areaH = Math.round(guiHeight / s);
         int ox = Math.round(c.hudOffsetX / s);
         int oy = Math.round(c.hudOffsetY / s);
-        int boxW = w + 2 * PAD;
-        int boxH = h + 2 * PAD;
         boolean right = c.hudCorner.endsWith("right");
         boolean bottom = c.hudCorner.startsWith("bottom");
         int left = right ? areaW - ox - boxW : ox;
