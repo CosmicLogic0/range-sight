@@ -1008,7 +1008,7 @@ jobs:
           . <(sed 's/^/export /' jars/fabric-versions.txt)
           mkdir -p server/mods && cd server
           curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors -o fabric-server.jar "https://meta.fabricmc.net/v2/versions/loader/${{ matrix.mc }}/$loader/$installer/server/jar"
-          curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors -o "mods/fabric-api-$fabric_api.jar" "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/$fabric_api/fabric-api-$fabric_api.jar"
+          bash ../ci/fabric-api.sh "$fabric_api" mods
           cp ../jars/*.jar mods/
           ls mods
       - name: Start server and check Range Sight
@@ -1044,6 +1044,10 @@ jobs:
           - { mc: "26.3", java: 25 }
     name: fabric-client-test (${{ matrix.mc }})
     steps:
+      - uses: actions/checkout@v4
+        with:
+          path: src
+          sparse-checkout: ci
       - uses: actions/download-artifact@v4
         with:
           name: fabric-${{ matrix.mc }}
@@ -1053,7 +1057,7 @@ jobs:
           . <(sed 's/^/export /' jars/fabric-versions.txt)
           mkdir -p run/mods run/config
           cp jars/*.jar run/mods/
-          curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors -o "run/mods/fabric-api-$fabric_api.jar" "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/$fabric_api/fabric-api-$fabric_api.jar"
+          bash src/ci/fabric-api.sh "$fabric_api" run/mods
           # Edge case: a broken config file. The mod must keep it (as .broken-<date>), start with defaults and work.
           printf '{"types":{"beacon":{"enabled":tru' > run/config/rangesight.json
           echo on > run/config/rangesight-selftest.txt
