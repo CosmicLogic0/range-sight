@@ -1,0 +1,72 @@
+Downloading https://services.gradle.org/distributions/gradle-9.5.1-bin.zip
+.............10%.............20%..............30%.............40%.............50%..............60%.............70%..............80%.............90%.............100%
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.5.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Architectury Loom: 1.17.495
+Range Sight (forge): Minecraft 1.16.5, forge 36.2.42, glue forge-1.16, Java 8
+Previous process has disowned the lock due to abrupt termination.
+Found existing cache lock file (ACQUIRED_PREVIOUS_OWNER_DISOWNED), rebuilding loom cache. This may have been caused by a failed or canceled build.
+:executing 6 MCP steps
+:step 1/6 - downloadClient
+:downloadClient done in 587140ns
+:step 2/6 - downloadServer
+:downloadServer done in 22031ns
+:step 3/6 - stripClient
+:stripClient done in 643ms
+:step 4/6 - stripServer
+:stripServer done in 456ms
+:step 5/6 - merge with net.minecraftforge:mergetool:1.1.1:fatjar
+:merge done in 2s
+:step 6/6 - rename with net.md-5:SpecialSource:1.8.3:shaded
+:rename done in 4s
+:patching jars
+:patched jars in 5s
+:access transforming minecraft
+[17:16:12] [main/INFO]: Access Transformer processor running version 3.0.1+61+master.47bca0e
+[17:16:12] [main/INFO]: Command line arguments [--inJar, /home/runner/.gradle/caches/fabric-loom/1.16.5/forge/1.16.5-36.2.42/minecraft-merged-srg-patched.jar, --outJar, /home/runner/.gradle/caches/fabric-loom/1.16.5/forge/1.16.5-36.2.42/minecraft-merged-srg-at-patched.jar, --atFile, /tmp/at-conf17861219175978867621.cfg]
+[17:16:12] [main/INFO]: Reading from /home/runner/.gradle/caches/fabric-loom/1.16.5/forge/1.16.5-36.2.42/minecraft-merged-srg-patched.jar
+[17:16:12] [main/INFO]: Writing to /home/runner/.gradle/caches/fabric-loom/1.16.5/forge/1.16.5-36.2.42/minecraft-merged-srg-at-patched.jar
+[17:16:12] [main/INFO]: Transformer file /tmp/at-conf17861219175978867621.cfg
+[17:16:12] [main/WARN]: Found existing output jar /home/runner/.gradle/caches/fabric-loom/1.16.5/forge/1.16.5-36.2.42/minecraft-merged-srg-at-patched.jar, overwriting
+[17:16:14] [main/INFO]: JAR transformation complete /home/runner/.gradle/caches/fabric-loom/1.16.5/forge/1.16.5-36.2.42/minecraft-merged-srg-at-patched.jar
+:access transformed minecraft in 3s
+:remapping minecraft (TinyRemapper, srg -> official)
+
+> Task :rsSources
+WARNING: A Java agent has been loaded dynamically (/home/runner/.gradle/caches/modules-2/files-2.1/net.bytebuddy/byte-buddy-agent/1.14.9/dfb8707031008535048bad2b69735f46d0b6c5e5/byte-buddy-agent-1.14.9.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+
+> Task :compileJava
+Jabel: initialized
+
+> Task :rsResources
+> Task :processResources
+> Task :classes
+> Task :jar
+> Task :processIncludeJars
+> Task :compileTestJava NO-SOURCE
+> Task :processTestResources NO-SOURCE
+> Task :testClasses UP-TO-DATE
+> Task :test SKIPPED
+> Task :validateAccessWidener NO-SOURCE
+> Task :check UP-TO-DATE
+> Task :remapJar
+> Task :remapSourcesJar SKIPPED
+> Task :assemble
+> Task :build
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796577343439.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/range-sight/range-sight/mod/legacy/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.5.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 12s
+7 actionable tasks: 7 executed
