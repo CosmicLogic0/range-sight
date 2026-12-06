@@ -235,6 +235,26 @@ final class PageShots {
             return 20;
         });
         STEPS.add(mc -> save(mc, "mod-settings"));
+        // 1.2.0 "make it yours": the Colors page with the color-blind preset, and the HUD page with the HUD showing
+        STEPS.add(mc -> {
+            RangeClient.config().applyPreset("colorblind");
+            RangeClient.rescanNow();
+            mc.setScreen(new SettingsScreen(null, "colors"));
+            return 20;
+        });
+        STEPS.add(mc -> save(mc, "mod-settings-colors"));
+        STEPS.add(mc -> {
+            RangeClient.config().applyPreset("default");
+            RangeClient.config().hudEnabled = true;
+            RangeClient.rescanNow();
+            mc.setScreen(new SettingsScreen(null, "hud"));
+            return 20;
+        });
+        STEPS.add(mc -> save(mc, "mod-settings-hud"));
+        STEPS.add(mc -> {
+            RangeClient.config().hudEnabled = false;
+            return 1;
+        });
         // Controls: the Range Sight key binds
         STEPS.add(mc -> {
             mc.setScreen(keyBindsScreen(mc));
@@ -362,6 +382,34 @@ final class PageShots {
             return 30;
         });
         STEPS.add(mc -> save(mc, "plugin-chat-all"));
+        // 1.2.0: the clickable /range settings menu (chat opened so every line shows), then the color-blind preset
+        STEPS.add(mc -> {
+            command(mc, "range off");
+            mc.options.guiScale().set(3);
+            mc.resizeDisplay();
+            return 20;
+        });
+        STEPS.add(mc -> {
+            command(mc, "range settings");
+            return 20;
+        });
+        STEPS.add(mc -> {
+            mc.setScreen(new net.minecraft.client.gui.screens.ChatScreen(""));
+            return 15;
+        });
+        STEPS.add(mc -> save(mc, "plugin-settings-menu"));
+        STEPS.add(mc -> {
+            mc.setScreen(null);
+            mc.options.guiScale().set(0);
+            mc.resizeDisplay();
+            command(mc, "range set preset colorblind");
+            return 20;
+        });
+        pshot("colorblind", "all", beacon.offset(-12, 7, -8), beacon.offset(-2, -4, 10));
+        STEPS.add(mc -> {
+            command(mc, "range set preset default");
+            return 10;
+        });
     }
 
     private static void pshot(String name, String rangeArg, BlockPos eye, BlockPos target) {

@@ -8,7 +8,7 @@ Your players keep asking: is the spawner close enough? Does the beacon reach my 
 
 This is the **server plugin** version of [Range Sight](https://www.curseforge.com/minecraft/mc-mods/range-sight). Players don't install anything.
 
-🆕 **1.1.0:** outlines are visible from far away, trial spawner and vault ranges, `/range help`, `/range reload` and a `config.yml` for owners.
+🆕 **1.2.0, make it yours:** every player gets their own settings with `/range settings`: color presets (including **color-blind friendly**) or their own colors, particle type and size, spacing, refresh speed and more. Server owners set the limits in `config.yml`.
 
 ---
 
@@ -44,6 +44,13 @@ Outlines use long-distance particles, so a 50-block beacon range shows completel
 
 ![Every range, its own color](https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/ranges-plugin.png)
 
+### 🎨 Every player picks their own look
+`/range settings` opens a clickable menu in chat. Each player can pick a color preset (**Default**, **Color-blind friendly** or **High contrast**) or their own color for each range, the particle type (dust, end rod, flame, happy villager or crit), its size, the spacing, how often outlines refresh, ring or full shapes, and an action-bar summary. Messages, compact mode and click sounds can be switched on or off. Choices are saved per player.
+
+![The /range settings menu](https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/gallery/plugin-settings-menu.jpg)
+
+![Every range with the color-blind friendly preset](https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/gallery/plugin-colorblind.jpg)
+
 ### ⚡ Light on your server
 Range blocks near each player are looked up every few seconds, not every tick, and only the closest ones are drawn.
 
@@ -57,6 +64,9 @@ Range blocks near each player are looked up every few seconds, not every tick, a
 | **/range all** | Every range on |
 | **/range off** | Every range off |
 | **/range list** | Shows every range type, its color and whether it's on |
+| **/range settings** | Your own settings, as a clickable menu in chat |
+| **/range set &lt;setting&gt; &lt;value&gt;** | Changes one of your settings (like `/range set preset colorblind`) |
+| **/range reset** | Puts your settings back to the server's defaults (asks you to confirm with `/range reset confirm` or a click) |
 | **/range help** | Explains every command and range type |
 | **/range reload** | Reloads `config.yml` (admins only) |
 
@@ -65,11 +75,13 @@ Permissions: `rangesight.use` (everyone has it by default) and `rangesight.admin
 ## 🔧 Settings for server owners
 `plugins/RangeSight/config.yml` sets how far to look for range blocks, how many outlines each player gets, how often to look again, long-distance particles on or off, and every range's color. Change it and run `/range reload`. If the file gets a typo, it's kept as `config.yml.broken-<date>` and the defaults are used, so the plugin never stops working.
 
+The `players:` section sets the limits for players' own settings: custom colors on or off, which particle types they may use, the biggest particle size, the smallest spacing, the fastest refresh, whether full shapes and sounds are allowed, and the starting settings for new players. A bad value logs a warning and uses the default, and a player's setting outside your limits is brought back inside them.
+
 ## 📦 Requirements
 - **Paper:** Minecraft 1.12.2, 1.16.5, 1.18.2, 1.19.2, 1.20.1, 1.21.1, 1.21.11, 26.1, 26.2 and 26.3 (one file for all of them)
 - **Requires [LogicLib Plugin](https://www.curseforge.com/minecraft/bukkit-plugins/logiclib-plugin) 0.2.0 or newer** (shared code for my plugins). Without it, or with an older one, Range Sight Plugin doesn't start and says why in the console.
 - Server only. Players don't need to install anything.
-- Playing with Forge or NeoForge instead? Get the mod: **[Range Sight](https://www.curseforge.com/minecraft/mc-mods/range-sight)**.
+- Playing with Forge, NeoForge or Fabric instead? Get the mod: **[Range Sight](https://www.curseforge.com/minecraft/mc-mods/range-sight)**.
 
 Source and bug reports: https://github.com/CosmicLogic0/range-sight
 

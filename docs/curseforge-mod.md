@@ -4,7 +4,7 @@
 
 Is the spawner close enough to activate? Does the beacon reach your base? Will the sculk sensor hear you? Minecraft never shows you, so you guess, walk, count blocks and guess again. **Range Sight draws every invisible range right in your world.**
 
-🆕 **1.1.0:** trial spawner and vault ranges, a settings screen (colors, line width, search distance), a one-time tip on your first world, and a safer settings file.
+🆕 **1.2.0, make it yours:** now on **Fabric** too, plus settings for everything: color presets (including a **color-blind friendly** one) or any hex color, lines or particles, a HUD panel, update speed, sounds and more, all with a live preview and **Reset to defaults**.
 
 ---
 
@@ -43,21 +43,37 @@ See how close you have to get before a trial spawner wakes up (14 blocks) and be
 
 ![Every range, its own color and key](https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/ranges.png)
 
-### ⚙️ Settings screen
-Press **Numpad .** (or click **Config** in the mod list) to turn each range on or off, pick its color, and set the line width and how far Range Sight looks. Every button explains itself when you hover over it. Works on every version, 1.12.2 to 26.3.
+### ⚙️ Make it yours
+Press **Numpad .** (or click **Config** in the mod list) to open the settings. Five pages: **Ranges, Colors, Look, HUD and Behavior**. Every change shows right away, and **Preview** hides the screen for a few seconds so you can see the result in your world. Hover any button to see what it does. Works on every version, 1.12.2 to 26.3.
 
 ![The Range Sight settings screen](https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/gallery/mod-settings.jpg)
 
-### 🎨 Its own color for every range
-Every type has its own color, so you always know what you're looking at. Click **Color** in the settings screen to try another one, or type any `#RRGGBB` color into `config/rangesight.json`.
+### 🎨 Colors, including color-blind friendly
+Every range has its own color, so you always know what you're looking at. Pick a preset (**Default**, **Color-blind friendly** or **High contrast**) or type any hex code for each range, the spawner boxes, the Darkness area and the chat messages.
+
+![The Colors page with the color-blind friendly preset](https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/gallery/mod-settings-colors.jpg)
+
+### ✨ Lines, particles or both
+Draw outlines as clean lines, as particles, or both. Choose the particle type (dust, end rod, flame, happy villager or crit), its size, the spacing and how long it lasts. Lines get a width, a see-through level and an optional ring around you.
+
+### 📊 HUD panel
+Press **Numpad 9** for a small panel that lists which ranges are on, how many are nearby and the nearest one. Put it in any corner, move it, resize it, make it see-through, hide its background, pick which lines show, or switch to compact mode.
+
+![The HUD page with the HUD panel showing](https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/gallery/mod-settings-hud.jpg)
+
+### 🔧 Behavior
+Set how far Range Sight looks, how often it updates, the most outlines to draw, chat messages on or off, and click sounds with a volume. Every key can be changed in Controls.
+
+### ↩️ Reset to defaults
+One button (click it twice, so you can't hit it by accident) puts every setting back the way it started. Which ranges are on is kept.
 
 ### ⚡ No lag
-Range Sight looks for range blocks once a second, not every frame, and draws all the outlines in one go. Only the closest 48 are drawn. On a slow computer, lower the search distance in the settings screen.
+Range Sight looks for range blocks once a second, not every frame, and draws all the outlines in one go. Only the closest 48 are drawn. On a slow computer, lower the search distance, the update speed or the outline limit in the settings.
 
 ![Sculk ranges](https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/gallery/mod-sculk.jpg)
 
 ### 💾 It remembers
-Which ranges are on and your colors are saved to `config/rangesight.json`. If that file ever gets a typo, Range Sight keeps your file (as `rangesight.json.broken-<date>`), starts with the default settings and tells you in chat, instead of crashing or wiping it.
+Every setting is saved to `config/rangesight.json`, grouped by page, so you can also edit it by hand. Old files from 1.0 and 1.1 still work and look the same. A bad value (like `"lineWidth": "huge"`) gives a chat warning and uses the default for just that setting. If the whole file gets a typo, Range Sight keeps it (as `rangesight.json.broken-<date>`), starts with the defaults and tells you in chat. It never crashes or wipes your settings.
 
 ## 🎮 Controls
 | Key | What it does |
@@ -70,6 +86,7 @@ Which ranges are on and your colors are saved to `config/rangesight.json`. If th
 | **Numpad 6** | Spawn chunks on / off |
 | **Numpad 7** | Trial spawner and vault ranges on / off |
 | **Numpad 0** | Every range on / off |
+| **Numpad 9** | HUD panel on / off |
 | **Numpad .** | Open the settings screen |
 
 Change any key in Options → Controls → Key Binds. All ranges start off; the first time you join a world, a chat tip tells you which key shows them all.
@@ -79,6 +96,7 @@ Only the ranges your Minecraft version has get a key: conduits from 1.13, raids 
 ## 📦 Requirements
 - **Forge:** Minecraft 1.12.2, 1.16.5, 1.18.2, 1.19.2, 1.20.1, 1.21.1, 1.21.11, 26.1, 26.2 and 26.3
 - **NeoForge:** Minecraft 1.20.1, 1.21.1, 1.21.11, 26.1, 26.2 and 26.3
+- **Fabric:** Minecraft 1.16.5, 1.18.2, 1.19.2, 1.20.1, 1.21.1, 1.21.11, 26.1, 26.2 and 26.3, with [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api). [Mod Menu](https://www.curseforge.com/minecraft/mc-mods/modmenu) is optional and adds the **Config** button.
 - **Paper:** want this on your server for everyone? Get **[Range Sight Plugin](https://www.curseforge.com/minecraft/bukkit-plugins/range-sight)**.
 - Pick the file for your Minecraft version and loader on the Files tab.
 - Client-side only. Install it on your own game; servers don't need it.

@@ -118,7 +118,7 @@ def header():
         d.ellipse([x + 18 * S, y + 17 * S, x + 34 * S, y + 33 * S], fill=col + (255,))
         d.text((x + 44 * S, y + 25 * S), label, font=f, fill=WHITE, anchor='lm')
         x += bw + 14 * S
-    d.text((446 * S, 440 * S), 'Forge  ·  NeoForge  ·  Paper plugin  ·  1.12.2 to 26.3', font=font(FS, 26), fill=MUTED, anchor='ls')
+    d.text((446 * S, 440 * S), 'Forge  ·  NeoForge  ·  Fabric  ·  Paper plugin  ·  1.12.2 to 26.3', font=font(FS, 26), fill=MUTED, anchor='ls')
     finish(im, os.path.join(ART, 'header.png'))
 
 
