@@ -6,7 +6,8 @@ import java.util.List;
 /**
  * Every range Range Sight can show. Each has its own default color and toggle key.
  * Default keys are numpad 1-7 (numpad 0 = all), written as GLFW key numbers (321-327, 320) so this file doesn't need
- * the GLFW library on the compile path (26.3 builds don't have it).
+ * the GLFW library on the compile path (26.3 builds don't have it). Minecraft 26.3 numbers its keys differently, so 26.x
+ * builds translate these with client.KeyNames.
  */
 public enum RangeType {
     BEACON("beacon", 0xFF55FFFF, 321, null, null),
