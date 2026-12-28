@@ -17,6 +17,7 @@ import java.util.List;
 /**
  * Automatic test (only when config/rangesight-selftest.txt exists, which CI creates). In a single player world:
  * <ol>
+ *   <li>checks that every default key is the numpad key it should be and that numpad 1 switches the beacon range;</li>
  *   <li>builds a full 4-level beacon pyramid (and, on 1.21+, a trial spawner and a vault) above the player and checks
  *       that Range Sight finds the beacon's 50-block range and the 14 and 4 block trial ranges;</li>
  *   <li>moves the player to the Nether (other dimension edge case), builds another beacon there and checks it is found
@@ -34,6 +35,7 @@ final class ClientSelfTest {
     private static boolean checkedStale;
     private static int arrivedTicks;
     private static int loadingTicks;
+    private static boolean beaconBefore;
     private static SettingsCheck settings;
 
     private ClientSelfTest() {
@@ -55,6 +57,22 @@ final class ClientSelfTest {
         }
         ticks++;
         if (stage == 0) {
+            if (ticks == 10) {
+                String wrong = KeyNames.check(mc, RangeClient.keys());
+                if (wrong != null) {
+                    fail(mc, "default keys: " + wrong);
+                    return;
+                }
+                beaconBefore = config.isEnabled(RangeType.BEACON);
+                KeyNames.pressDefault(RangeType.BEACON.defaultKey);
+            }
+            if (ticks == 20) {
+                if (config.isEnabled(RangeType.BEACON) == beaconBefore) {
+                    fail(mc, "default keys: numpad 1 did not switch the beacon range");
+                    return;
+                }
+                RangeSight.LOG.info("Range Sight client self-test: default keys OK ({} keys)", RangeClient.keys().size());
+            }
             if (ticks < 40) {
                 return; // let the world settle for 2 seconds
             }
