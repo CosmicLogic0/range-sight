@@ -75,6 +75,8 @@ jobs:
           - { mc: "26.1.2", java: 25 }
           - { mc: "26.2", java: 25 }
           - { mc: "26.3", java: 25 }
+          - { mc: "26.4", java: 25 }
+          - { mc: "26.4.1", java: 25 }
     name: paper-test (${{ matrix.mc }})
     steps:
       - uses: actions/checkout@v4
@@ -381,7 +383,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mc: ["26.3", "26.2", "26.1.2"]
+        mc: ["26.4.1", "26.4", "26.3", "26.2", "26.1.2"]
         loader: [forge, neoforge]
     name: mod26-build (${{ matrix.loader }} ${{ matrix.mc }})
     steps:
@@ -395,8 +397,8 @@ jobs:
         run: |
           # Last tested versions, used only if the newest one can't be downloaded.
           case "${{ matrix.loader }}-${{ matrix.mc }}" in
-            forge-26.1.2) LAST=64.1.6 ;; forge-26.2) LAST=65.1.6 ;; forge-26.3) LAST=66.1.9 ;;
-            neoforge-26.1.2) LAST=26.1.2.129 ;; neoforge-26.2) LAST=26.2.0.95 ;; neoforge-26.3) LAST=26.3.0.115 ;; *) LAST= ;;
+            forge-26.1.2) LAST=64.1.6 ;; forge-26.2) LAST=65.1.6 ;; forge-26.3) LAST=66.1.9 ;; forge-26.4.1) LAST=68.0.2 ;;
+            neoforge-26.1.2) LAST=26.1.2.129 ;; neoforge-26.2) LAST=26.2.0.95 ;; neoforge-26.3) LAST=26.3.0.115 ;; neoforge-26.4) LAST=26.4.0.9-beta ;; neoforge-26.4.1) LAST=26.4.1.7-beta ;; *) LAST= ;;
           esac
           if [ "${{ matrix.loader }}" = "forge" ]; then
             F=$(bash ci/loader-version.sh forge "${{ matrix.mc }}" "$LAST")
@@ -446,7 +448,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mc: ["26.3", "26.2", "26.1.2"]
+        mc: ["26.4.1", "26.4", "26.3", "26.2", "26.1.2"]
         loader: [forge, neoforge]
     name: mod26-server-test (${{ matrix.loader }} ${{ matrix.mc }})
     steps:
@@ -496,10 +498,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mc: ["26.3", "26.2", "26.1.2"]
+        mc: ["26.4.1", "26.4", "26.3", "26.2", "26.1.2"]
         loader: [forge, neoforge]
     name: mod26-client-test (${{ matrix.loader }} ${{ matrix.mc }})
     steps:
+      - uses: actions/checkout@v4
+        with:
+          path: src
+          sparse-checkout: ci
       - uses: actions/download-artifact@v4
         with:
           name: mod26-${{ matrix.loader }}-${{ matrix.mc }}
@@ -517,12 +523,22 @@ jobs:
           java-version: 25
       - name: Refresh the apt package list (mc-runtime-test installs Mesa; a stale list gives 404s)
         run: sudo apt-get update -qq || true
+      - name: Client test mod (built from source where it has no release yet)
+        id: tm
+        run: |
+          set -o pipefail
+          before=$(ls run/mods | wc -l)
+          bash src/ci/get-testmod.sh "${{ matrix.mc }}" "${{ matrix.loader }}" run/mods 2>&1 | tail -40
+          [ "$(ls run/mods | wc -l)" -gt "$before" ] && echo "own=yes" >> "$GITHUB_OUTPUT" || true
+          # 26.4 refuses software Vulkan, and its OpenGL window needs EGL on GitHub's virtual screen.
+          case "${{ matrix.mc }}" in 26.4*) sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libegl1 libegl-mesa0 > /dev/null; echo "SDL_VIDEO_FORCE_EGL=1" >> "$GITHUB_ENV" ;; esac
       - name: Run the Minecraft client
+        timeout-minutes: 15
         uses: headlesshq/mc-runtime-test@5.0.0
         with:
           mc: ${{ matrix.mc }}
           modloader: ${{ matrix.loader }}
-          mc-runtime-test: ${{ matrix.loader }}
+          mc-runtime-test: ${{ steps.tm.outputs.own == 'yes' && 'none' || matrix.loader }}
           java: 25
       - name: Check Range Sight started in the client
         run: |
@@ -911,6 +927,8 @@ jobs:
           - { mc: "26.1.2", dir: fabric-26, java: 25 }
           - { mc: "26.2", dir: fabric-26, java: 25 }
           - { mc: "26.3", dir: fabric-26, java: 25 }
+          - { mc: "26.4", dir: fabric-26, java: 25 }
+          - { mc: "26.4.1", dir: fabric-26, java: 25 }
     name: fabric-build (${{ matrix.mc }})
     steps:
       - uses: actions/checkout@v4
@@ -985,6 +1003,8 @@ jobs:
           - { mc: "26.1.2", java: 25 }
           - { mc: "26.2", java: 25 }
           - { mc: "26.3", java: 25 }
+          - { mc: "26.4", java: 25 }
+          - { mc: "26.4.1", java: 25 }
     name: fabric-server-test (${{ matrix.mc }})
     steps:
       - uses: actions/checkout@v4
@@ -1042,6 +1062,8 @@ jobs:
           - { mc: "26.1.2", java: 25 }
           - { mc: "26.2", java: 25 }
           - { mc: "26.3", java: 25 }
+          - { mc: "26.4", java: 25 }
+          - { mc: "26.4.1", java: 25 }
     name: fabric-client-test (${{ matrix.mc }})
     steps:
       - uses: actions/checkout@v4
@@ -1075,12 +1097,22 @@ jobs:
           java-version: ${{ matrix.java }}
       - name: Refresh the apt package list (mc-runtime-test installs Mesa; a stale list gives 404s)
         run: sudo apt-get update -qq || true
+      - name: Client test mod (built from source where it has no release yet)
+        id: tm
+        run: |
+          set -o pipefail
+          before=$(ls run/mods | wc -l)
+          bash src/ci/get-testmod.sh "${{ matrix.mc }}" fabric run/mods 2>&1 | tail -40
+          [ "$(ls run/mods | wc -l)" -gt "$before" ] && echo "own=yes" >> "$GITHUB_OUTPUT" || true
+          # 26.4 refuses software Vulkan, and its OpenGL window needs EGL on GitHub's virtual screen.
+          case "${{ matrix.mc }}" in 26.4*) sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libegl1 libegl-mesa0 > /dev/null; echo "SDL_VIDEO_FORCE_EGL=1" >> "$GITHUB_ENV" ;; esac
       - name: Run the Minecraft client
+        timeout-minutes: 15
         uses: headlesshq/mc-runtime-test@5.0.0
         with:
           mc: ${{ matrix.mc }}
           modloader: fabric
-          mc-runtime-test: fabric
+          mc-runtime-test: ${{ steps.tm.outputs.own == 'yes' && 'none' || 'fabric' }}
           java: ${{ matrix.java }}
       - name: Check Range Sight found the test beacon, drew outlines and passed the settings test
         run: |
@@ -1106,6 +1138,7 @@ jobs:
 
   export:
     needs: [plugin-build, paper-test, mod-build, mod-server-test, mod-client-test, mod26-build, mod26-server-test, mod26-client-test, legacy-build, legacy-server-test, legacy-client-test, v12-build, v12-server-test, v12-client-test, fabric-build, fabric-server-test, fabric-client-test]
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -1173,4 +1206,5 @@ jobs:
           echo "${GITHUB_SHA}" > COMMIT
           git init -q -b ci-results && git config user.name ci && git config user.email ci@example.com
           git add -A && git commit -qm "ci ${GITHUB_SHA}"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci-results
+          B=ci-results; [ "$GITHUB_REF_NAME" = main ] || B="ci-results-$GITHUB_REF_NAME"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "ci-results:$B"

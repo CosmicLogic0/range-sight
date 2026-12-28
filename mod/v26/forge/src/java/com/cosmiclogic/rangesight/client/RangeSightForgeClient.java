@@ -10,10 +10,10 @@ public final class RangeSightForgeClient {
     private RangeSightForgeClient() {
     }
 
-    public static void init() {
+    public static void init(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext context) {
         RangeClient.init(FMLPaths.CONFIGDIR.get());
         // "Config" button in the mod list opens the Range Sight settings screen.
-        net.minecraftforge.fml.ModLoadingContext.get().registerExtensionPoint(net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory.class,
+        context.registerExtensionPoint(net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory.class,
                 () -> new net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> new SettingsScreen(parent)));
         RegisterKeyMappingsEvent.BUS.addListener(event -> RangeClient.keys().forEach(event::register));
         TickEvent.ClientTickEvent.Post.BUS.addListener(event -> RangeClient.onClientTick());
