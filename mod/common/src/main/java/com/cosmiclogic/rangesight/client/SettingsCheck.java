@@ -344,12 +344,16 @@ public final class SettingsCheck {
             check(p, p.foundTotal() > 4, "the test world should have more than 4 outlines (" + p.foundTotal() + ")");
             // 1.3.0: only the nearest of each range (the test world has at least 3 spawners next to the player)
             p.config().resetToDefaults();
+            // Room for everything nearby: a big trial chamber can fill the default limit and cut off far spawners.
+            p.config().set(set("behavior.maxOutlines"), "256");
             int all = spawners(p.rescan());
+            int counted = p.stats().count(RangeType.SPAWNER);
             p.config().set(set("behavior.nearestPerType"), "1");
             shapes = p.rescan();
             check(p, all >= 3 && spawners(shapes) == 1, "nearest of each = 1 drew " + spawners(shapes) + " of " + all + " spawners");
             check(p, beaconColor(shapes) != 0, "nearest of each = 1 lost the beacon");
-            check(p, p.stats().count(RangeType.SPAWNER) == all, "the HUD should still count every spawner");
+            check(p, p.stats().count(RangeType.SPAWNER) == counted && counted >= all, "the HUD should still count every spawner ("
+                    + p.stats().count(RangeType.SPAWNER) + " of " + counted + ", " + all + " drawn)");
             p.config().set(set("behavior.nearestPerType"), "2");
             check(p, spawners(p.rescan()) == 2, "nearest of each = 2 did not draw 2 spawners");
             p.config().set(set("behavior.nearestPerType"), "0");
