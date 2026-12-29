@@ -524,12 +524,6 @@ jobs:
           java-version: 25
       - name: Refresh the apt package list (mc-runtime-test installs Mesa; a stale list gives 404s)
         run: sudo apt-get update -qq || true
-      - uses: actions/cache/restore@v4
-        id: tmc
-        if: startsWith(matrix.mc, '26.4')
-        with:
-          path: testmod-cache
-          key: testmod-${{ matrix.mc }}-${{ matrix.loader || 'fabric' }}-${{ hashFiles('**/ci/get-testmod.sh') }}
       - name: Client test mod (built from source where it has no release yet)
         id: tm
         run: |
@@ -539,12 +533,6 @@ jobs:
           [ "$(ls run/mods | wc -l)" -gt "$before" ] && echo "own=yes" >> "$GITHUB_OUTPUT" || true
           # 26.4 refuses software Vulkan, and its OpenGL window needs EGL on GitHub's virtual screen.
           case "${{ matrix.mc }}" in 26.4*) sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libegl1 libegl-mesa0 > /dev/null; echo "SDL_VIDEO_FORCE_EGL=1" >> "$GITHUB_ENV" ;; esac
-      - uses: actions/cache/save@v4
-        if: always() && steps.tm.outputs.own == 'yes' && steps.tmc.outputs.cache-hit != 'true'
-        continue-on-error: true
-        with:
-          path: testmod-cache
-          key: testmod-${{ matrix.mc }}-${{ matrix.loader || 'fabric' }}-${{ hashFiles('**/ci/get-testmod.sh') }}
       - name: Run the Minecraft client
         timeout-minutes: 15
         uses: headlesshq/mc-runtime-test@5.0.0
@@ -1112,12 +1100,6 @@ jobs:
           java-version: ${{ matrix.java }}
       - name: Refresh the apt package list (mc-runtime-test installs Mesa; a stale list gives 404s)
         run: sudo apt-get update -qq || true
-      - uses: actions/cache/restore@v4
-        id: tmc
-        if: startsWith(matrix.mc, '26.4')
-        with:
-          path: testmod-cache
-          key: testmod-${{ matrix.mc }}-${{ matrix.loader || 'fabric' }}-${{ hashFiles('**/ci/get-testmod.sh') }}
       - name: Client test mod (built from source where it has no release yet)
         id: tm
         run: |
@@ -1127,12 +1109,6 @@ jobs:
           [ "$(ls run/mods | wc -l)" -gt "$before" ] && echo "own=yes" >> "$GITHUB_OUTPUT" || true
           # 26.4 refuses software Vulkan, and its OpenGL window needs EGL on GitHub's virtual screen.
           case "${{ matrix.mc }}" in 26.4*) sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libegl1 libegl-mesa0 > /dev/null; echo "SDL_VIDEO_FORCE_EGL=1" >> "$GITHUB_ENV" ;; esac
-      - uses: actions/cache/save@v4
-        if: always() && steps.tm.outputs.own == 'yes' && steps.tmc.outputs.cache-hit != 'true'
-        continue-on-error: true
-        with:
-          path: testmod-cache
-          key: testmod-${{ matrix.mc }}-${{ matrix.loader || 'fabric' }}-${{ hashFiles('**/ci/get-testmod.sh') }}
       - name: Run the Minecraft client
         timeout-minutes: 15
         uses: headlesshq/mc-runtime-test@5.0.0
