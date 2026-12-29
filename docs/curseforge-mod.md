@@ -94,9 +94,9 @@ Change any key in Options → Controls → Key Binds. All ranges start off; the 
 Only the ranges your Minecraft version has get a key: conduits from 1.13, raids from 1.14, sculk from 1.17 (1.18.2 in this mod), trial spawners and vaults from 1.21, and spawn chunks up to 1.21.8.
 
 ## 📦 Requirements
-- **Forge:** Minecraft 1.12.2, 1.16.5, 1.18.2, 1.19.2, 1.20.1, 1.21.1, 1.21.11, 26.1, 26.2 and 26.3
-- **NeoForge:** Minecraft 1.20.1, 1.21.1, 1.21.11, 26.1, 26.2 and 26.3
-- **Fabric:** Minecraft 1.16.5, 1.18.2, 1.19.2, 1.20.1, 1.21.1, 1.21.11, 26.1, 26.2 and 26.3, with [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api). [Mod Menu](https://www.curseforge.com/minecraft/mc-mods/modmenu) is optional and adds the **Config** button.
+- **Forge:** Minecraft 1.12.2, 1.16.5, 1.18.2, 1.19.2, 1.20.1, 1.21.1, 1.21.11, 26.1, 26.2, 26.3, 26.4 and 26.4.1
+- **NeoForge:** Minecraft 1.20.1, 1.21.1, 1.21.11, 26.1, 26.2, 26.3, 26.4 and 26.4.1
+- **Fabric:** Minecraft 1.16.5, 1.18.2, 1.19.2, 1.20.1, 1.21.1, 1.21.11, 26.1, 26.2, 26.3, 26.4 and 26.4.1, with [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api). [Mod Menu](https://www.curseforge.com/minecraft/mc-mods/modmenu) is optional and adds the **Config** button.
 - **Paper:** want this on your server for everyone? Get **[Range Sight Plugin](https://www.curseforge.com/minecraft/bukkit-plugins/range-sight)**.
 - Pick the file for your Minecraft version and loader on the Files tab.
 - Client-side only. Install it on your own game; servers don't need it.
