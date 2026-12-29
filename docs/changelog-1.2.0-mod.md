@@ -1,5 +1,4 @@
 ## New
-- **Minecraft 26.4 and 26.4.1** on Forge, NeoForge and Fabric. Each has its own file.
 - **Fabric:** Range Sight now runs on Fabric for Minecraft 1.16.5, 1.18.2, 1.19.2, 1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3. It needs **Fabric API**. With Mod Menu installed, the **Config** button opens the settings.
 - **Make it yours:** a new settings screen with pages (Ranges, Colors, Look, HUD, Behavior). Open it with **Numpad .** or the **Config** button in the mod list. Every change shows right away, and **Preview** closes the screen for a few seconds so you can see the result in your world.
 - **Colors:** pick a preset (Default, **Color-blind friendly**, High contrast) or type any hex code for each range, the spawner boxes, the darkness area and the chat messages.
