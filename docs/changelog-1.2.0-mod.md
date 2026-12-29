@@ -13,6 +13,6 @@
 - Hover any setting to see what it does.
 
 ## Fixed
-- None in this update.
+- **Minecraft 26.3:** the default numpad keys did nothing, because 26.3 changed how keys are numbered. Numpad 0 to 9 and Numpad . work now. Keys you picked yourself are kept.
 
 Tested automatically in a real game (client and server) on every file before release, including every setting: it works, a bad value falls back to the default, and Reset works.

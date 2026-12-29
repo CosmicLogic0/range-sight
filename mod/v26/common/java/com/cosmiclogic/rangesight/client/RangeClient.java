@@ -37,6 +37,7 @@ public final class RangeClient {
     private static int ticks = Integer.MAX_VALUE - 1;
     /** The world the outlines belong to; a new world or dimension clears them right away. */
     private static Object shapesLevel;
+    private static boolean checkedOldKeys;
     private static boolean loggedFirstDraw;
     private static boolean loggedFirstFrame;
 
@@ -50,11 +51,11 @@ public final class RangeClient {
         KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(RangeSight.MOD_ID, "main"));
         InputConstants.Type keyboard = InputConstants.Type.values()[0];
         for (RangeType type : RangeType.availableTypes(RangeScanner.MC_VERSION)) {
-            TYPE_KEYS.put(type, new KeyMapping(type.keyName(), keyboard, type.defaultKey, category));
+            TYPE_KEYS.put(type, new KeyMapping(type.keyName(), keyboard, KeyNames.code(type.defaultKey), category));
         }
-        allKey = new KeyMapping(RangeType.KEY_ALL, keyboard, RangeType.KEY_ALL_DEFAULT, category);
-        settingsKey = new KeyMapping(RangeType.KEY_SETTINGS, keyboard, RangeType.KEY_SETTINGS_DEFAULT, category);
-        hudKey = new KeyMapping(RangeType.KEY_HUD, keyboard, RangeType.KEY_HUD_DEFAULT, category);
+        allKey = new KeyMapping(RangeType.KEY_ALL, keyboard, KeyNames.code(RangeType.KEY_ALL_DEFAULT), category);
+        settingsKey = new KeyMapping(RangeType.KEY_SETTINGS, keyboard, KeyNames.code(RangeType.KEY_SETTINGS_DEFAULT), category);
+        hudKey = new KeyMapping(RangeType.KEY_HUD, keyboard, KeyNames.code(RangeType.KEY_HUD_DEFAULT), category);
         RangeSight.LOG.info("Range Sight client ready ({} range types on)", countEnabled());
     }
 
@@ -75,6 +76,10 @@ public final class RangeClient {
         Object back = SettingsRows.tickPreview(); // the settings screen's Preview is over
         if (back != null) {
             Screens.open(mc, (net.minecraft.client.gui.screens.Screen) back);
+        }
+        if (!checkedOldKeys) {
+            checkedOldKeys = true; // options.txt is loaded by now
+            KeyNames.repair(mc, keys());
         }
         boolean changed = false;
         for (Map.Entry<RangeType, KeyMapping> entry : TYPE_KEYS.entrySet()) {
