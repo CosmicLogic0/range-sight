@@ -1,0 +1,57 @@
+# Uploads tested Range Sight mod jars to CurseForge, or updates the Minecraft versions of an uploaded plugin file.
+# Run by hand only. dry_run (default) checks everything and changes nothing. Needs the CURSEFORGE_TOKEN secret.
+name: Publish to CurseForge
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run: {description: "Only check, don't upload", default: 'true'}
+      run: {description: 'Id of the fully green "Build and test" run to take the jars from', default: ''}
+      ids: {description: 'Mod builds to upload, 26.x only, space separated (e.g. forge-26.4 fabric-26.4)', default: ''}
+      changelog: {description: 'Changelog file for the mod builds', default: 'docs/changelog-1.2.0-mod-26.4.md'}
+      plugin_file: {description: 'CurseForge id of an uploaded plugin file whose versions to update', default: ''}
+      plugin_name: {description: 'Its file name shown on CurseForge', default: 'Range Sight Plugin 1.2.0'}
+      plugin_versions: {description: 'Its Bukkit versions', default: '1.12 1.16 1.18.2 1.19.2 1.20.1 1.21.1 1.21.11 26.1.2 26.2 26.3 26.4 26.4.1'}
+permissions:
+  contents: read
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the tested jars and plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.run }}
+          IDS: ${{ inputs.ids }}
+          CHANGELOG: ${{ inputs.changelog }}
+          PLUGIN_FILE: ${{ inputs.plugin_file }}
+          PLUGIN_NAME: ${{ inputs.plugin_name }}
+          PLUGIN_VERSIONS: ${{ inputs.plugin_versions }}
+        run: |
+          if [ -n "$IDS" ]; then
+            C=$(gh run view "$RUN" --json conclusion -q .conclusion); echo "run $RUN: $C"; test "$C" = success
+            for i in $IDS; do case $i in fabric-*) A=$i ;; *) A=mod26-$i ;; esac; gh run download "$RUN" -n "$A" -D "jars/$i"; done
+          fi
+          python3 - <<'PY'
+          import glob, json, os
+          e = os.environ
+          names = {'forge': 'Forge', 'neoforge': 'NeoForge', 'fabric': 'Fabric'}
+          plan = []
+          for i in e['IDS'].split():
+              loader, mc = i.split('-')
+              assert mc.startswith('26.'), f'{i}: only 26.x builds are set up here (Java 25)'
+              jars = [j for j in glob.glob(f'jars/{i}/**/*.jar', recursive=True) if not any(x in j for x in ('-sources', '-javadoc', '-dev'))]
+              assert len(jars) == 1, f'{i}: expected one jar, got {jars}'
+              plan.append(dict(host='minecraft.curseforge.com', project=1808901, path=jars[0], displayName=f'Range Sight 1.2.0 ({names[loader]} {mc})',
+                               versions=[mc], tags=[names[loader], 'Java 25', 'Client', 'Server'], changelog=open(e['CHANGELOG'], encoding='utf-8').read(),
+                               relations=[{'slug': 'fabric-api', 'type': 'requiredDependency'}] if loader == 'fabric' else []))
+          if e['PLUGIN_FILE']:
+              plan.append(dict(host='dev.bukkit.org', project=1808906, fileID=int(e['PLUGIN_FILE']), displayName=e['PLUGIN_NAME'], versions=e['PLUGIN_VERSIONS'].split()))
+          json.dump(plan, open('plan.json', 'w'))
+          PY
+      - name: Upload
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: python3 ci/curseforge.py
