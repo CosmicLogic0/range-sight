@@ -115,7 +115,10 @@ public final class SettingsRows {
                 colorField(out, c, RangeConfig.setting("hud.backgroundColor"), 6, 1, h);
                 break;
             case "behavior":
-                generic(out, c, RangeConfig.PAGE_BEHAVIOR, h);
+                generic(out, c, RangeConfig.PAGE_BEHAVIOR, h); // 9 settings: 5 rows
+                colorField(out, c, RangeConfig.setting("colors.messages"), 5, 0, h);
+                colorField(out, c, RangeConfig.setting("colors.messageOn"), 5, 1, h);
+                colorField(out, c, RangeConfig.setting("colors.messageOff"), 6, 0, h);
                 break;
             default:
                 ranges(out, c, mc, h);
@@ -180,7 +183,7 @@ public final class SettingsRows {
                     id + ".settings.hex.tip", null, text -> c.setColor(type, text), true));
             i++;
         }
-        for (String key : new String[]{"colors.sculkDarkness", "colors.spawnerBox", "colors.messages", "colors.messageOn", "colors.messageOff"}) {
+        for (String key : new String[]{"colors.sculkDarkness", "colors.spawnerBox"}) {
             colorField(out, c, RangeConfig.setting(key), 1 + i / 2, i % 2, h);
             i++;
         }

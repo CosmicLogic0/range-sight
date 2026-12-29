@@ -181,6 +181,21 @@ final class SelfTest {
             expected.add("trial sphere " + RangeDrawer.VAULT_ACTIVATION_RANGE);
         }
 
+        // 1.5.0: a villager that claimed a workstation makes a village of 3x3x3 sections (1.14+).
+        org.bukkit.entity.Entity villager = null;
+        if (LogicVersion.current().isAtLeast(1, 14, 0)) {
+            Location work = new Location(world, x + 4, y + 10, z + 4);
+            villager = world.spawnEntity(work, org.bukkit.entity.EntityType.VILLAGER);
+            try {
+                Class<?> key = Class.forName("org.bukkit.entity.memory.MemoryKey");
+                org.bukkit.entity.LivingEntity.class.getMethod("setMemory", key, Object.class)
+                        .invoke(villager, key.getField("JOB_SITE").get(null), work);
+            } catch (ReflectiveOperationException e) {
+                log.warning("Self-test: could not give the villager a workstation: " + e);
+            }
+            expected.add("village area 27");
+        }
+
         List<String> found = new ArrayList<>();
         for (RangeDrawer.Source source : drawer.findSources(world, new Location(world, x, y, z), false, null, 0)) {
             // Only count what the test built (real dungeons and mineshafts nearby have spawners too).
@@ -209,6 +224,9 @@ final class SelfTest {
         log.info("Self-test on Minecraft " + LogicVersion.current() + ": expected " + expected + ", found " + found
                 + ", spawn chunks " + (chunks == null ? "none" : Arrays.toString(chunks)));
 
+        if (villager != null) {
+            villager.remove();
+        }
         // Clean up (top to bottom so nothing pops off).
         for (int i = placed.size() - 1; i >= 0; i--) {
             placed.get(i).setType(Material.AIR, false);

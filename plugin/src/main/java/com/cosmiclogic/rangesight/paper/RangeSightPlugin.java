@@ -307,6 +307,8 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
                 return v.isAtLeast(1, 19, 0) ? null : "Sculk blocks need Minecraft 1.19 or newer.";
             case RAID:
                 return v.isAtLeast(1, 14, 0) ? null : "Raids need Minecraft 1.14 or newer.";
+            case VILLAGE:
+                return v.isAtLeast(1, 14, 0) ? null : "The village range needs Minecraft 1.14 or newer.";
             case CONDUIT:
                 return v.isAtLeast(1, 13, 0) ? null : "Conduits need Minecraft 1.13 or newer.";
             default:

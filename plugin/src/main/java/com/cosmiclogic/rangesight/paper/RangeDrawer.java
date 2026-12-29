@@ -112,6 +112,12 @@ final class RangeDrawer {
                         }
                     }
                     break;
+                case AREA:
+                    pen.lines(s.area.ring(y), color);
+                    if (full) {
+                        pen.lines(s.area.edges(), color);
+                    }
+                    break;
                 case BOX:
                     pen.box(s.x1, s.minY, s.z1, s.x2, s.maxY, s.z2, color);
                     break;
@@ -201,6 +207,13 @@ final class RangeDrawer {
             }
         }
 
+        /** Lines as x1,y1,z1,x2,y2,z2. */
+        void lines(double[] seg, int rgb) {
+            for (int i = 0; i + 5 < seg.length; i += 6) {
+                line(seg[i], seg[i + 1], seg[i + 2], seg[i + 3], seg[i + 4], seg[i + 5], rgb);
+            }
+        }
+
         void square(double x1, double z1, double x2, double z2, double y, int rgb) {
             line(x1, y, z1, x2, y, z1, rgb);
             line(x2, y, z1, x2, y, z2, rgb);
@@ -252,6 +265,9 @@ final class RangeDrawer {
         }
         if (raids) {
             addRaids(world, found);
+        }
+        if (types == null || types.contains(RangeType.VILLAGE)) {
+            addVillages(world, at, (settings.scanChunks + 4) * 16, found);
         }
 
         if (types != null) {
@@ -410,6 +426,41 @@ final class RangeDrawer {
         }
     }
 
+    /**
+     * Villages from 1.14: every 16-block section with a claimed bed, workstation or bell, and the sections around it.
+     * The server API can't list those, but each villager remembers the ones it claimed, so the villagers near the
+     * player are asked. Reflection: the API is newer than what we compile against.
+     */
+    private static void addVillages(World world, Location at, int reach, List<Source> out) {
+        try {
+            Class<?> key = Class.forName("org.bukkit.entity.memory.MemoryKey");
+            Method getMemory = org.bukkit.entity.LivingEntity.class.getMethod("getMemory", key);
+            List<Object> keys = new ArrayList<>();
+            for (String name : new String[]{"HOME", "JOB_SITE", "MEETING_POINT"}) {
+                keys.add(key.getField(name).get(null));
+            }
+            Set<Long> claimed = new HashSet<>();
+            for (org.bukkit.entity.Villager v : world.getEntitiesByClass(org.bukkit.entity.Villager.class)) {
+                Location l = v.getLocation();
+                if (Math.abs(l.getX() - at.getX()) > reach || Math.abs(l.getZ() - at.getZ()) > reach) {
+                    continue;
+                }
+                for (Object k : keys) {
+                    Object spot = getMemory.invoke(v, k);
+                    if (spot instanceof Location && world.equals(((Location) spot).getWorld())) {
+                        Location p = (Location) spot;
+                        claimed.add(SectionArea.pack(p.getBlockX() >> 4, p.getBlockY() >> 4, p.getBlockZ() >> 4));
+                    }
+                }
+            }
+            for (SectionArea area : SectionArea.split(SectionArea.around(claimed), null)) {
+                out.add(Source.area(RangeType.VILLAGE, area));
+            }
+        } catch (Throwable ignored) {
+            // No such villages on this version.
+        }
+    }
+
     static int[] spawnChunks(World world) {
         if (world.getEnvironment() != World.Environment.NORMAL) {
             return null;
@@ -455,7 +506,7 @@ final class RangeDrawer {
         }
     }
 
-    enum Kind { SQUARE, SPHERE, BOX }
+    enum Kind { SQUARE, SPHERE, BOX, AREA }
 
     static final class Source {
         RangeType type;
@@ -465,6 +516,14 @@ final class RangeDrawer {
         Color color;
         /** Drawn in a darker shade of the type's color (a shrieker's Darkness). */
         boolean dark;
+        SectionArea area;
+
+        static Source area(RangeType type, SectionArea area) {
+            Source s = box(type, area.minX, area.minY, area.minZ, area.maxX, area.maxY, area.maxZ);
+            s.kind = Kind.AREA;
+            s.area = area;
+            return s;
+        }
 
         static Source square(RangeType type, double x1, double z1, double x2, double z2, double minY) {
             Source s = new Source();
@@ -516,6 +575,8 @@ final class RangeDrawer {
                     return type.id + " square " + (int) Math.round((x2 - x1 - 1) / 2);
                 case SPHERE:
                     return type.id + " sphere " + (int) radius;
+                case AREA:
+                    return type.id + " area " + area.size();
                 default:
                     return type.id + " box " + (int) Math.round((x2 - x1) / 2);
             }
@@ -523,6 +584,9 @@ final class RangeDrawer {
 
         /** The player is inside this range (squares: within the area at any height above minY). */
         boolean contains(Location at) {
+            if (kind == Kind.AREA) {
+                return area.contains(at.getX(), at.getY(), at.getZ());
+            }
             if (kind == Kind.SQUARE) {
                 return at.getX() >= x1 && at.getX() <= x2 && at.getZ() >= z1 && at.getZ() <= z2 && at.getY() >= minY;
             }
@@ -533,6 +597,10 @@ final class RangeDrawer {
         }
 
         double distanceSq(Location at) {
+            if (kind == Kind.AREA) {
+                double gap = area.distance(at.getX(), at.getY(), at.getZ());
+                return gap * gap;
+            }
             double dx = cx - at.getX();
             double dy = cy - at.getY();
             double dz = cz - at.getZ();

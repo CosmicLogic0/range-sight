@@ -43,7 +43,7 @@ import java.util.Map;
 
 /**
  * Range Sight on Minecraft 1.12.2: keys, scanning once a second, drawing every frame, and the CI self-test.
- * 1.12.2 has beacons, spawners and spawn chunks (conduits came in 1.13, raids in 1.14, sculk in 1.17).
+ * 1.12.2 has beacons, spawners, spawn chunks and villages (conduits came in 1.13, raids in 1.14, sculk in 1.17).
  */
 public final class RangeClient12 {
 
@@ -142,6 +142,7 @@ public final class RangeClient12 {
             case 325: return 76;
             case 326: return 77;  // numpad 6
             case 327: return 71;  // numpad 7
+            case 328: return 72;  // numpad 8
             case 329: return 73;  // numpad 9
             case 330: return 83;  // numpad . (decimal)
             default: return 0;
@@ -334,8 +335,29 @@ public final class RangeClient12 {
                         c[0] * 16, c[1] * 16, (c[2] + 1) * 16, (c[3] + 1) * 16, 0, world.getHeight()));
             }
         }
+        addVillages(mc, out);
         out.sort(Comparator.comparingDouble(s -> s.distanceSq(px, py, pz)));
         return out;
+    }
+
+    /** 1.12.2 villages are a circle around the middle of their doors. Only the server knows them (single player, LAN host). */
+    private static void addVillages(Minecraft mc, List<RangeShape> out) {
+        IntegratedServer server = mc.getIntegratedServer();
+        if (server == null || !config.isEnabled(RangeType.VILLAGE)) {
+            return;
+        }
+        try {
+            WorldServer w = server.getWorld(dim0(mc));
+            for (net.minecraft.village.Village v : new ArrayList<>(w.getVillageCollection().getVillageList())) {
+                BlockPos c = v.getCenter();
+                if (v.getVillageRadius() > 0 && mc.player.getDistanceSq(c) < 256 * 256) {
+                    out.add(RangeShape.sphere(RangeType.VILLAGE, config.color(RangeType.VILLAGE),
+                            c.getX(), c.getY(), c.getZ(), v.getVillageRadius()));
+                }
+            }
+        } catch (RuntimeException ignored) {
+            // The server was busy changing villages; try again next scan.
+        }
     }
 
     private static void addTileEntity(WorldClient world, TileEntity te, List<RangeShape> out) {
@@ -508,6 +530,12 @@ public final class RangeClient12 {
                     }
                 }
                 w.setBlockState(beacon, Blocks.BEACON.getDefaultState(), 3);
+                BlockPos door = beacon.add(-10, 4, 6);
+                w.setBlockState(door.down(), Blocks.STONE.getDefaultState(), 3);
+                w.setBlockState(door, Blocks.OAK_DOOR.getDefaultState(), 2);
+                net.minecraft.village.Village v = new net.minecraft.village.Village(w);
+                v.addVillageDoorInfo(new net.minecraft.village.VillageDoorInfo(door, net.minecraft.util.EnumFacing.EAST, 0));
+                w.getVillageCollection().getVillageList().add(v);
             });
             RangeSight.LOG.info("Range Sight client self-test: built a beacon pyramid at {}", beacon);
             selfTestStage = 1;
@@ -515,13 +543,15 @@ public final class RangeClient12 {
         } else if (++selfTestTicks >= 30) {
             scanNow(mc);
             boolean found = false;
+            boolean village = false;
             for (RangeShape s : shapes) {
                 if (s.type == RangeType.BEACON && Math.round(s.c - s.a) == 101) {
                     found = true;
                 }
+                village |= s.type == RangeType.VILLAGE && s.kind == RangeShape.Kind.SPHERE && s.d == 32;
             }
-            if (found) {
-                RangeSight.LOG.info("Range Sight client self-test: found the beacon's 50-block range ({} outlines),"
+            if (found && village) {
+                RangeSight.LOG.info("Range Sight client self-test: found the beacon's 50-block range and the village ({} outlines),"
                         + " now the settings", shapes.size());
                 final BlockPos at = new BlockPos(mc.player);
                 server.addScheduledTask(() -> {
@@ -533,7 +563,7 @@ public final class RangeClient12 {
                 settingsCheck = new SettingsCheck();
                 selfTestStage = 4;
             } else {
-                RangeSight.LOG.error("Range Sight client self-test FAIL: beacon range not found ({} outlines)", shapes.size());
+                RangeSight.LOG.error("Range Sight client self-test FAIL: {} not found ({} outlines)", found ? "village" : "beacon range", shapes.size());
                 selfTestStage = 3;
                 mc.displayGuiScreen(null);
             }

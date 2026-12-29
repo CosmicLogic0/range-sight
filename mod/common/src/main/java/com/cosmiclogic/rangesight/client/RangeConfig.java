@@ -355,9 +355,9 @@ public final class RangeConfig {
             }
             case "colorblind":
                 // Okabe-Ito palette: told apart with every common kind of color blindness.
-                return new int[]{0xFF56B4E9, 0xFF0072B2, 0xFFD55E00, 0xFFE69F00, 0xFF009E73, 0xFFF0E442, 0xFFCC79A7};
+                return new int[]{0xFF56B4E9, 0xFF0072B2, 0xFFD55E00, 0xFFE69F00, 0xFF009E73, 0xFFF0E442, 0xFFCC79A7, 0xFFDDDDDD};
             case "high_contrast":
-                return new int[]{0xFF00FFFF, 0xFFFFFFFF, 0xFFFF0000, 0xFFFF8000, 0xFF00FF00, 0xFFFFFF00, 0xFFFF00FF};
+                return new int[]{0xFF00FFFF, 0xFFFFFFFF, 0xFFFF0000, 0xFFFF8000, 0xFF00FF00, 0xFFFFFF00, 0xFFFF00FF, 0xFF4060FF};
             default:
                 return null;
         }
@@ -652,6 +652,13 @@ public final class RangeConfig {
                     } else {
                         bad("types." + type.id + ".color", c.toString(), hex(type.defaultColor));
                     }
+                }
+            }
+            // A range this file doesn't know yet (from before an update) gets its color from the chosen preset.
+            int[] preset = presetColors(colorPreset);
+            for (RangeType type : RangeType.values()) {
+                if (preset != null && find(root, "colors.preset") != null && types.get(type.id) == null) {
+                    colors.put(type, preset[type.ordinal()]);
                 }
             }
             JsonElement places = root.get("worlds");

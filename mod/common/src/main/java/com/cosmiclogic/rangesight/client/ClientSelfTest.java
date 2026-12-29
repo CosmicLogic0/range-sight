@@ -19,7 +19,8 @@ import java.util.List;
  * <ol>
  *   <li>checks that every default key is the numpad key it should be and that numpad 1 switches the beacon range;</li>
  *   <li>builds a full 4-level beacon pyramid (and, on 1.21+, a trial spawner and a vault) above the player and checks
- *       that Range Sight finds the beacon's 50-block range and the 14 and 4 block trial ranges;</li>
+ *       that Range Sight finds the beacon's 50-block range and the 14 and 4 block trial ranges; next to it a villager
+ *       claims a composter, which must turn the 48 blocks around it into a village;</li>
  *   <li>moves the player to the Nether (other dimension edge case), builds another beacon there and checks it is found
  *       and that no spawn chunks are shown outside the Overworld. Right after the switch, the old world's outlines must
  *       be gone (the same thing happens when a world is closed and another one opened).</li>
@@ -79,6 +80,8 @@ final class ClientSelfTest {
             config.setAll(true); // the test may start from a broken (reset) config with every range off
             BlockPos beacon = mc.player.blockPosition().offset(3, 7, 3);
             BlockPos trial = mc.player.blockPosition().offset(-9, 7, -6);
+            BlockPos village = mc.player.blockPosition().offset(-8, 10, 8);
+            TestHooks.runCommand(server, "gamerule doMobSpawning false"); // no zombies near the villager
             ResourceKey<Level> dim = mc.level.dimension();
             server.execute(() -> {
                 ServerLevel level = server.getLevel(dim);
@@ -86,10 +89,13 @@ final class ClientSelfTest {
                     return;
                 }
                 buildBeacon(level, beacon);
+                buildVillage(level, village);
                 if (TrialScan.SUPPORTED) {
                     TrialScan.placeForTest(level, trial);
                 }
             });
+            TestHooks.runCommand(server, "execute at @a run summon minecraft:villager " + (village.getX() + 0.5) + " "
+                    + (village.getY() + 1) + " " + (village.getZ() + 0.5));
             RangeSight.LOG.info("Range Sight client self-test: built a beacon pyramid at {}{}", beacon,
                     TrialScan.SUPPORTED ? " and a trial spawner + vault at " + trial : "");
             next(1);
@@ -101,11 +107,26 @@ final class ClientSelfTest {
             if ((!beacon || !trial) && ticks < 240) {
                 return; // a beacon only counts its pyramid every 4 seconds: look again next tick
             }
+            RangeShape village = null;
+            for (RangeShape s : shapes) {
+                if (s.type == RangeType.VILLAGE && s.kind == RangeShape.Kind.AREA && s.area.size() >= 27 && s.segments.length > 0
+                        && s.area.contains(mc.player.getX() - 8, mc.player.getY() + 11, mc.player.getZ() + 8)) {
+                    village = s;
+                }
+            }
+            if (beacon && trial && village == null && ticks < 900) {
+                return; // the villager needs a moment to claim the composter
+            }
+            if (beacon && trial && village == null) {
+                fail(mc, "village area not found; " + shapes.size() + " outlines");
+                return;
+            }
             if (!beacon || !trial) {
                 fail(mc, (beacon ? "" : "beacon range not found; ") + (trial ? "" : "trial spawner/vault range not found; ")
                         + shapes.size() + " outlines");
                 return;
             }
+            RangeSight.LOG.info("Range Sight client self-test: village area OK ({} sections, {} lines)", village.area.size(), village.segments.length / 6);
             RangeSight.LOG.info("Range Sight client self-test: Overworld OK ({} outlines{}), going to the Nether",
                     shapes.size(), TrialScan.SUPPORTED ? ", trial spawner 14 + vault 4 found" : "");
             TestHooks.runCommand(server, "execute in minecraft:the_nether run tp @a 0.5 128 0.5");
@@ -142,7 +163,7 @@ final class ClientSelfTest {
             boolean beacon = has(shapes, RangeType.BEACON, 101);
             boolean noSpawnChunks = true;
             for (RangeShape s : shapes) {
-                if (s.type == RangeType.SPAWN_CHUNKS) {
+                if (s.type == RangeType.SPAWN_CHUNKS || s.type == RangeType.VILLAGE) {
                     noSpawnChunks = false;
                 }
             }
@@ -151,7 +172,7 @@ final class ClientSelfTest {
             }
             if (!beacon || !noSpawnChunks) {
                 fail(mc, "Nether: " + (beacon ? "" : "beacon range not found; ")
-                        + (noSpawnChunks ? "" : "spawn chunks shown outside the Overworld; ") + shapes.size() + " outlines");
+                        + (noSpawnChunks ? "" : "spawn chunks or the village shown outside the Overworld; ") + shapes.size() + " outlines");
                 return;
             }
             RangeSight.LOG.info("Range Sight client self-test: Nether OK ({} outlines, no spawn chunks), going back", shapes.size());
@@ -202,7 +223,7 @@ final class ClientSelfTest {
             }
             Screens.open(mc, hold);
             RangeSight.LOG.info("Range Sight client self-test PASS: found the beacon's 50-block range in the Overworld"
-                    + " and the Nether{}, old outlines were cleared on the dimension change, every setting works"
+                    + " and the Nether{}, a village area, old outlines were cleared on the dimension change, every setting works"
                     + " (bad values fall back, reset works), and the settings screen works",
                     TrialScan.SUPPORTED ? ", plus trial spawner and vault ranges" : "");
             finish(mc);
@@ -237,6 +258,20 @@ final class ClientSelfTest {
             }
         }
         level.setBlock(beacon, Blocks.BEACON.defaultBlockState(), 3);
+    }
+
+    /** A small pen with a composter, for one villager. */
+    private static void buildVillage(ServerLevel level, BlockPos at) {
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                level.setBlock(at.offset(dx, 0, dz), Blocks.STONE.defaultBlockState(), 3);
+                for (int dy = 1; dy <= 3; dy++) {
+                    boolean wall = Math.abs(dx) == 2 || Math.abs(dz) == 2;
+                    level.setBlock(at.offset(dx, dy, dz), (wall ? Blocks.GLASS : Blocks.AIR).defaultBlockState(), 3);
+                }
+            }
+        }
+        level.setBlock(at.offset(1, 1, 1), Blocks.COMPOSTER.defaultBlockState(), 3);
     }
 
     private static boolean has(List<RangeShape> shapes, RangeType type, long width) {

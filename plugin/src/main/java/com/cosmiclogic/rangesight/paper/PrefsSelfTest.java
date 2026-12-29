@@ -167,6 +167,14 @@ final class PrefsSelfTest {
         };
         RangeDrawer.drawSources(pen, sources.subList(0, 1), types, look, 64);
         check(!colors.isEmpty() && colors.get(0) == 0x123456, "the player's own color was not used");
+        // 1.5.0: a village area is drawn as its outline, and whole with full shapes.
+        List<RangeDrawer.Source> village = new ArrayList<>();
+        village.add(RangeDrawer.Source.area(RangeType.VILLAGE, SectionArea.split(SectionArea.around(
+                Collections.singletonList(SectionArea.pack(0, 4, 0))), null).get(0)));
+        PlayerPrefs plain = new PlayerPrefs();
+        int ring = count(village, types, plain);
+        plain.set("shape", "full", all);
+        check(ring > 100 && count(village, types, plain) > ring, "village area not drawn (" + ring + ")");
         // Every particle type exists here.
         for (String type : PlayerPrefs.PARTICLES) {
             check(Effects.resolve(type) != null, "particle " + type + " not found on this server");

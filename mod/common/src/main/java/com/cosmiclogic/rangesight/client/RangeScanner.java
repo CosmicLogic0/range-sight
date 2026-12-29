@@ -70,6 +70,7 @@ public final class RangeScanner {
         if (config.isEnabled(RangeType.RAID)) {
             addRaid(mc, level, config, shapes);
         }
+        VillageScan.add(mc, config, shapes);
         if (config.isEnabled(RangeType.SPAWN_CHUNKS)) {
             addSpawnChunks(mc, level, config, shapes);
         }

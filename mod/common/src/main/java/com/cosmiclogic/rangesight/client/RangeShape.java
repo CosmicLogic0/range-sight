@@ -2,6 +2,7 @@ package com.cosmiclogic.rangesight.client;
 
 import com.cosmiclogic.rangesight.RangeMath;
 import com.cosmiclogic.rangesight.RangeType;
+import com.cosmiclogic.rangesight.SectionArea;
 
 /**
  * One outline, built once when blocks are scanned (not every frame).
@@ -10,7 +11,7 @@ import com.cosmiclogic.rangesight.RangeType;
  */
 public final class RangeShape {
 
-    public enum Kind { BOX, COLUMN, SPHERE }
+    public enum Kind { BOX, COLUMN, SPHERE, AREA }
 
     private static final int RING_SEGMENTS = 48;
 
@@ -20,9 +21,17 @@ public final class RangeShape {
     public final int color;
     // Column: x1, z1, x2, z2, minY, maxY. Sphere: cx, cy, cz, radius.
     public final double a, b, c, d, minY, maxY;
+    /** Area only: the chunk sections it is made of (a, b, c, d = the box around it, like a column). */
+    public final SectionArea area;
 
     private RangeShape(RangeType type, Kind kind, double[] segments, int color,
                        double a, double b, double c, double d, double minY, double maxY) {
+        this(type, kind, segments, color, a, b, c, d, minY, maxY, null);
+    }
+
+    private RangeShape(RangeType type, Kind kind, double[] segments, int color,
+                       double a, double b, double c, double d, double minY, double maxY, SectionArea area) {
+        this.area = area;
         this.type = type;
         this.kind = kind;
         this.segments = segments;
@@ -53,6 +62,11 @@ public final class RangeShape {
         return new RangeShape(type, Kind.COLUMN, box.segments, color, x1, z1, x2, z2, minY, maxY);
     }
 
+    /** An area of whole chunk sections (a village): its outside edges plus its outline at the player's height. */
+    public static RangeShape area(RangeType type, int color, SectionArea s) {
+        return new RangeShape(type, Kind.AREA, s.edges(), color, s.minX, s.minZ, s.maxX, s.maxZ, s.minY, s.maxY, s);
+    }
+
     /** A sphere: 5 rings around it, 4 rings over the top, plus a ring at the player's height. */
     public static RangeShape sphere(RangeType type, int color, double cx, double cy, double cz, double radius) {
         Segments s = new Segments(RING_SEGMENTS * 9);
@@ -76,6 +90,10 @@ public final class RangeShape {
 
     /** Squared distance from a point to the middle of the shape (for picking the nearest ones). */
     public double distanceSq(double x, double y, double z) {
+        if (kind == Kind.AREA) {
+            double gap = area.distance(x, y, z);
+            return gap * gap;
+        }
         double mx;
         double my;
         double mz;
@@ -96,6 +114,9 @@ public final class RangeShape {
 
     /** The ring at the player's height y (empty if the player is above or below the shape). */
     public double[] playerRing(double y) {
+        if (kind == Kind.AREA) {
+            return area.ring(y);
+        }
         Segments s = new Segments(RING_SEGMENTS);
         if (kind == Kind.COLUMN) {
             if (y >= minY && y <= maxY) {

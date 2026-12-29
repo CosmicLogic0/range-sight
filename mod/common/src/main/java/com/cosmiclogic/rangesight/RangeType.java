@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * Every range Range Sight can show. Each has its own default color and toggle key.
- * Default keys are numpad 1-7 (numpad 0 = all), written as GLFW key numbers (321-327, 320) so this file doesn't need
+ * Default keys are numpad 1-8 (numpad 0 = all), written as GLFW key numbers (321-328, 320) so this file doesn't need
  * the GLFW library on the compile path (26.3 builds don't have it). Minecraft 26.3 numbers its keys differently, so 26.x
  * builds translate these with client.KeyNames.
  */
@@ -18,7 +18,9 @@ public enum RangeType {
     /** Minecraft 1.21.9 removed spawn chunks. */
     SPAWN_CHUNKS("spawn_chunks", 0xFFFFE14D, 326, null, new int[]{1, 21, 9}),
     /** Trial spawners and vaults (Minecraft 1.21+). */
-    TRIAL("trial", 0xFFB06CFF, 327, new int[]{1, 21, 0}, null);
+    TRIAL("trial", 0xFFB06CFF, 327, new int[]{1, 21, 0}, null),
+    /** What counts as a village, which is also where a raid can start (1.5.0). */
+    VILLAGE("village", 0xFF7CE03C, 328, null, null);
 
     public final String id;
     public final int defaultColor;

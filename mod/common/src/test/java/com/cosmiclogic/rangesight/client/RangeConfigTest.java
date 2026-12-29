@@ -194,6 +194,18 @@ class RangeConfigTest {
     }
 
     @Test
+    void aNewRangeUsesTheChosenPreset() throws IOException {
+        // a 1.4.0 file with the colorblind preset, from before the village range
+        Files.write(dir.resolve("rangesight.json"), ("{\"colors\":{\"preset\":\"colorblind\"},\"types\":{"
+                + "\"beacon\":{\"enabled\":true,\"color\":\"#56B4E9\"}}}").getBytes(StandardCharsets.UTF_8));
+        RangeConfig config = load();
+        assertEquals(RangeConfig.presetColors("colorblind")[RangeType.VILLAGE.ordinal()], config.color(RangeType.VILLAGE));
+        assertFalse(config.isEnabled(RangeType.VILLAGE));
+        assertEquals("colorblind", config.colorPreset);
+        assertEquals(RangeType.values().length, RangeConfig.presetColors("high_contrast").length);
+    }
+
+    @Test
     void selfTestMarkerFileTurnsOnTheTest() throws IOException {
         Files.write(dir.resolve("rangesight-selftest.txt"), "on".getBytes(StandardCharsets.UTF_8));
         RangeConfig config = load();

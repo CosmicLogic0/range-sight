@@ -442,10 +442,10 @@ final class PlayerPrefs {
         int[] c;
         switch (preset) {
             case "colorblind":
-                c = new int[]{0x56B4E9, 0x0072B2, 0xD55E00, 0xE69F00, 0x009E73, 0xF0E442, 0xCC79A7};
+                c = new int[]{0x56B4E9, 0x0072B2, 0xD55E00, 0xE69F00, 0x009E73, 0xF0E442, 0xCC79A7, 0xDDDDDD};
                 break;
             case "high_contrast":
-                c = new int[]{0x00FFFF, 0xFFFFFF, 0xFF0000, 0xFF8000, 0x00FF00, 0xFFFF00, 0xFF00FF};
+                c = new int[]{0x00FFFF, 0xFFFFFF, 0xFF0000, 0xFF8000, 0x00FF00, 0xFFFF00, 0xFF00FF, 0x4060FF};
                 break;
             case "default":
                 c = new int[RangeType.values().length];

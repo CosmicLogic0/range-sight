@@ -62,6 +62,12 @@ public final class RangeStats {
             double cy;
             double cz;
             boolean in;
+            if (s.kind == RangeShape.Kind.AREA) { // distance to its edge: an area has no middle that matters
+                stats.inside[t] |= s.area.contains(px, py, pz);
+                stats.count[t]++;
+                stats.nearest[t] = Math.min(stats.nearest[t], s.area.distance(px, py, pz));
+                continue;
+            }
             if (s.kind == RangeShape.Kind.SPHERE) {
                 cx = s.a;
                 cy = s.b;

@@ -20,6 +20,8 @@ colors:
   sculk: '#1ED9C8'
   spawnchunks: '#FFE14D'
   trial: '#B06CFF'
+  # Villages. Added in 1.5.0.
+  village: '#7CE03C'
 
 # What players can change for themselves with /range settings (1.2.0). Each player's choices are saved in
 # plugins/RangeSight/players/<uuid>.yml. Values over these limits are refused (and lowered after /range reload).
