@@ -44,7 +44,7 @@ jobs:
               jars = [j for j in glob.glob(f'jars/{i}/**/*.jar', recursive=True) if not any(x in j for x in ('-sources', '-javadoc', '-dev'))]
               assert len(jars) == 1, f'{i}: expected one jar, got {jars}'
               plan.append(dict(host='minecraft.curseforge.com', project=1808901, path=jars[0], displayName=f'Range Sight 1.2.0 ({names[loader]} {mc})',
-                               versions=[mc], tags=[names[loader], 'Java 25', 'Client', 'Server'], changelog=open(e['CHANGELOG'], encoding='utf-8').read(),
+                               versions=[mc], tags=[names[loader], 'Java 25', 'Client'], changelog=open(e['CHANGELOG'], encoding='utf-8').read(),
                                relations=[{'slug': 'fabric-api', 'type': 'requiredDependency'}] if loader == 'fabric' else []))
           if e['PLUGIN_FILE']:
               plan.append(dict(host='dev.bukkit.org', project=1808906, fileID=int(e['PLUGIN_FILE']), displayName=e['PLUGIN_NAME'], versions=e['PLUGIN_VERSIONS'].split()))
