@@ -1,10 +1,13 @@
 package com.cosmiclogic.rangesight.client;
 
+import com.cosmiclogic.rangesight.RangeType;
+
+import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Turns outlines into evenly spaced particle points (when the look is "particles" or "both").
- * Nearest outlines first; stops at the particle budget so big bases can't lag the game.
+ * Nearest outlines first (the huge mob spawning spheres last); stops at the particle budget so big bases can't lag the game.
  */
 public final class ParticlePoints {
 
@@ -21,7 +24,13 @@ public final class ParticlePoints {
         int budget = c.particleMax;
         double spacing = Math.max(0.25, c.particleSpacing);
         int made = 0;
+        List<RangeShape> order = new ArrayList<>();
+        List<RangeShape> last = new ArrayList<>();
         for (RangeShape shape : shapes) {
+            (shape.type == RangeType.MOB_SPAWN ? last : order).add(shape);
+        }
+        order.addAll(last);
+        for (RangeShape shape : order) {
             made += along(shape.segments, spacing, shape.color, sink, budget - made);
             if (c.playerRing && made < budget) {
                 made += along(shape.playerRing(playerY + 0.05), spacing, shape.color, sink, budget - made);

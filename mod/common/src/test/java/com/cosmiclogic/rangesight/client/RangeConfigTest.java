@@ -194,6 +194,61 @@ class RangeConfigTest {
     }
 
     @Test
+    void theMobSpotStaysUntilTheRangeIsSwitchedOff() {
+        RangeConfig config = load();
+        config.enterWorld("world/A");
+        config.setEnabled(RangeType.MOB_SPAWN, true);
+        java.util.List<RangeShape> out = new java.util.ArrayList<>();
+        String nether = "ResourceKey[minecraft:dimension / minecraft:the_nether]";
+        MobSpot.add(config, nether, 10.123, 64, -3, out);
+        assertEquals(3, out.size());
+        assertEquals(24, out.get(0).d);
+        assertEquals(32, out.get(1).d);
+        assertEquals(128, out.get(2).d);
+        assertEquals("10.12 64.0 -3.0 minecraft:the_nether", config.spot().toString());
+        assertTrue(RangeStats.of(out, 10, 64, 20).inside(RangeType.MOB_SPAWN));
+        assertFalse(RangeStats.of(out, 10, 64, 30).inside(RangeType.MOB_SPAWN));
+        assertEquals(1, RangeStats.of(out, 10, 64, 30).count(RangeType.MOB_SPAWN));
+
+        RangeConfig again = load();
+        again.enterWorld("world/A");
+        out.clear();
+        MobSpot.add(again, nether, 900, 70, 900, out); // walked away and restarted: same spot
+        assertEquals(10.12, out.get(0).a);
+        again.leaveWorld();
+        again.enterWorld("world/B"); // no spot here yet: starts where you stand
+        out.clear();
+        MobSpot.add(again, "0", 5, 5, 5, out);
+        assertEquals(5, out.get(0).a);
+        again.leaveWorld();
+        again.enterWorld("world/A");
+        assertEquals(10.12, again.spot().x);
+        again.setEnabled(RangeType.MOB_SPAWN, false);
+        assertEquals(null, again.spot());
+        again.setAll(true);
+        out.clear();
+        MobSpot.add(again, nether, 1, 2, 3, out);
+        assertEquals(1, out.get(0).a);
+        again.setAll(true); // already on: keeps the spot
+        assertEquals(1, again.spot().x);
+        again.setAll(false);
+        assertEquals(null, again.spot());
+    }
+
+    @Test
+    void aBadSpotIsReportedAndPickedAgain() throws IOException {
+        Files.write(dir.resolve("rangesight.json"), ("{\"spots\":{\"world/A\":\"1 NaN 3 minecraft:overworld\",\"world/B\":\"1 2 3 minecraft:overworld\"}}")
+                .getBytes(StandardCharsets.UTF_8));
+        RangeConfig config = load();
+        assertTrue(config.badValues.contains("spots.world/A"));
+        config.enterWorld("world/A");
+        assertEquals(null, config.spot());
+        config.leaveWorld();
+        config.enterWorld("world/B");
+        assertEquals(3, config.spot().z);
+    }
+
+    @Test
     void aNewRangeUsesTheChosenPreset() throws IOException {
         // a 1.4.0 file with the colorblind preset, from before the village range
         Files.write(dir.resolve("rangesight.json"), ("{\"colors\":{\"preset\":\"colorblind\"},\"types\":{"

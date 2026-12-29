@@ -1,5 +1,6 @@
 package com.cosmiclogic.rangesight.client;
 
+import com.cosmiclogic.rangesight.RangeMath;
 import com.cosmiclogic.rangesight.RangeType;
 
 import java.util.ArrayList;
@@ -75,7 +76,8 @@ public final class RangeStats {
                 double dx = px - cx;
                 double dy = py - cy;
                 double dz = pz - cz;
-                in = dx * dx + dy * dy + dz * dz <= s.d * s.d;
+                in = dx * dx + dy * dy + dz * dz <= s.d * s.d
+                        && (s.type != RangeType.MOB_SPAWN || s.d == RangeMath.MOB_SPAWN_MIN); // inside = where nothing spawns
             } else if (s.kind == RangeShape.Kind.COLUMN) {
                 cx = (s.a + s.c) / 2;
                 cy = py;

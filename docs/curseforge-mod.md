@@ -4,7 +4,7 @@
 
 Is the spawner close enough to activate? Does the beacon reach your base? Will the sculk sensor hear you? Minecraft never shows you, so you guess, walk, count blocks and guess again. **Range Sight draws every invisible range right in your world.**
 
-🆕 **1.2.0, make it yours:** now on **Fabric** too, plus settings for everything: color presets (including a **color-blind friendly** one) or any hex color, lines or particles, a HUD panel, update speed, sounds and more, all with a live preview and **Reset to defaults**.
+🆕 **New since 1.2.0:** mob spawning distances around a spot you pick, village areas, a "nearest only" limit, and your ranges are remembered for every world and server.
 
 ---
 
@@ -41,6 +41,12 @@ See how close you have to get before a trial spawner wakes up (14 blocks) and be
 
 ![A trial spawner and a vault with their ranges](https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/gallery/mod-trial.jpg)
 
+### 🏘️ Village areas
+See exactly what Minecraft counts as a village: the 16-block sections with a claimed bed, workstation or bell, and the ones around them. That's also where a raid starts when someone with Bad Omen walks in (single player and LAN host; on 1.12.2 it's a circle around the doors).
+
+### 🧟 Mob spawning distances
+Stand on a spot, like where you'll AFK, and press **Numpad \***. You see how mobs behave around you there: none spawn within 24 blocks, they may disappear past 32, and monsters always disappear past 128 (mobs with a name tag stay). The outlines stay on that spot while you walk away and build your farm.
+
 ![Every range, its own color and key](https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/ranges.png)
 
 ### ⚙️ Make it yours
@@ -62,7 +68,7 @@ Press **Numpad 9** for a small panel that lists which ranges are on, how many ar
 ![The HUD panel in the top-left corner](https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/gallery/mod-hud.jpg)
 
 ### 🔧 Behavior
-Set how far Range Sight looks, how often it updates, the most outlines to draw, chat messages on or off, and click sounds with a volume. Every key can be changed in Controls.
+Set how far Range Sight looks, how often it updates, the most outlines to draw, how many of each range (like only the nearest spawner), chat messages on or off, and click sounds with a volume. Every key can be changed in Controls.
 
 ### ↩️ Reset to defaults
 One button (click it twice, so you can't hit it by accident) puts every setting back the way it started. Which ranges are on is kept.
@@ -73,7 +79,7 @@ Range Sight looks for range blocks once a second, not every frame, and draws all
 ![Sculk ranges](https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/gallery/mod-sculk.jpg)
 
 ### 💾 It remembers
-Every setting is saved to `config/rangesight.json`, grouped by page, so you can also edit it by hand. Old files from 1.0 and 1.1 still work and look the same. A bad value (like `"lineWidth": "huge"`) gives a chat warning and uses the default for just that setting. If the whole file gets a typo, Range Sight keeps it (as `rangesight.json.broken-<date>`), starts with the defaults and tells you in chat. It never crashes or wipes your settings.
+Every world and server remembers which ranges you had on there (you can turn that off). Every setting is saved to `config/rangesight.json`, grouped by page, so you can also edit it by hand. Old files from 1.0 and 1.1 still work and look the same. A bad value (like `"lineWidth": "huge"`) gives a chat warning and uses the default for just that setting. If the whole file gets a typo, Range Sight keeps it (as `rangesight.json.broken-<date>`), starts with the defaults and tells you in chat. It never crashes or wipes your settings.
 
 ## 🎮 Controls
 | Key | What it does |
@@ -85,6 +91,8 @@ Every setting is saved to `config/rangesight.json`, grouped by page, so you can 
 | **Numpad 5** | Sculk ranges on / off |
 | **Numpad 6** | Spawn chunks on / off |
 | **Numpad 7** | Trial spawner and vault ranges on / off |
+| **Numpad 8** | Village area on / off |
+| **Numpad \*** | Mob spawning distances around the spot you stand on, on / off |
 | **Numpad 0** | Every range on / off |
 | **Numpad 9** | HUD panel on / off |
 | **Numpad .** | Open the settings screen |
@@ -101,7 +109,7 @@ Only the ranges your Minecraft version has get a key: conduits from 1.13, raids 
 - Pick the file for your Minecraft version and loader on the Files tab.
 - Client-side only. Install it on your own game; servers don't need it.
 
-⚠️ The raid range needs to know where the raid is, which only the server knows. In this mod it works in single player and when you host a LAN world. On servers, use Range Sight Plugin.
+⚠️ Only the server knows where raids and villages are. In this mod those two ranges work in single player and when you host a LAN world. On servers, use Range Sight Plugin.
 
 Source and bug reports: https://github.com/CosmicLogic0/range-sight
 

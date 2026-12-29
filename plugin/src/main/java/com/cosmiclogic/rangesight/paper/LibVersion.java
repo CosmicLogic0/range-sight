@@ -3,8 +3,8 @@ package com.cosmiclogic.rangesight.paper;
 /** Compares plugin versions like "0.2.0" or "0.10.1-SNAPSHOT" (only the numbers count). */
 final class LibVersion {
 
-    /** The oldest LogicLib Plugin that has everything Range Sight uses (LogicParticles.FAR, LogicConfigs). */
-    static final String NEEDED = "0.2.0";
+    /** The oldest LogicLib Plugin that has everything Range Sight uses (LogicParticles types and sizes, LogicConfigs). */
+    static final String NEEDED = "0.3.0";
 
     private LibVersion() {
     }

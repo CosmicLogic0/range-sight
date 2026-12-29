@@ -228,6 +228,32 @@ public final class SettingsCheck {
             p.config().setAll(true);
             p.rescan();
         });
+        // 1.6.0: switching the mob spawning range on picks the spot you stand on; off forgets it; it survives a restart.
+        add(1, p -> {
+            p.pressKey(RangeType.MOB_SPAWN);
+            check(p, p.config().spot() == null && mobSpheres(p.rescan()) == 0, "mob spawning distances still shown while off");
+            p.pressKey(RangeType.MOB_SPAWN);
+            check(p, mobSpheres(p.rescan()) == 3, "mob spawning distances: " + mobSpheres(p.rescan()) + " spheres, expected 3");
+            check(p, p.stats().nearest(RangeType.MOB_SPAWN) < 1 && p.stats().inside(RangeType.MOB_SPAWN) && p.stats().count(RangeType.MOB_SPAWN) == 1,
+                    "the mob spawning spot is not where the player stands (" + p.stats().nearest(RangeType.MOB_SPAWN) + " away)");
+            Path dir = p.testDir();
+            write(dir, "{}");
+            RangeConfig c = new RangeConfig(dir);
+            c.load();
+            c.enterWorld("world/A");
+            c.setEnabled(RangeType.MOB_SPAWN, true);
+            MobSpot.add(c, "a", 1.5, 64, -7.25, new ArrayList<>());
+            RangeConfig again = new RangeConfig(dir);
+            again.load();
+            again.enterWorld("world/A");
+            List<RangeShape> found = new ArrayList<>();
+            MobSpot.add(again, "a", 500, 90, 500, found);
+            check(p, found.size() == 3 && found.get(0).a == 1.5 && found.get(0).c == -7.25, "the mob spawning spot did not come back after a restart");
+            found.clear();
+            MobSpot.add(again, "b", 500, 90, 500, found);
+            check(p, found.isEmpty() && "a".equals(again.spot().dimension), "the mob spawning spot moved to another dimension");
+            p.log("mob spawning spot OK (" + p.config().spot() + ")");
+        });
         // Colors: preset and #RRGGBB reach the outlines.
         add(1, p -> {
             p.config().applyPreset("colorblind");
@@ -491,6 +517,16 @@ public final class SettingsCheck {
             }
         }
         return true;
+    }
+
+    private static int mobSpheres(List<RangeShape> shapes) {
+        int n = 0;
+        for (RangeShape s : shapes) {
+            if (s.type == RangeType.MOB_SPAWN) {
+                n++;
+            }
+        }
+        return n;
     }
 
     /** Spawners whose range is drawn (their spawn boxes don't count). */

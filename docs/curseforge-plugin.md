@@ -2,13 +2,13 @@
 
 **Type /range. See the range.**
 
-> ⚠️ **Requires [LogicLib Plugin](https://www.curseforge.com/minecraft/bukkit-plugins/logiclib-plugin) 0.2.0 or newer.** Put it in your `plugins` folder too. The CurseForge app adds it for you automatically.
+> ⚠️ **Requires [LogicLib Plugin](https://www.curseforge.com/minecraft/bukkit-plugins/logiclib-plugin) 0.3.0 or newer.** Put it in your `plugins` folder too. The CurseForge app adds it for you automatically.
 
 Your players keep asking: is the spawner close enough? Does the beacon reach my house? Will the sculk sensor hear me? **Range Sight Plugin lets every player see the invisible ranges with one command**, no mods needed.
 
 This is the **server plugin** version of [Range Sight](https://www.curseforge.com/minecraft/mc-mods/range-sight). Players don't install anything.
 
-🆕 **1.2.0, make it yours:** every player gets their own settings with `/range settings`: color presets (including **color-blind friendly**) or their own colors, particle type and size, spacing, refresh speed and more. Server owners set the limits in `config.yml`.
+🆕 **New since 1.2.0:** mob spawning distances around a spot you pick, village areas, a "nearest only" limit, and ranges come back after a restart.
 
 ---
 
@@ -39,13 +39,19 @@ Shows which chunks stay loaded around world spawn (up to Minecraft 1.21.8, since
 ### ⏳ Trial spawners and vaults
 Shows how close a player has to get before a trial spawner wakes up (14 blocks) or a vault opens (4 blocks). Minecraft 1.21 and up.
 
+### 🏘️ Village areas
+Shows exactly what Minecraft counts as a village: the 16-block sections with a claimed bed, workstation or bell, and the ones around them. That's also where a raid starts when someone with Bad Omen walks in. Minecraft 1.14 and up.
+
+### 🧟 Mob spawning distances
+Stand on a spot, like where you'll AFK, and type `/range mobspawn`. You see how mobs behave around you there: none spawn within 24 blocks, they may disappear past 32, and monsters always disappear past 128 (mobs with a name tag stay). The outlines stay on that spot while you walk away and build your farm.
+
 ### 🔭 Visible from far away
-Outlines use long-distance particles, so a 50-block beacon range shows completely, not just the part within 32 blocks of you. Server owners can turn this off in `config.yml`.
+Outlines use long-distance particles of every type and size, so a 50-block beacon range shows completely, not just the part within 32 blocks of you. Server owners can turn this off in `config.yml`.
 
 ![Every range, its own color](https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/ranges-plugin.png)
 
 ### 🎨 Every player picks their own look
-`/range settings` opens a clickable menu in chat. Each player can pick a color preset (**Default**, **Color-blind friendly** or **High contrast**) or their own color for each range, the particle type (dust, end rod, flame, happy villager or crit), its size, the spacing, how often outlines refresh, ring or full shapes, and an action-bar summary. Messages, compact mode and click sounds can be switched on or off. Choices are saved per player.
+`/range settings` opens a clickable menu in chat. Each player can pick a color preset (**Default**, **Color-blind friendly** or **High contrast**) or their own color for each range, the particle type (dust, end rod, flame, happy villager or crit), its size, the spacing, how often outlines refresh, ring or full shapes, how many of each range to show (like only the nearest spawner), and an action-bar summary. Messages, compact mode and click sounds can be switched on or off. Choices are saved per player, and the ranges they had on come back after a restart.
 
 ![The /range settings menu](https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/gallery/plugin-settings-menu.jpg)
 
@@ -60,7 +66,7 @@ Range blocks near each player are looked up every few seconds, not every tick, a
 | Command | What it does |
 |---|---|
 | **/range** | Every range on, or off if some are on |
-| **/range beacon** | Beacon range on / off (also: `conduit`, `spawner`, `raid`, `sculk`, `spawnchunks`, `trial`) |
+| **/range beacon** | Beacon range on / off (also: `conduit`, `spawner`, `raid`, `sculk`, `spawnchunks`, `trial`, `village`, `mobspawn`) |
 | **/range all** | Every range on |
 | **/range off** | Every range off |
 | **/range list** | Shows every range type, its color and whether it's on |
@@ -79,7 +85,7 @@ The `players:` section sets the limits for players' own settings: custom colors 
 
 ## 📦 Requirements
 - **Paper:** Minecraft 1.12.2, 1.16.5, 1.18.2, 1.19.2, 1.20.1, 1.21.1, 1.21.11, 26.1, 26.2, 26.3, 26.4 and 26.4.1 (one file for all of them)
-- **Requires [LogicLib Plugin](https://www.curseforge.com/minecraft/bukkit-plugins/logiclib-plugin) 0.2.0 or newer** (shared code for my plugins). Without it, or with an older one, Range Sight Plugin doesn't start and says why in the console.
+- **Requires [LogicLib Plugin](https://www.curseforge.com/minecraft/bukkit-plugins/logiclib-plugin) 0.3.0 or newer** (shared code for my plugins). Without it, or with an older one, Range Sight Plugin doesn't start and says why in the console.
 - Server only. Players don't need to install anything.
 - Playing with Forge, NeoForge or Fabric instead? Get the mod: **[Range Sight](https://www.curseforge.com/minecraft/mc-mods/range-sight)**.
 

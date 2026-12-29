@@ -14,7 +14,7 @@ class RangeTypeTest {
 
     @Test
     void onlyRangesTheVersionHasGetKeys() {
-        assertEquals(List.of(RangeType.BEACON, RangeType.SPAWNER, RangeType.SPAWN_CHUNKS, RangeType.VILLAGE),
+        assertEquals(List.of(RangeType.BEACON, RangeType.SPAWNER, RangeType.SPAWN_CHUNKS, RangeType.VILLAGE, RangeType.MOB_SPAWN),
                 RangeType.availableTypes(new int[]{1, 12, 2}));
         assertFalse(RangeType.SCULK.availableIn(new int[]{1, 16, 5}));
         assertTrue(RangeType.SCULK.availableIn(new int[]{1, 18, 2}));

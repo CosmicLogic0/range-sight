@@ -84,6 +84,8 @@ final class PlayerPrefs {
     boolean remember = true;
     /** The ranges that were on, saved in the player's file while {@link #remember} is on. */
     final java.util.Set<RangeType> shown = java.util.EnumSet.noneOf(RangeType.class);
+    /** The spot of the mob spawning distances, saved while they are on and {@link #remember} is on (1.6.0). */
+    Spot spot;
     boolean actionbar = false;
     boolean compact = false;
     boolean messages = true;
@@ -306,7 +308,9 @@ final class PlayerPrefs {
     void reset(PlayerPrefs serverDefaults) {
         java.util.Set<RangeType> on = java.util.EnumSet.noneOf(RangeType.class);
         on.addAll(shown);
+        Spot at = spot;
         copyFrom(serverDefaults);
+        spot = at;
         remember(on);
     }
 
@@ -349,6 +353,7 @@ final class PlayerPrefs {
         remember = o.remember;
         shown.clear();
         shown.addAll(o.shown);
+        spot = o.spot;
         actionbar = o.actionbar;
         compact = o.compact;
         messages = o.messages;
@@ -372,6 +377,9 @@ final class PlayerPrefs {
                 on.append(on.length() == 0 ? "" : ",").append(t.id);
             }
             out.put("shown", on.toString());
+            if (spot != null && shown.contains(RangeType.MOB_SPAWN)) {
+                out.put("spot", spot.toString());
+            }
         }
         return out;
     }
@@ -402,6 +410,11 @@ final class PlayerPrefs {
             if (why != null) {
                 problems.add(s.key + ": " + why);
             }
+        }
+        String at = saved.get("spot");
+        spot = at == null ? null : Spot.parse(at);
+        if (at != null && spot == null) {
+            problems.add("spot: '" + at + "' is not a place");
         }
         shown.clear();
         String on = saved.get("shown");
@@ -442,10 +455,10 @@ final class PlayerPrefs {
         int[] c;
         switch (preset) {
             case "colorblind":
-                c = new int[]{0x56B4E9, 0x0072B2, 0xD55E00, 0xE69F00, 0x009E73, 0xF0E442, 0xCC79A7, 0xDDDDDD};
+                c = new int[]{0x56B4E9, 0x0072B2, 0xD55E00, 0xE69F00, 0x009E73, 0xF0E442, 0xCC79A7, 0xDDDDDD, 0x999999};
                 break;
             case "high_contrast":
-                c = new int[]{0x00FFFF, 0xFFFFFF, 0xFF0000, 0xFF8000, 0x00FF00, 0xFFFF00, 0xFF00FF, 0x4060FF};
+                c = new int[]{0x00FFFF, 0xFFFFFF, 0xFF0000, 0xFF8000, 0x00FF00, 0xFFFF00, 0xFF00FF, 0x4060FF, 0xFF9EC8};
                 break;
             case "default":
                 c = new int[RangeType.values().length];

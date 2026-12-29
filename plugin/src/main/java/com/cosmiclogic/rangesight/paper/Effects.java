@@ -3,7 +3,6 @@ package com.cosmiclogic.rangesight.paper;
 import com.cosmiclogic.logiclib.paper.LogicParticles;
 import com.cosmiclogic.logiclib.paper.LogicVersion;
 import org.bukkit.Color;
-import org.bukkit.Particle;
 import org.bukkit.entity.Player;
 
 import java.lang.reflect.Method;
@@ -11,10 +10,7 @@ import java.util.Locale;
 
 /**
  * Particles, sounds and the action-bar line for one player, on every Paper version from 1.12.2 to 26.x.
- *
- * <p>Dust at size 1 goes through LogicLib (long-distance particles, visible past 32 blocks). Other particle types and
- * dust sizes are spawned here as normal particles (visible within 32 blocks) until LogicLib can do them too
- * (Library Request LR-018). Temporary: replace with LR-018 when it is ready.
+ * Every particle type and size is drawn by LogicLib, so all of them can be seen from more than 32 blocks away.
  */
 final class Effects {
 
@@ -26,45 +22,7 @@ final class Effects {
 
     /** One outline point in the player's chosen style. */
     static void point(Player player, double x, double y, double z, int rgb, PlayerPrefs prefs, boolean far) {
-        if (prefs.particle.equals("dust") && (prefs.size == 1.0 || !LogicVersion.current().isAtLeast(1, 13, 0))) {
-            LogicParticles.point(player, x, y, z, Color.fromRGB(rgb & 0xFFFFFF), far);
-            return;
-        }
-        try {
-            if (prefs.particle.equals("dust")) {
-                SizedDust.spawn(player, x, y, z, rgb, (float) prefs.size);
-            } else {
-                Particle p = resolve(prefs.particle);
-                if (p != null) {
-                    player.spawnParticle(p, x, y, z, 1, 0, 0, 0, 0);
-                }
-            }
-        } catch (Throwable ignored) {
-            // never break drawing over one particle
-        }
-    }
-
-    /** The server's particle for a Range Sight particle name (names changed in 1.20.5), or null. */
-    static Particle resolve(String id) {
-        switch (id) {
-            case "dust": return find("DUST", "REDSTONE");
-            case "end_rod": return find("END_ROD");
-            case "flame": return find("FLAME");
-            case "happy_villager": return find("HAPPY_VILLAGER", "VILLAGER_HAPPY");
-            case "crit": return find("CRIT", "CRIT_MAGIC");
-            default: return null;
-        }
-    }
-
-    private static Particle find(String... names) {
-        for (String name : names) {
-            for (Particle p : Particle.values()) {
-                if (p.name().equals(name)) {
-                    return p;
-                }
-            }
-        }
-        return null;
+        LogicParticles.point(player, prefs.particle, x, y, z, Color.fromRGB(rgb & 0xFFFFFF), prefs.size, far);
     }
 
     /** The UI click (by sound name, which works on every version). */
@@ -137,18 +95,5 @@ final class Effects {
             }
         }
         return out;
-    }
-
-    /** 1.13+ dust with a size (only loaded there: Particle.DustOptions doesn't exist on 1.12). */
-    static final class SizedDust {
-        private SizedDust() {
-        }
-
-        static void spawn(Player player, double x, double y, double z, int rgb, float size) {
-            Particle dust = resolve("dust");
-            if (dust != null) {
-                player.spawnParticle(dust, x, y, z, 1, 0, 0, 0, 0, new Particle.DustOptions(Color.fromRGB(rgb & 0xFFFFFF), size));
-            }
-        }
     }
 }

@@ -406,7 +406,7 @@ tasks.register('rsSources', Sync) {
         include 'com/cosmiclogic/rangesight/RangeMath.java', 'com/cosmiclogic/rangesight/RangeType.java',
                 'com/cosmiclogic/rangesight/client/RangeShape.java', 'com/cosmiclogic/rangesight/client/RangeConfig.java',
                 'com/cosmiclogic/rangesight/client/RangeStats.java', 'com/cosmiclogic/rangesight/client/HudLayout.java',
-                'com/cosmiclogic/rangesight/client/ParticlePoints.java', 'com/cosmiclogic/rangesight/client/SettingsCheck.java',
+                'com/cosmiclogic/rangesight/client/ParticlePoints.java', 'com/cosmiclogic/rangesight/client/MobSpot.java', 'com/cosmiclogic/rangesight/client/SettingsCheck.java',
                 'com/cosmiclogic/rangesight/client/SettingsRows.java'
     }
     into rsGen

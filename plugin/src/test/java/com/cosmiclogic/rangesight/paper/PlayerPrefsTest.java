@@ -78,6 +78,26 @@ class PlayerPrefsTest {
     }
 
     @Test
+    void theMobSpotIsSavedWhileItsRangeIsOn() {
+        PlayerPrefs p = new PlayerPrefs();
+        p.spot = new Spot("my world", 1.234, 64, -5);
+        p.remember(java.util.EnumSet.of(RangeType.BEACON));
+        assertNull(p.toMap().get("spot"));
+        p.remember(java.util.EnumSet.of(RangeType.MOB_SPAWN));
+        assertEquals("1.23 64.0 -5.0 my world", p.toMap().get("spot"));
+        PlayerPrefs q = new PlayerPrefs();
+        assertTrue(q.fromMap(p.toMap(), all).isEmpty());
+        assertEquals("my world", q.spot.world);
+        q.reset(new PlayerPrefs());
+        assertEquals(-5.0, q.spot.z, "a settings reset keeps the spot");
+        Map<String, String> m = p.toMap();
+        m.put("spot", "over there");
+        assertEquals(1, q.fromMap(m, all).size());
+        assertNull(q.spot);
+        assertTrue(q.shown.contains(RangeType.MOB_SPAWN));
+    }
+
+    @Test
     void ownerLimitsAreKept() {
         PlayerPrefs.Limits l = PlayerPrefs.allowAll();
         l.particles = new ArrayList<>(Collections.singletonList("dust"));

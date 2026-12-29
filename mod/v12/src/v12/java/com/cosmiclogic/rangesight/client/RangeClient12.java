@@ -145,6 +145,7 @@ public final class RangeClient12 {
             case 328: return 72;  // numpad 8
             case 329: return 73;  // numpad 9
             case 330: return 83;  // numpad . (decimal)
+            case 332: return 55;  // numpad *
             default: return 0;
         }
     }
@@ -336,6 +337,7 @@ public final class RangeClient12 {
             }
         }
         addVillages(mc, out);
+        MobSpot.add(config, dim0(mc), px, py, pz, out);
         out.sort(Comparator.comparingDouble(s -> s.distanceSq(px, py, pz)));
         return out;
     }
@@ -549,6 +551,16 @@ public final class RangeClient12 {
                     found = true;
                 }
                 village |= s.type == RangeType.VILLAGE && s.kind == RangeShape.Kind.SPHERE && s.d == 32;
+            }
+            int spot = 0;
+            for (RangeShape s : shapes) {
+                spot += s.type == RangeType.MOB_SPAWN ? (int) s.d : 0;
+            }
+            if (spot != 24 + 32 + 128) {
+                RangeSight.LOG.error("Range Sight client self-test FAIL: mob spawning distances not shown ({})", spot);
+                selfTestStage = 3;
+                mc.displayGuiScreen(null);
+                return;
             }
             if (found && village) {
                 RangeSight.LOG.info("Range Sight client self-test: found the beacon's 50-block range and the village ({} outlines),"

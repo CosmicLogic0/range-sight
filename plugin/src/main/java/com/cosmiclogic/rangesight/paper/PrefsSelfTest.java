@@ -175,9 +175,26 @@ final class PrefsSelfTest {
         int ring = count(village, types, plain);
         plain.set("shape", "full", all);
         check(ring > 100 && count(village, types, plain) > ring, "village area not drawn (" + ring + ")");
+        // 1.6.0: the mob spawning distances are drawn around the picked spot, only in its world, and come back from the file.
+        Spot spot = new Spot("some world", 100.5, 64, -20.25);
+        List<RangeDrawer.Source> mobs = RangeDrawer.spotSources(spot, "some world");
+        check(mobs.size() == 3 && mobs.get(0).radius == 24 && mobs.get(1).radius == 32 && mobs.get(2).radius == 128
+                && mobs.get(2).cx == 100.5, "mob spawning distances are wrong: " + mobs);
+        check(RangeDrawer.spotSources(spot, "world").isEmpty() && RangeDrawer.spotSources(null, "world").isEmpty(),
+                "mob spawning distances shown in another world");
+        int mobPoints = count(mobs, types, new PlayerPrefs());
+        check(mobPoints > 600 && mobPoints < 1500, "mob spawning distances use " + mobPoints + " particles");
+        PlayerPrefs withSpot = server.playerDefaults.copy();
+        withSpot.set("remember", "on", all);
+        withSpot.remember(EnumSet.of(RangeType.MOB_SPAWN));
+        withSpot.spot = spot;
+        store.save(id, withSpot, server);
+        Spot back = store.load(id, server).spot;
+        check(back != null && back.toString().equals(spot.toString()), "the mob spawning spot did not come back: " + back);
+        store.save(id, server.playerDefaults.copy(), server);
         // Every particle type exists here.
         for (String type : PlayerPrefs.PARTICLES) {
-            check(Effects.resolve(type) != null, "particle " + type + " not found on this server");
+            check(com.cosmiclogic.logiclib.paper.LogicParticles.hasType(type), "particle " + type + " not found on this server");
         }
         // config.yml mistakes -> warning + default.
         YamlConfiguration yaml = new YamlConfiguration();

@@ -126,6 +126,16 @@ final class ClientSelfTest {
                         + shapes.size() + " outlines");
                 return;
             }
+            for (int r : new int[]{RangeMath.MOB_SPAWN_MIN, RangeMath.MOB_DESPAWN_RANDOM, RangeMath.MOB_DESPAWN_INSTANT}) {
+                boolean shown = false;
+                for (RangeShape s : shapes) {
+                    shown |= s.type == RangeType.MOB_SPAWN && s.d == r;
+                }
+                if (!shown) {
+                    fail(mc, "the " + r + "-block mob spawning distance is not shown");
+                    return;
+                }
+            }
             RangeSight.LOG.info("Range Sight client self-test: village area OK ({} sections, {} lines)", village.area.size(), village.segments.length / 6);
             RangeSight.LOG.info("Range Sight client self-test: Overworld OK ({} outlines{}), going to the Nether",
                     shapes.size(), TrialScan.SUPPORTED ? ", trial spawner 14 + vault 4 found" : "");
@@ -163,7 +173,7 @@ final class ClientSelfTest {
             boolean beacon = has(shapes, RangeType.BEACON, 101);
             boolean noSpawnChunks = true;
             for (RangeShape s : shapes) {
-                if (s.type == RangeType.SPAWN_CHUNKS || s.type == RangeType.VILLAGE) {
+                if (s.type == RangeType.SPAWN_CHUNKS || s.type == RangeType.VILLAGE || s.type == RangeType.MOB_SPAWN) {
                     noSpawnChunks = false;
                 }
             }
@@ -172,7 +182,7 @@ final class ClientSelfTest {
             }
             if (!beacon || !noSpawnChunks) {
                 fail(mc, "Nether: " + (beacon ? "" : "beacon range not found; ")
-                        + (noSpawnChunks ? "" : "spawn chunks or the village shown outside the Overworld; ") + shapes.size() + " outlines");
+                        + (noSpawnChunks ? "" : "spawn chunks, the village or the mob spawning spot shown outside the Overworld; ") + shapes.size() + " outlines");
                 return;
             }
             RangeSight.LOG.info("Range Sight client self-test: Nether OK ({} outlines, no spawn chunks), going back", shapes.size());
@@ -223,7 +233,7 @@ final class ClientSelfTest {
             }
             Screens.open(mc, hold);
             RangeSight.LOG.info("Range Sight client self-test PASS: found the beacon's 50-block range in the Overworld"
-                    + " and the Nether{}, a village area, old outlines were cleared on the dimension change, every setting works"
+                    + " and the Nether{}, a village area, the mob spawning distances, old outlines were cleared on the dimension change, every setting works"
                     + " (bad values fall back, reset works), and the settings screen works",
                     TrialScan.SUPPORTED ? ", plus trial spawner and vault ranges" : "");
             finish(mc);

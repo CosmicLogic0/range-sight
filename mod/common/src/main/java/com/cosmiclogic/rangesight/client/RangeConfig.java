@@ -198,6 +198,8 @@ public final class RangeConfig {
     static final int MAX_WORLDS = 200;
     /** Which ranges were on in each world, last visited at the end. */
     private final Map<String, Set<RangeType>> worlds = new LinkedHashMap<>();
+    /** The spot of the mob spawning range in each world, while that range is on there (1.6.0). */
+    private final Map<String, MobSpot> spots = new LinkedHashMap<>();
     /** The world the player is in right now, or null. */
     private String world;
 
@@ -269,6 +271,9 @@ public final class RangeConfig {
     }
 
     public void setEnabled(RangeType type, boolean on) {
+        if (type == RangeType.MOB_SPAWN && on != isEnabled(type)) {
+            spots.remove(world); // switched off: forget the spot; switched on: the next look picks a new one
+        }
         if (on) {
             enabled.add(type);
         } else {
@@ -278,9 +283,30 @@ public final class RangeConfig {
     }
 
     public void setAll(boolean on) {
+        if (on != isEnabled(RangeType.MOB_SPAWN)) {
+            spots.remove(world);
+        }
         enabled.clear();
         if (on) {
             enabled.addAll(EnumSet.allOf(RangeType.class));
+        }
+        save();
+    }
+
+    /** The spot of the mob spawning range in this world, or null if none was picked. */
+    public MobSpot spot() {
+        return spots.get(world);
+    }
+
+    /** Picks the spot of the mob spawning range in this world (kept until the range is switched off). */
+    public void setSpot(MobSpot spot) {
+        if (world == null) {
+            return;
+        }
+        spots.remove(world); // to the end
+        spots.put(world, spot);
+        while (spots.size() > MAX_WORLDS) {
+            spots.remove(spots.keySet().iterator().next());
         }
         save();
     }
@@ -320,7 +346,7 @@ public final class RangeConfig {
 
     /** Colors the settings screen steps through: every type's default, then a few extra easy-to-see ones. */
     static final int[] PALETTE = {
-            0xFF55FFFF, 0xFF3C8CFF, 0xFFFF5050, 0xFFFF9933, 0xFF1ED9C8, 0xFFFFE14D, 0xFFB06CFF,
+            0xFF55FFFF, 0xFF3C8CFF, 0xFFFF5050, 0xFFFF9933, 0xFF1ED9C8, 0xFFFFE14D, 0xFFB06CFF, 0xFF7CE03C, 0xFFFF7AC8,
             0xFFFFFFFF, 0xFFFF55FF, 0xFF55FF55, 0xFF8888FF, 0xFFAA0000};
 
     /** Steps the type's color to the next one in {@link #PALETTE} (a custom color goes back to the first). */
@@ -355,9 +381,9 @@ public final class RangeConfig {
             }
             case "colorblind":
                 // Okabe-Ito palette: told apart with every common kind of color blindness.
-                return new int[]{0xFF56B4E9, 0xFF0072B2, 0xFFD55E00, 0xFFE69F00, 0xFF009E73, 0xFFF0E442, 0xFFCC79A7, 0xFFDDDDDD};
+                return new int[]{0xFF56B4E9, 0xFF0072B2, 0xFFD55E00, 0xFFE69F00, 0xFF009E73, 0xFFF0E442, 0xFFCC79A7, 0xFFDDDDDD, 0xFF999999};
             case "high_contrast":
-                return new int[]{0xFF00FFFF, 0xFFFFFFFF, 0xFFFF0000, 0xFFFF8000, 0xFF00FF00, 0xFFFFFF00, 0xFFFF00FF, 0xFF4060FF};
+                return new int[]{0xFF00FFFF, 0xFFFFFFFF, 0xFFFF0000, 0xFFFF8000, 0xFF00FF00, 0xFFFFFF00, 0xFFFF00FF, 0xFF4060FF, 0xFFFF9EC8};
             default:
                 return null;
         }
@@ -678,6 +704,17 @@ public final class RangeConfig {
                     worlds.put(e.getKey(), on);
                 }
             }
+            JsonElement picked = root.get("spots");
+            if (picked != null && picked.isJsonObject()) {
+                for (Map.Entry<String, JsonElement> e : picked.getAsJsonObject().entrySet()) {
+                    MobSpot spot = e.getValue().isJsonPrimitive() ? MobSpot.parse(e.getValue().getAsString()) : null;
+                    if (spot == null) {
+                        bad("spots." + e.getKey(), e.getValue().toString(), "where you stand");
+                    } else {
+                        spots.put(e.getKey(), spot);
+                    }
+                }
+            }
             // A file from before presets: name the preset its colors match (or "custom").
             if (find(root, "colors.preset") == null) {
                 colorPreset = matchingPreset();
@@ -765,6 +802,11 @@ public final class RangeConfig {
             places.add(e.getKey(), on);
         }
         root.add("worlds", places);
+        JsonObject picked = new JsonObject();
+        for (Map.Entry<String, MobSpot> e : spots.entrySet()) {
+            picked.addProperty(e.getKey(), e.getValue().toString());
+        }
+        root.add("spots", picked);
         try {
             Files.createDirectories(file.getParent());
             Files.write(file, GSON.toJson(root).getBytes(StandardCharsets.UTF_8));

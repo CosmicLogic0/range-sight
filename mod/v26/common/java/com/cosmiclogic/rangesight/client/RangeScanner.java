@@ -69,6 +69,7 @@ public final class RangeScanner {
             addRaid(mc, level, config, shapes);
         }
         VillageScan.add(mc, config, shapes);
+        MobSpot.add(config, level.dimension(), at.x, at.y, at.z, shapes);
         if (config.isEnabled(RangeType.SPAWN_CHUNKS)) {
             addSpawnChunks(mc, level, config, shapes);
         }

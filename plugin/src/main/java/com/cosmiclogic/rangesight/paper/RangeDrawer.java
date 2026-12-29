@@ -54,7 +54,7 @@ final class RangeDrawer {
     static final int MAX_POINTS = 2500;
 
     /** Draws the player's chosen ranges in their own style (1.2.0). Returns how many particles were sent. */
-    int draw(Player player, Set<RangeType> types, PlayerPrefs prefs) {
+    int draw(Player player, Set<RangeType> types, PlayerPrefs prefs, Spot spot) {
         Location eye = player.getLocation();
         double y = eye.getY() + 0.15;
         World world = player.getWorld();
@@ -68,7 +68,23 @@ final class RangeDrawer {
                         prefs.color(RangeType.SPAWN_CHUNKS));
             }
         }
+        if (types.contains(RangeType.MOB_SPAWN)) { // last: the biggest circles must not use up the particle limit
+            drawSources(pen, spotSources(spot, world.getName()), types, prefs, y);
+        }
         return pen.points;
+    }
+
+    /** The mob spawning distances around a picked spot (1.6.0); nothing if it was picked in another world. */
+    static List<Source> spotSources(Spot spot, String world) {
+        List<Source> out = new ArrayList<>();
+        if (spot != null && spot.world.equals(world)) {
+            out.add(Source.sphere(RangeType.MOB_SPAWN, spot.x, spot.y, spot.z, RangeMath.MOB_SPAWN_MIN, null));
+            Source random = Source.sphere(RangeType.MOB_SPAWN, spot.x, spot.y, spot.z, RangeMath.MOB_DESPAWN_RANDOM, null);
+            random.dark = true;
+            out.add(random);
+            out.add(Source.sphere(RangeType.MOB_SPAWN, spot.x, spot.y, spot.z, RangeMath.MOB_DESPAWN_INSTANT, null));
+        }
+        return out;
     }
 
     private Scan scan(Player player, Set<RangeType> types, int nearest) {
@@ -128,7 +144,7 @@ final class RangeDrawer {
     }
 
     /** The action-bar summary: count per type, a check mark when the player is inside one. Null before the first scan. */
-    String summary(Player player, Set<RangeType> types, PlayerPrefs prefs) {
+    String summary(Player player, Set<RangeType> types, PlayerPrefs prefs, Spot spot) {
         Scan scan = scans.get(player.getUniqueId());
         if (scan == null) {
             return null;
@@ -153,6 +169,11 @@ final class RangeDrawer {
                 count = c == null ? 0 : 1;
                 inside = c != null && (at.getBlockX() >> 4) >= c[0] && (at.getBlockX() >> 4) <= c[2]
                         && (at.getBlockZ() >> 4) >= c[1] && (at.getBlockZ() >> 4) <= c[3];
+            }
+            if (t == RangeType.MOB_SPAWN) { // a check mark = within 24 blocks of the spot, where nothing spawns
+                List<Source> spheres = spotSources(spot, player.getWorld().getName());
+                count = spheres.isEmpty() ? 0 : 1;
+                inside = !spheres.isEmpty() && spheres.get(0).contains(at);
             }
             if (sb.length() > 0) {
                 sb.append("§7  ");
@@ -225,7 +246,9 @@ final class RangeDrawer {
             if (r <= 0) {
                 return;
             }
-            int n = Math.max(12, (int) Math.ceil(2 * Math.PI * r / Math.max(0.25, prefs.spacing)));
+            // The 128-block mob distance gets wider gaps (2 blocks), so one circle can't use up the particle limit.
+            double gap = Math.max(Math.max(0.25, prefs.spacing), r > RangeMath.RAID_RANGE ? r / 64 : 0);
+            int n = Math.max(12, (int) Math.ceil(2 * Math.PI * r / gap));
             for (int i = 0; i < n; i++) {
                 double a = 2 * Math.PI * i / n;
                 point(cx + Math.cos(a) * r, y, cz + Math.sin(a) * r, rgb);

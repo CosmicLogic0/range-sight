@@ -31,6 +31,8 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
 
     /** Each player's chosen ranges. Kept when they log out; saved in their file for after a restart. */
     private final Map<UUID, Set<RangeType>> shown = new HashMap<>();
+    /** Where each player switched on the mob spawning distances (1.6.0). */
+    private final Map<UUID, Spot> spots = new HashMap<>();
     private RangeDrawer drawer;
     private PluginSettings settings = new PluginSettings();
     private PrefsStore prefs;
@@ -59,7 +61,7 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
                 + " (long-distance particles " + (settings.farParticles && LogicParticles.farSupported() ? "on" : "off") + ")");
     }
 
-    /** Range Sight 1.1.0 needs LogicLib Plugin 0.2.0+ (LogicParticles.FAR, LogicConfigs). Says so clearly if not. */
+    /** Range Sight 1.6.0 needs LogicLib Plugin 0.3.0+ (its particle types and sizes). Says so clearly if not. */
     private boolean logicLibIsNewEnough() {
         Plugin lib = getServer().getPluginManager().getPlugin("LogicLib");
         String have = lib == null ? null : lib.getDescription().getVersion();
@@ -94,19 +96,32 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
     @Override
     public void onDisable() {
         shown.clear();
+        spots.clear();
     }
 
     /** The player's ranges; the first time since the server started, the ones they had on before. */
     private Set<RangeType> ranges(UUID id) {
         return shown.computeIfAbsent(id, x -> {
             Set<RangeType> on = EnumSet.noneOf(RangeType.class);
-            on.addAll(prefs.get(x, settings).shown);
+            PlayerPrefs p = prefs.get(x, settings);
+            on.addAll(p.shown);
+            if (p.spot != null) {
+                spots.put(x, p.spot);
+            }
             return on;
         });
     }
 
     /** Saves which ranges are on, so they come back after a restart. */
-    private void rememberRanges(UUID id, PlayerPrefs p, Set<RangeType> types) {
+    private void rememberRanges(Player player, PlayerPrefs p, Set<RangeType> types) {
+        UUID id = player.getUniqueId();
+        if (!types.contains(RangeType.MOB_SPAWN)) {
+            spots.remove(id); // the next time it's switched on, a new spot is picked
+        } else if (!spots.containsKey(id)) {
+            org.bukkit.Location at = player.getLocation();
+            spots.put(id, new Spot(player.getWorld().getName(), at.getX(), at.getY(), at.getZ()));
+        }
+        p.spot = spots.get(id);
         p.remember(types);
         prefs.save(id, p, settings);
     }
@@ -138,9 +153,13 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
                 continue;
             }
             sinceDraw.put(player.getUniqueId(), 0);
-            drawer.draw(player, types, p);
+            if (types.contains(RangeType.MOB_SPAWN) && !spots.containsKey(player.getUniqueId())) {
+                rememberRanges(player, p, types); // the saved spot was missing or bad
+            }
+            Spot spot = spots.get(player.getUniqueId());
+            drawer.draw(player, types, p, spot);
             if (p.actionbar) {
-                String line = drawer.summary(player, types, p);
+                String line = drawer.summary(player, types, p, spot);
                 if (line != null && !Effects.actionBar(player, line) && !warnedActionBar) {
                     warnedActionBar = true;
                     getLogger().warning("This server can't show text above the hotbar; the Range Sight summary is off here.");
@@ -203,7 +222,7 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
             if (why != null) {
                 LogicText.send(player, PREFIX, "&c" + args[1] + ": " + why + ". Nothing changed.");
             } else {
-                rememberRanges(player.getUniqueId(), mine, types); // also right after "remember" is turned on
+                rememberRanges(player, mine, types); // also right after "remember" is turned on
                 sinceDraw.remove(player.getUniqueId()); // redraw right away
                 SettingsMenu.send(player, mine, settings.limits, false);
             }
@@ -235,13 +254,13 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
                         + " settings &7to change how they look, or &f/" + label + " help&7.");
                 Effects.click(player, true, mine);
             }
-            rememberRanges(player.getUniqueId(), mine, types);
+            rememberRanges(player, mine, types);
             sinceDraw.remove(player.getUniqueId());
             return true;
         }
         if (arg.equals("off")) {
             types.clear();
-            rememberRanges(player.getUniqueId(), mine, types);
+            rememberRanges(player, mine, types);
             tell(player, mine, "&7Outlines &coff&7.");
             Effects.click(player, false, mine);
             return true;
@@ -257,12 +276,12 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
         }
         if (types.contains(type)) {
             types.remove(type);
-            rememberRanges(player.getUniqueId(), mine, types);
+            rememberRanges(player, mine, types);
             tell(player, mine, "&7" + type.label + " &coff&7.");
             Effects.click(player, false, mine);
         } else {
             types.add(type);
-            rememberRanges(player.getUniqueId(), mine, types);
+            rememberRanges(player, mine, types);
             sinceDraw.remove(player.getUniqueId());
             tell(player, mine, "&7" + type.label + " &aon&7.");
             Effects.click(player, true, mine);

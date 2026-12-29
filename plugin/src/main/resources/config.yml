@@ -8,7 +8,7 @@ max-outlines: 12
 # Look for range blocks again every this many seconds (outlines are redrawn every second).
 rescan-seconds: 3
 # Send outlines as long-distance particles, so players see them more than 32 blocks away.
-# Needs LogicLib Plugin 0.2.0+. Turn off if players with weak computers see too many particles.
+# Turn off if players with weak computers see too many particles.
 far-particles: true
 
 # Outline colors as #RRGGBB.
@@ -22,6 +22,8 @@ colors:
   trial: '#B06CFF'
   # Villages. Added in 1.5.0.
   village: '#7CE03C'
+  # Mob spawning distances. Added in 1.6.0.
+  mobspawn: '#FF7AC8'
 
 # What players can change for themselves with /range settings (1.2.0). Each player's choices are saved in
 # plugins/RangeSight/players/<uuid>.yml. Values over these limits are refused (and lowered after /range reload).

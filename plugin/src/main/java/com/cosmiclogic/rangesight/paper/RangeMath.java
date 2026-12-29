@@ -46,6 +46,12 @@ public final class RangeMath {
     public static final int SHRIEKER_DARKNESS_RANGE = 40;
     /** Raids: players within this distance of the raid center are part of the raid. */
     public static final int RAID_RANGE = 96;
+    /** Mobs don't spawn by themselves closer to a player than this. */
+    public static final int MOB_SPAWN_MIN = 24;
+    /** Mobs farther than this from every player start to disappear at random. */
+    public static final int MOB_DESPAWN_RANDOM = 32;
+    /** Monsters farther than this from every player disappear at once (and can't spawn there). */
+    public static final int MOB_DESPAWN_INSTANT = 128;
     /** Monster spawner defaults (servers can change them per spawner). */
     public static final int SPAWNER_DEFAULT_PLAYER_RANGE = 16;
     public static final int SPAWNER_DEFAULT_SPAWN_RANGE = 4;

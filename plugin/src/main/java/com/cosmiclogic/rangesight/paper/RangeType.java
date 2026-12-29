@@ -11,7 +11,9 @@ public enum RangeType {
     SCULK("sculk", "Sculk sensors and shriekers", 0x1ED9C8, "how far sculk blocks hear you, and a shrieker's Darkness"),
     SPAWN_CHUNKS("spawnchunks", "Spawn chunks", 0xFFE14D, "the chunks that stay loaded around world spawn (up to 1.21.8)"),
     TRIAL("trial", "Trial spawners and vaults", 0xB06CFF, "how close you must be for a trial spawner or vault to wake up (1.21+)"),
-    VILLAGE("village", "Villages", 0x7CE03C, "what counts as a village: a raid starts when someone with Bad Omen walks in (1.14+)");
+    VILLAGE("village", "Villages", 0x7CE03C, "what counts as a village: a raid starts when someone with Bad Omen walks in (1.14+)"),
+    MOB_SPAWN("mobspawn", "Mob spawning", 0xFF7AC8,
+            "around the spot you stand on now: no mobs spawn within 24 blocks of you there, they may disappear past 32, and always do past 128");
 
     public final String id;
     public final String label;
