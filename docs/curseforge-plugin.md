@@ -96,3 +96,8 @@ Range Sight is free. Donations keep it up to date with fixes, new Minecraft vers
 
 ## 🎮 The creator's server
 **Logic Survival** (`play.logicsurvival.fyi`) is the survival server run by the maker of this plugin.
+
+---
+
+### 💬 Discord
+Questions, bug reports or ideas? Join the CosmicLogic Discord: **[https://discord.gg/xD6zRFZ87P](https://discord.gg/xD6zRFZ87P)**
