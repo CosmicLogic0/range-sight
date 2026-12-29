@@ -13,14 +13,14 @@ public class RangeSightForge {
         RangeSight.init("Forge");
         // Range Sight only draws on your screen: on a dedicated server it just loads and does nothing.
         if (FMLEnvironment.dist == Dist.CLIENT) {
-            ClientStart.run();
+            ClientStart.run(context);
         }
     }
 
     /** In its own class so servers never load client code. */
     static final class ClientStart {
-        static void run() {
-            RangeSightForgeClient.init();
+        static void run(FMLJavaModLoadingContext context) {
+            RangeSightForgeClient.init(context);
         }
     }
 }

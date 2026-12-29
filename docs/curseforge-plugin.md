@@ -78,7 +78,7 @@ Permissions: `rangesight.use` (everyone has it by default) and `rangesight.admin
 The `players:` section sets the limits for players' own settings: custom colors on or off, which particle types they may use, the biggest particle size, the smallest spacing, the fastest refresh, whether full shapes and sounds are allowed, and the starting settings for new players. A bad value logs a warning and uses the default, and a player's setting outside your limits is brought back inside them.
 
 ## 📦 Requirements
-- **Paper:** Minecraft 1.12.2, 1.16.5, 1.18.2, 1.19.2, 1.20.1, 1.21.1, 1.21.11, 26.1, 26.2 and 26.3 (one file for all of them)
+- **Paper:** Minecraft 1.12.2, 1.16.5, 1.18.2, 1.19.2, 1.20.1, 1.21.1, 1.21.11, 26.1, 26.2, 26.3, 26.4 and 26.4.1 (one file for all of them)
 - **Requires [LogicLib Plugin](https://www.curseforge.com/minecraft/bukkit-plugins/logiclib-plugin) 0.2.0 or newer** (shared code for my plugins). Without it, or with an older one, Range Sight Plugin doesn't start and says why in the console.
 - Server only. Players don't need to install anything.
 - Playing with Forge, NeoForge or Fabric instead? Get the mod: **[Range Sight](https://www.curseforge.com/minecraft/mc-mods/range-sight)**.

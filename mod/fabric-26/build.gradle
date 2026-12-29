@@ -1,4 +1,4 @@
-// Range Sight for Fabric on Minecraft 26.x (26.1.2, 26.2, 26.3). 26.x is unobfuscated, so this uses Loom's non-remapping
+// Range Sight for Fabric on Minecraft 26.x (26.1.2 - 26.4.1). 26.x is unobfuscated, so this uses Loom's non-remapping
 // plugin (no mappings, no modImplementation). Build setup copied from CosmicLogic0/logiclib ports/fabric-26.
 // Sources, first copy of a file wins: this glue, the Forge 26 world render mixin (26.1 has its own copy, and its own
 // Screens), the entry points shared with ../fabric, the 26.x versions of the version-specific files, the shared code.
@@ -8,6 +8,7 @@ plugins {
 
 def mcv = project.minecraft_version as String
 def is261 = mcv.startsWith('26.1')
+def is264 = mcv.startsWith('26.4')
 version = project.mod_version
 group = 'com.cosmiclogic.rangesight'
 base { archivesName = "rangesight-fabric-${mcv}" }
@@ -27,6 +28,7 @@ sourceSets.stubs.java.srcDirs = ['../fabric/src/stubs']
 def gen = layout.buildDirectory.dir('gen-src'), res = layout.buildDirectory.dir('gen-res')
 tasks.register('rsSources', Sync) {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    if (is264) { from('src/java-26.4'); from('../v26/common-26.4/java') }   // HUD + sound changes
     from('src/java')
     if (is261) from('../v26/forge/src/java-26.1')                       // Screens + the 26.1 mixin
     from('../v26/forge/src/java') { include '**/mixin/**' }

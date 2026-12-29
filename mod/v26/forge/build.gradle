@@ -1,4 +1,4 @@
-// Range Sight for Forge, Minecraft 26.x (26.1, 26.2, 26.3). Same build setup as Block Blueprint's Forge 26 port.
+// Range Sight for Forge, Minecraft 26.x (26.1 - 26.4.1). Same build setup as Block Blueprint's Forge 26 port.
 // Sources: this loader's glue first, then the 26.x versions of the version-specific files (../common),
 // then the shared code of the main build (../../common). The first copy of a file wins.
 plugins {
@@ -33,6 +33,7 @@ def gen = layout.buildDirectory.dir('gen-src'), res = layout.buildDirectory.dir(
 tasks.register('rsSources', Sync) {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     if (mcv.startsWith('26.1')) from('src/java-26.1')
+    if (mcv.startsWith('26.4')) from('../common-26.4/java')
     from('src/java')
     from('../common/java')
     from("${shared}/java")
