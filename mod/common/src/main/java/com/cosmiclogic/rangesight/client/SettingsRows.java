@@ -235,7 +235,7 @@ public final class SettingsRows {
             case CHOICE:
                 return h.tr(RangeSight.MOD_ID + ".choice." + v);
             default:
-                return v;
+                return s.key.equals("behavior.nearestPerType") && v.equals("0") ? h.tr(RangeSight.MOD_ID + ".choice.all") : v;
         }
     }
 

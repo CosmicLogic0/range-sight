@@ -113,6 +113,9 @@ rangesight.setting.behavior.maxOutlines=Most outlines: %s
 rangesight.setting.behavior.maxOutlines.tip=Only the nearest ones are drawn, so big bases stay smooth.
 rangesight.setting.behavior.messages=Switch messages: %s
 rangesight.setting.behavior.messages.tip=The "Beacon range: ON" message above the hotbar when you press a key.
+rangesight.setting.behavior.nearestPerType=Nearest of each: %s
+rangesight.setting.behavior.nearestPerType.tip=Only draw the closest ones of each range, like 1 = the nearest beacon and the nearest spawner. The HUD still counts all of them.
+rangesight.choice.all=All
 rangesight.setting.behavior.firstJoinTip=First-join tip: %s
 rangesight.setting.behavior.firstJoinTip.tip=The one-time chat tip about the keys.
 rangesight.setting.sound.enabled=Sounds: %s

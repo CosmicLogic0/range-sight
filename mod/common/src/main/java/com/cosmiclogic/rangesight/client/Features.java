@@ -2,7 +2,6 @@ package com.cosmiclogic.rangesight.client;
 
 import net.minecraft.client.Minecraft;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -20,11 +19,11 @@ final class Features {
     private Features() {
     }
 
-    /** Keeps the nearest {@code maxOutlines} outlines and works out the HUD numbers from all of them. */
+    /** Keeps the nearest outlines (per range and in total) and works out the HUD numbers from all of them. */
     static List<RangeShape> afterScan(List<RangeShape> all, RangeConfig c, double px, double py, double pz) {
         stats = RangeStats.of(all, px, py, pz);
         lastTotal = all.size();
-        return all.size() > c.maxOutlines ? new ArrayList<>(all.subList(0, c.maxOutlines)) : all;
+        return RangeStats.limit(all, c);
     }
 
     static RangeStats stats() {

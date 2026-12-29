@@ -50,6 +50,7 @@ final class PlayerPrefs {
             new Setting("spacing", Kind.DECIMAL, 0.25, 4, 0.25, "blocks between two particles (bigger = fewer particles)"),
             new Setting("refresh", Kind.INT, 10, 100, 10, "redraw every this many ticks (20 = 1 second); particles fade in about a second"),
             new Setting("shape", Kind.CHOICE, 0, 0, 0, "ring = only where the range meets your height, full = whole spheres", SHAPES),
+            new Setting("nearest", Kind.INT, 0, 20, 1, "only the closest this many of each range, like 1 = the nearest beacon and the nearest spawner (0 = all)"),
             new Setting("actionbar", Kind.BOOL, 0, 0, 0, "a summary of nearby ranges above your hotbar"),
             new Setting("compact", Kind.BOOL, 0, 0, 0, "shorter summary: only counts"),
             new Setting("messages", Kind.BOOL, 0, 0, 0, "chat messages when you switch a range"),
@@ -76,6 +77,8 @@ final class PlayerPrefs {
     double spacing = 0.5;
     int refresh = 20;
     String shape = "ring";
+    /** Only the nearest this many of each range; 0 = all (1.3.0). */
+    int nearest = 0;
     boolean actionbar = false;
     boolean compact = false;
     boolean messages = true;
@@ -122,6 +125,7 @@ final class PlayerPrefs {
             case "spacing": return trim(spacing);
             case "refresh": return String.valueOf(refresh);
             case "shape": return shape;
+            case "nearest": return String.valueOf(nearest);
             case "actionbar": return String.valueOf(actionbar);
             case "compact": return String.valueOf(compact);
             case "messages": return String.valueOf(messages);
@@ -203,6 +207,7 @@ final class PlayerPrefs {
             case "spacing": spacing = (Double) value; break;
             case "refresh": refresh = (int) Math.round((Double) value); break;
             case "shape": shape = (String) value; break;
+            case "nearest": nearest = (int) Math.round((Double) value); break;
             case "actionbar": actionbar = (Boolean) value; break;
             case "compact": compact = (Boolean) value; break;
             case "messages": messages = (Boolean) value; break;
@@ -314,6 +319,7 @@ final class PlayerPrefs {
         spacing = o.spacing;
         refresh = o.refresh;
         shape = o.shape;
+        nearest = o.nearest;
         actionbar = o.actionbar;
         compact = o.compact;
         messages = o.messages;

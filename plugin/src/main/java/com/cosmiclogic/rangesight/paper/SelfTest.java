@@ -182,11 +182,27 @@ final class SelfTest {
         }
 
         List<String> found = new ArrayList<>();
-        for (RangeDrawer.Source source : drawer.findSources(world, new Location(world, x, y, z), false, null)) {
+        for (RangeDrawer.Source source : drawer.findSources(world, new Location(world, x, y, z), false, null, 0)) {
             // Only count what the test built (real dungeons and mineshafts nearby have spawners too).
             if (source.cy >= y - 60) {
                 found.add(source.toString());
             }
+        }
+
+        // 1.3.0: the nearest one of each range. Sculk has up to 3 blocks here, the shrieker's two circles count as one.
+        List<RangeDrawer.Source> one = drawer.findSources(world, new Location(world, x, y, z), false, null, 1);
+        int[] blocks = new int[RangeType.values().length];
+        boolean box = false;
+        for (RangeDrawer.Source source : one) {
+            if (source.kind == RangeDrawer.Kind.BOX) {
+                box = true;
+            } else if (!source.dark) {
+                blocks[source.type.ordinal()]++;
+            }
+        }
+        boolean nearestOk = box && blocks[RangeType.BEACON.ordinal()] == 1 && blocks[RangeType.SPAWNER.ordinal()] == 1;
+        for (int n : blocks) {
+            nearestOk &= n <= 1;
         }
 
         int[] chunks = RangeDrawer.spawnChunks(world);
@@ -207,12 +223,13 @@ final class SelfTest {
             extra.remove(e);
         }
         boolean spawnOk = LogicVersion.current().isAtLeast(1, 21, 9) ? chunks == null : chunks != null;
-        if (missing.isEmpty() && extra.isEmpty() && spawnOk) {
+        if (missing.isEmpty() && extra.isEmpty() && spawnOk && nearestOk) {
             log.info("Range Sight self-test PASS");
             PrefsSelfTest.run(drawer, log);
             return true;
         }
-        log.severe("Range Sight self-test FAIL: missing " + missing + ", unexpected " + extra + ", spawn chunks ok " + spawnOk);
+        log.severe("Range Sight self-test FAIL: missing " + missing + ", unexpected " + extra + ", spawn chunks ok " + spawnOk
+                + ", nearest of each ok " + nearestOk + " " + one);
         return false;
     }
 

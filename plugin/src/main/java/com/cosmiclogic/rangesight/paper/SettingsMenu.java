@@ -118,6 +118,8 @@ final class SettingsMenu {
         switch (s.key) {
             case "refresh":
                 return v + " ticks";
+            case "nearest":
+                return v.equals("0") ? "all" : v;
             case "volume":
                 return v + "%";
             case "size":
@@ -135,6 +137,7 @@ final class SettingsMenu {
             case "spacing": return "Spacing";
             case "refresh": return "Redraw every";
             case "shape": return "Shape";
+            case "nearest": return "Nearest of each";
             case "actionbar": return "Summary above hotbar";
             case "compact": return "Short summary";
             case "messages": return "Chat messages";

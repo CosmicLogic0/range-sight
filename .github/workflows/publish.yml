@@ -1,16 +1,16 @@
-# Uploads tested Range Sight mod jars to CurseForge, or updates the Minecraft versions of an uploaded plugin file.
-# Run by hand only. dry_run (default) checks everything and changes nothing. Needs the CURSEFORGE_TOKEN secret.
+# Uploads tested Range Sight jars (mod builds and the plugin) to CurseForge, or updates the Minecraft versions of an
+# uploaded plugin file. Run by hand only. dry_run (default) checks everything and changes nothing.
+# Needs the CURSEFORGE_TOKEN secret. The jars come from a fully green "Build and test" run; the version comes from the jars.
 name: Publish to CurseForge
 on:
   workflow_dispatch:
     inputs:
       dry_run: {description: "Only check, don't upload", default: 'true'}
       run: {description: 'Id of the fully green "Build and test" run to take the jars from', default: ''}
-      ids: {description: 'Mod builds to upload, 26.x only, space separated (e.g. forge-26.4 fabric-26.4)', default: ''}
-      changelog: {description: 'Changelog file for the mod builds', default: 'docs/changelog-1.2.0-mod-26.4.md'}
+      ids: {description: 'all (every mod build + the plugin), or a list, e.g. forge-26.4 fabric-1.20.1 plugin', default: ''}
+      version: {description: 'Version to upload, e.g. 1.3.0 (reads docs/changelog-<version>-mod.md and -plugin.md)', default: ''}
       plugin_file: {description: 'CurseForge id of an uploaded plugin file whose versions to update', default: ''}
-      plugin_name: {description: 'Its file name shown on CurseForge', default: 'Range Sight Plugin 1.2.0'}
-      plugin_versions: {description: 'Its Bukkit versions', default: '1.12 1.16 1.18.2 1.19.2 1.20.1 1.21.1 1.21.11 26.1.2 26.2 26.3 26.4 26.4.1'}
+      plugin_versions: {description: 'The plugin''s Bukkit versions', default: '1.12 1.16 1.18.2 1.19.2 1.20.1 1.21.1 1.21.11 26.1.2 26.2 26.3 26.4 26.4.1'}
 permissions:
   contents: read
   actions: read
@@ -24,30 +24,55 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN: ${{ inputs.run }}
           IDS: ${{ inputs.ids }}
-          CHANGELOG: ${{ inputs.changelog }}
+          VERSION: ${{ inputs.version }}
           PLUGIN_FILE: ${{ inputs.plugin_file }}
-          PLUGIN_NAME: ${{ inputs.plugin_name }}
           PLUGIN_VERSIONS: ${{ inputs.plugin_versions }}
         run: |
           if [ -n "$IDS" ]; then
             C=$(gh run view "$RUN" --json conclusion -q .conclusion); echo "run $RUN: $C"; test "$C" = success
-            for i in $IDS; do case $i in fabric-*) A=$i ;; *) A=mod26-$i ;; esac; gh run download "$RUN" -n "$A" -D "jars/$i"; done
+            gh run download "$RUN" -D jars -p 'mod-jars' -p 'plugin-jars' -p 'mod26-*' -p 'legacy-*' -p 'v12-*' -p 'fabric-*'
           fi
           python3 - <<'PY'
           import glob, json, os
           e = os.environ
-          names = {'forge': 'Forge', 'neoforge': 'NeoForge', 'fabric': 'Fabric'}
+          V = e['VERSION']
+          # id: (artifact folder, jar name start, Minecraft version, Java, loaders)
+          B = {'forge-1.12.2': ('v12-forge-1.12.2', '', '1.12.2', 8, ['Forge']),
+               'forge-1.21.1': ('mod-jars', 'rangesight-forge-', '1.21.1', 21, ['Forge']),
+               'neoforge-1.21.1': ('mod-jars', 'rangesight-neoforge-', '1.21.1', 21, ['NeoForge']),
+               'forge-1.21.11': ('legacy-forge-1.21.11', '', '1.21.11', 21, ['Forge']),
+               'neoforge-1.21.11': ('legacy-neoforge-1.21.11', '', '1.21.11', 21, ['NeoForge']),
+               'forge-1.20.1': ('legacy-forge-1.20.1', '', '1.20.1', 17, ['Forge', 'NeoForge']),   # tested on both
+               'forge-1.19.2': ('legacy-forge-1.19.2', '', '1.19.2', 17, ['Forge']),
+               'forge-1.18.2': ('legacy-forge-1.18.2', '', '1.18.2', 17, ['Forge']),
+               'forge-1.16.5': ('legacy-forge-1.16.5', '', '1.16.5', 8, ['Forge'])}
+          for mc in ('26.1.2', '26.2', '26.3', '26.4', '26.4.1'):
+              B['forge-' + mc] = ('mod26-forge-' + mc, '', mc, 25, ['Forge'])
+              B['neoforge-' + mc] = ('mod26-neoforge-' + mc, '', mc, 25, ['NeoForge'])
+              B['fabric-' + mc] = ('fabric-' + mc, '', mc, 25, ['Fabric'])
+          for mc, java in (('1.16.5', 8), ('1.18.2', 17), ('1.19.2', 17), ('1.20.1', 17), ('1.21.1', 21), ('1.21.11', 21)):
+              B['fabric-' + mc] = ('fabric-' + mc, '', mc, java, ['Fabric'])
+          want = list(B) + ['plugin'] if e['IDS'].strip() == 'all' else e['IDS'].split()
+          def jar(folder, start):
+              js = [j for j in glob.glob(f'jars/{folder}/**/*.jar', recursive=True) if os.path.basename(j).startswith(start)
+                    and not any(x in j for x in ('-sources', '-javadoc', '-dev', 'logiclib'))]
+              assert len(js) == 1, f'{folder}: expected one jar, got {js}'
+              assert V and V in os.path.basename(js[0]), f'{js[0]} is not version {V}'
+              return js[0]
+          def log(kind): return open(f'docs/changelog-{V}-{kind}.md', encoding='utf-8').read()
           plan = []
-          for i in e['IDS'].split():
-              loader, mc = i.split('-')
-              assert mc.startswith('26.'), f'{i}: only 26.x builds are set up here (Java 25)'
-              jars = [j for j in glob.glob(f'jars/{i}/**/*.jar', recursive=True) if not any(x in j for x in ('-sources', '-javadoc', '-dev'))]
-              assert len(jars) == 1, f'{i}: expected one jar, got {jars}'
-              plan.append(dict(host='minecraft.curseforge.com', project=1808901, path=jars[0], displayName=f'Range Sight 1.2.0 ({names[loader]} {mc})',
-                               versions=[mc], tags=[names[loader], 'Java 25', 'Client'], changelog=open(e['CHANGELOG'], encoding='utf-8').read(),
-                               relations=[{'slug': 'fabric-api', 'type': 'requiredDependency'}] if loader == 'fabric' else []))
+          for i in want:
+              if i == 'plugin':
+                  plan.append(dict(host='dev.bukkit.org', project=1808906, path=jar('plugin-jars', ''), displayName=f'Range Sight Plugin {V}',
+                                   versions=e['PLUGIN_VERSIONS'].split(), changelog=log('plugin'),
+                                   relations=[{'slug': 'logiclib-plugin', 'type': 'requiredDependency'}]))
+                  continue
+              folder, start, mc, java, loaders = B[i]
+              rel = [{'slug': 'fabric-api', 'type': 'requiredDependency'}, {'slug': 'modmenu', 'type': 'optionalDependency'}] if loaders == ['Fabric'] else []
+              plan.append(dict(host='minecraft.curseforge.com', project=1808901, path=jar(folder, start), displayName=f'Range Sight {V} ({" + ".join(loaders)} {mc})',
+                               versions=[mc], tags=loaders + [f'Java {java}', 'Client'], changelog=log('mod'), relations=rel))
           if e['PLUGIN_FILE']:
-              plan.append(dict(host='dev.bukkit.org', project=1808906, fileID=int(e['PLUGIN_FILE']), displayName=e['PLUGIN_NAME'], versions=e['PLUGIN_VERSIONS'].split()))
+              plan.append(dict(host='dev.bukkit.org', project=1808906, fileID=int(e['PLUGIN_FILE']), displayName=f'Range Sight Plugin {V}', versions=e['PLUGIN_VERSIONS'].split()))
           json.dump(plan, open('plan.json', 'w'))
           PY
       - name: Upload

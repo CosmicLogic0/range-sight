@@ -46,6 +46,20 @@ class PlayerPrefsTest {
     }
 
     @Test
+    void nearestOfEachKeepsWholeBlocks() {
+        java.util.List<RangeDrawer.Source> all = new ArrayList<>();
+        for (int i = 1; i <= 3; i++) {
+            all.add(RangeDrawer.Source.sphere(RangeType.SPAWNER, i * 10 + 0.5, 64.5, 0.5, 16, null));
+            all.add(RangeDrawer.Source.box(RangeType.SPAWNER, i * 10 - 3.5, 63, -3.5, i * 10 + 4.5, 66, 4.5));
+        }
+        all.add(RangeDrawer.Source.square(RangeType.BEACON, -50, -50, 51, 51, 10));
+        assertEquals(3, RangeDrawer.nearestOfEach(all, 1).size(), "one spawner (sphere + box) and one beacon");
+        assertEquals(5, RangeDrawer.nearestOfEach(all, 2).size());
+        assertEquals(7, RangeDrawer.nearestOfEach(all, 0).size());
+        assertEquals(7, RangeDrawer.nearestOfEach(all, 20).size());
+    }
+
+    @Test
     void ownerLimitsAreKept() {
         PlayerPrefs.Limits l = PlayerPrefs.allowAll();
         l.particles = new ArrayList<>(Collections.singletonList("dust"));

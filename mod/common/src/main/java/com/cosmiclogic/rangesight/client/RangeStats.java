@@ -2,6 +2,7 @@ package com.cosmiclogic.rangesight.client;
 
 import com.cosmiclogic.rangesight.RangeType;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -20,6 +21,36 @@ public final class RangeStats {
 
     private RangeStats() {
         java.util.Arrays.fill(nearest, Double.MAX_VALUE);
+    }
+
+    /** Which block an outline belongs to: a spawner's sphere and spawn box (or a shrieker's two spheres) count as one. */
+    private static String source(RangeShape s) {
+        double cx = s.kind == RangeShape.Kind.SPHERE ? s.a : (s.a + s.c) / 2;
+        double cy = s.kind == RangeShape.Kind.SPHERE ? s.b : s.kind == RangeShape.Kind.BOX ? (s.minY + s.maxY) / 2 : 0;
+        double cz = s.kind == RangeShape.Kind.SPHERE ? s.c : (s.b + s.d) / 2;
+        return s.type.ordinal() + ":" + Math.round(cx * 2) + ":" + Math.round(cy * 2) + ":" + Math.round(cz * 2);
+    }
+
+    /** What gets drawn: the nearest few of each range (if that's set), then the outline limit. {@code all} is nearest first. */
+    public static List<RangeShape> limit(List<RangeShape> all, RangeConfig c) {
+        List<RangeShape> out = all;
+        if (c.nearestPerType > 0) {
+            out = new ArrayList<>();
+            int[] kept = new int[RangeType.values().length];
+            Set<String> chosen = new HashSet<>();
+            for (RangeShape s : all) {
+                String source = source(s);
+                if (!chosen.contains(source)) {
+                    if (kept[s.type.ordinal()] >= c.nearestPerType) {
+                        continue;
+                    }
+                    kept[s.type.ordinal()]++;
+                    chosen.add(source);
+                }
+                out.add(s);
+            }
+        }
+        return out.size() > c.maxOutlines ? new ArrayList<>(out.subList(0, c.maxOutlines)) : out;
     }
 
     public static RangeStats of(List<RangeShape> shapes, double px, double py, double pz) {

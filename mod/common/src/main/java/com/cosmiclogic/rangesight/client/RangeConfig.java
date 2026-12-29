@@ -119,6 +119,7 @@ public final class RangeConfig {
             new Setting(PAGE_BEHAVIOR, "scanChunks", "scanChunks", Kind.INT, 1, 16, 1),
             new Setting(PAGE_BEHAVIOR, "behavior.updateTicks", "updateTicks", Kind.INT, 5, 200, 5),
             new Setting(PAGE_BEHAVIOR, "behavior.maxOutlines", "maxOutlines", Kind.INT, 4, 256, 4),
+            new Setting(PAGE_BEHAVIOR, "behavior.nearestPerType", "nearestPerType", Kind.INT, 0, 20, 1),
             new Setting(PAGE_BEHAVIOR, "behavior.messages", "messages", Kind.BOOL, 0, 0, 0),
             new Setting(PAGE_BEHAVIOR, "behavior.firstJoinTip", "tip", Kind.BOOL, 0, 0, 0),
             new Setting(PAGE_BEHAVIOR, "sound.enabled", "sounds", Kind.BOOL, 0, 0, 0),
@@ -168,6 +169,8 @@ public final class RangeConfig {
     public int updateTicks = 20;
     /** Most outlines drawn at once (the nearest ones). */
     public int maxOutlines = 48;
+    /** Only the nearest this many of each range are drawn, e.g. 1 = the closest beacon, the closest spawner... 0 = all (1.3.0). */
+    public int nearestPerType = 0;
     /** Message above the hotbar when a range is switched. */
     public boolean messages = true;
     /** The one-time "how to use" chat tip. */

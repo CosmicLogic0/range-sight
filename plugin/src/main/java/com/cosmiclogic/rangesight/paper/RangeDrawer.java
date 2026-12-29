@@ -58,7 +58,7 @@ final class RangeDrawer {
         Location eye = player.getLocation();
         double y = eye.getY() + 0.15;
         World world = player.getWorld();
-        Scan scan = scan(player, types);
+        Scan scan = scan(player, types, prefs.nearest);
         Pen pen = new Pen(player, prefs, settings.farParticles);
         drawSources(pen, scan.sources, types, prefs, y);
         if (types.contains(RangeType.SPAWN_CHUNKS)) {
@@ -71,12 +71,13 @@ final class RangeDrawer {
         return pen.points;
     }
 
-    private Scan scan(Player player, Set<RangeType> types) {
+    private Scan scan(Player player, Set<RangeType> types, int nearest) {
         World world = player.getWorld();
         Scan scan = scans.get(player.getUniqueId());
         long now = System.currentTimeMillis();
-        if (scan == null || now - scan.time > settings.rescanMs || !scan.world.equals(world.getName()) || !scan.types.equals(types)) {
-            scan = new Scan(world.getName(), now, findSources(world, player.getLocation(), types.contains(RangeType.RAID), types), types);
+        if (scan == null || now - scan.time > settings.rescanMs || !scan.world.equals(world.getName()) || !scan.types.equals(types)
+                || scan.nearest != nearest) {
+            scan = new Scan(world.getName(), now, findSources(world, player.getLocation(), types.contains(RangeType.RAID), types, nearest), types, nearest);
             scans.put(player.getUniqueId(), scan);
         }
         return scan;
@@ -232,8 +233,8 @@ final class RangeDrawer {
         scans.remove(player);
     }
 
-    /** All range sources near a location for the given types, nearest first (at most max-outlines). */
-    List<Source> findSources(World world, Location at, boolean raids, Set<RangeType> types) {
+    /** All range sources near a location for the given types, nearest first (at most {@code nearest} of each, 0 = all, and max-outlines). */
+    List<Source> findSources(World world, Location at, boolean raids, Set<RangeType> types, int nearest) {
         PluginSettings settings = this.settings;
         int pcx = at.getBlockX() >> 4;
         int pcz = at.getBlockZ() >> 4;
@@ -257,8 +258,31 @@ final class RangeDrawer {
             found.removeIf(s -> !types.contains(s.type)); // only what the player asked for counts toward the limit
         }
         found.sort((a, b) -> Double.compare(a.distanceSq(at), b.distanceSq(at)));
+        found = nearestOfEach(found, nearest);
         int max = settings.maxOutlines;
         return found.size() > max ? new ArrayList<>(found.subList(0, max)) : found;
+    }
+
+    /** Keeps the nearest {@code n} blocks of each range (0 = all). A spawner's sphere and spawn box count as one block. */
+    static List<Source> nearestOfEach(List<Source> nearestFirst, int n) {
+        if (n <= 0) {
+            return nearestFirst;
+        }
+        List<Source> out = new ArrayList<>();
+        int[] kept = new int[RangeType.values().length];
+        Set<String> chosen = new HashSet<>();
+        for (Source s : nearestFirst) {
+            String block = s.type + ":" + Math.round(s.cx * 2) + ":" + Math.round(s.cy * 2) + ":" + Math.round(s.cz * 2);
+            if (!chosen.contains(block)) {
+                if (kept[s.type.ordinal()] >= n) {
+                    continue;
+                }
+                kept[s.type.ordinal()]++;
+                chosen.add(block);
+            }
+            out.add(s);
+        }
+        return out;
     }
 
     private void addSource(World world, BlockState state, List<Source> out) {
@@ -420,8 +444,10 @@ final class RangeDrawer {
         final long time;
         final List<Source> sources;
         final Set<RangeType> types;
+        final int nearest;
 
-        Scan(String world, long time, List<Source> sources, Set<RangeType> types) {
+        Scan(String world, long time, List<Source> sources, Set<RangeType> types, int nearest) {
+            this.nearest = nearest;
             this.world = world;
             this.time = time;
             this.sources = sources;

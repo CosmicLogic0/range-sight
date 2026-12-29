@@ -46,6 +46,8 @@ players:
     spacing: 0.5
     refresh: 20
     shape: ring
+    # Only the closest this many of each range (0 = all). Added in 1.3.0.
+    nearest: 0
     actionbar: false
     compact: false
     messages: true

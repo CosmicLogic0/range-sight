@@ -246,7 +246,7 @@ public final class RangeClient12 {
         List<RangeShape> all = scan(mc);
         stats = RangeStats.of(all, mc.player.posX, mc.player.posY, mc.player.posZ);
         lastTotal = all.size();
-        shapes = all.size() > config.maxOutlines ? new ArrayList<>(all.subList(0, config.maxOutlines)) : all;
+        shapes = RangeStats.limit(all, config);
     }
 
     private static void tickParticles(final Minecraft mc) {

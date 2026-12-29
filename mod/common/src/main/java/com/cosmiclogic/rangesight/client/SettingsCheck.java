@@ -342,6 +342,18 @@ public final class SettingsCheck {
             List<RangeShape> shapes = p.rescan();
             check(p, shapes.size() <= 4, "outline limit 4 was not kept (" + shapes.size() + ")");
             check(p, p.foundTotal() > 4, "the test world should have more than 4 outlines (" + p.foundTotal() + ")");
+            // 1.3.0: only the nearest of each range (the test world has at least 3 spawners next to the player)
+            p.config().resetToDefaults();
+            int all = spawners(p.rescan());
+            p.config().set(set("behavior.nearestPerType"), "1");
+            shapes = p.rescan();
+            check(p, all >= 3 && spawners(shapes) == 1, "nearest of each = 1 drew " + spawners(shapes) + " of " + all + " spawners");
+            check(p, beaconColor(shapes) != 0, "nearest of each = 1 lost the beacon");
+            check(p, p.stats().count(RangeType.SPAWNER) == all, "the HUD should still count every spawner");
+            p.config().set(set("behavior.nearestPerType"), "2");
+            check(p, spawners(p.rescan()) == 2, "nearest of each = 2 did not draw 2 spawners");
+            p.config().set(set("behavior.nearestPerType"), "0");
+            check(p, spawners(p.rescan()) == all, "nearest of each = all did not bring them back");
             p.config().set(set("scanChunks"), "1");
             check(p, p.rescan().size() >= 1, "search distance 1 found nothing next to the player");
             p.config().resetToDefaults();
@@ -404,7 +416,7 @@ public final class SettingsCheck {
             check(p, p.config().isAllDefault(), "the Reset button did not reset");
             p.closeScreen();
             p.log("live settings: colors, presets, opacity, ring, lines/particles, particle types, spacing, limit, HUD,"
-                    + " scan speed, outline limit, messages, sounds, tip, settings pages, Reset OK");
+                    + " scan speed, outline limit, nearest of each, messages, sounds, tip, settings pages, Reset OK");
         });
     }
 
@@ -450,6 +462,17 @@ public final class SettingsCheck {
             }
         }
         return true;
+    }
+
+    /** Spawners whose range is drawn (their spawn boxes don't count). */
+    private static int spawners(List<RangeShape> shapes) {
+        int n = 0;
+        for (RangeShape s : shapes) {
+            if (s.type == RangeType.SPAWNER && s.kind == RangeShape.Kind.SPHERE) {
+                n++;
+            }
+        }
+        return n;
     }
 
     private static int beaconColor(List<RangeShape> shapes) {
