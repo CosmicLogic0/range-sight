@@ -26,6 +26,28 @@ final class Features {
         return RangeStats.limit(all, c);
     }
 
+    /** Tells the config which world or server this is, once per visit, so it can bring back the ranges that were on there. */
+    static void world(Minecraft mc, RangeConfig c) {
+        if (c.world() == null) {
+            c.enterWorld(worldKey(mc));
+        }
+    }
+
+    /** "world/<save folder>", "server/<address>" or "lan/<address>" (a LAN world's port changes every time). */
+    private static String worldKey(Minecraft mc) {
+        if (mc.getSingleplayerServer() != null) {
+            java.nio.file.Path folder = mc.getSingleplayerServer()
+                    .getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).toAbsolutePath().normalize();
+            return "world/" + folder.getFileName();
+        }
+        net.minecraft.client.multiplayer.ServerData server = mc.getCurrentServer();
+        if (server == null || server.ip == null) {
+            return "server/other"; // Realms
+        }
+        String address = server.ip.trim().toLowerCase(java.util.Locale.ROOT);
+        return server.isLan() ? "lan/" + address.replaceAll(":\\d+$", "") : "server/" + address;
+    }
+
     static RangeStats stats() {
         return stats;
     }

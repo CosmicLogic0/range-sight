@@ -204,9 +204,13 @@ public final class RangeClient12 {
         }
         if (mc.world == null || mc.player == null) {
             shapes = Collections.emptyList();
+            config.leaveWorld();
             stats = RangeStats.EMPTY;
             ticks = Integer.MAX_VALUE - 1;
             return;
+        }
+        if (config.world() == null) {
+            config.enterWorld(worldKey(mc));
         }
         if (mc.world != shapesLevel) {
             shapesLevel = mc.world;
@@ -542,6 +546,19 @@ public final class RangeClient12 {
     }
 
     /** What the settings test can see and do on 1.12.2. */
+    /** "world/<save folder>", "server/<address>" or "lan/<address>", like the newer versions. */
+    private static String worldKey(Minecraft mc) {
+        if (mc.getIntegratedServer() != null) {
+            return "world/" + mc.getIntegratedServer().getFolderName();
+        }
+        net.minecraft.client.multiplayer.ServerData server = mc.getCurrentServerData();
+        if (server == null || server.serverIP == null) {
+            return "server/other";
+        }
+        String address = server.serverIP.trim().toLowerCase(java.util.Locale.ROOT);
+        return server.isOnLAN() ? "lan/" + address.replaceAll(":\\d+$", "") : "server/" + address;
+    }
+
     private static final class Probe12 implements SettingsCheck.Probe {
         private final Minecraft mc;
 

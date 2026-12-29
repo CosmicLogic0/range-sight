@@ -128,6 +128,29 @@ class RangeConfigTest {
     }
 
     @Test
+    void everyWorldRemembersItsRanges() throws IOException {
+        write("{\"types\":{\"beacon\":{\"enabled\":true}},\"worlds\":{\"world/X\":[\"spawner\",\"from_the_future\"],\"world/Y\":7}}");
+        RangeConfig config = load();
+        assertTrue(config.badValues.contains("worlds.world/Y"));
+        config.enterWorld("world/New");
+        assertTrue(config.isEnabled(RangeType.BEACON), "a new world starts with what's on");
+        config.leaveWorld();
+        config.enterWorld("world/X");
+        assertFalse(config.isEnabled(RangeType.BEACON));
+        assertTrue(config.isEnabled(RangeType.SPAWNER));
+        config.leaveWorld();
+        config = load();
+        config.enterWorld("world/New");
+        assertTrue(config.isEnabled(RangeType.BEACON));
+        for (int i = 0; i < RangeConfig.MAX_WORLDS + 50; i++) {
+            config.enterWorld("server/" + i);
+        }
+        config.setAll(false);
+        assertFalse(file().contains("world/New"), "worlds not visited for long are dropped");
+        assertTrue(file().contains("\"server/" + (RangeConfig.MAX_WORLDS + 49) + "\""));
+    }
+
+    @Test
     void textValuesAreChecked() {
         RangeConfig config = new RangeConfig(dir);
         RangeConfig.Setting scale = RangeConfig.setting("hud.scale");

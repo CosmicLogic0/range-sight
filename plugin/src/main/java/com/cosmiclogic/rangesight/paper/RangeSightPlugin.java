@@ -10,6 +10,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -28,7 +29,7 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
     static final String PREFIX = "&8[&bRange Sight&8]";
     private static final String[] WORDS = {"all", "off", "list", "help", "settings", "set", "reset", "reload"};
 
-    /** Each player's chosen ranges. Kept when they log out, until the server restarts. */
+    /** Each player's chosen ranges. Kept when they log out; saved in their file for after a restart. */
     private final Map<UUID, Set<RangeType>> shown = new HashMap<>();
     private RangeDrawer drawer;
     private PluginSettings settings = new PluginSettings();
@@ -49,6 +50,9 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
         prefs = new PrefsStore(getDataFolder(), getLogger());
         loadSettings();
         getServer().getPluginManager().registerEvents(this, this);
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            ranges(player.getUniqueId()); // after /reload
+        }
         // Each player's outlines are redrawn at their own speed (every 20 ticks by default); checked every 10 ticks.
         Bukkit.getScheduler().runTaskTimer(this, this::drawAll, 20L, 10L);
         getLogger().info("Range Sight " + getDescription().getVersion() + " enabled on Minecraft " + LogicVersion.current()
@@ -90,6 +94,26 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
     @Override
     public void onDisable() {
         shown.clear();
+    }
+
+    /** The player's ranges; the first time since the server started, the ones they had on before. */
+    private Set<RangeType> ranges(UUID id) {
+        return shown.computeIfAbsent(id, x -> {
+            Set<RangeType> on = EnumSet.noneOf(RangeType.class);
+            on.addAll(prefs.get(x, settings).shown);
+            return on;
+        });
+    }
+
+    /** Saves which ranges are on, so they come back after a restart. */
+    private void rememberRanges(UUID id, PlayerPrefs p, Set<RangeType> types) {
+        p.remember(types);
+        prefs.save(id, p, settings);
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        ranges(event.getPlayer().getUniqueId());
     }
 
     @EventHandler
@@ -151,7 +175,7 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
             return true;
         }
         Player player = (Player) sender;
-        Set<RangeType> types = shown.computeIfAbsent(player.getUniqueId(), id -> EnumSet.noneOf(RangeType.class));
+        Set<RangeType> types = ranges(player.getUniqueId());
         PlayerPrefs mine = prefs.get(player.getUniqueId(), settings);
         if (!arg.equals("reset")) {
             resetArmed.remove(player.getUniqueId());
@@ -179,7 +203,7 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
             if (why != null) {
                 LogicText.send(player, PREFIX, "&c" + args[1] + ": " + why + ". Nothing changed.");
             } else {
-                prefs.save(player.getUniqueId(), mine, settings);
+                rememberRanges(player.getUniqueId(), mine, types); // also right after "remember" is turned on
                 sinceDraw.remove(player.getUniqueId()); // redraw right away
                 SettingsMenu.send(player, mine, settings.limits, false);
             }
@@ -211,11 +235,13 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
                         + " settings &7to change how they look, or &f/" + label + " help&7.");
                 Effects.click(player, true, mine);
             }
+            rememberRanges(player.getUniqueId(), mine, types);
             sinceDraw.remove(player.getUniqueId());
             return true;
         }
         if (arg.equals("off")) {
             types.clear();
+            rememberRanges(player.getUniqueId(), mine, types);
             tell(player, mine, "&7Outlines &coff&7.");
             Effects.click(player, false, mine);
             return true;
@@ -229,11 +255,14 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
             LogicText.send(player, PREFIX, "&cUnknown range &f" + arg + "&c. Try &f/" + label + " help&c.");
             return true;
         }
-        if (types.remove(type)) {
+        if (types.contains(type)) {
+            types.remove(type);
+            rememberRanges(player.getUniqueId(), mine, types);
             tell(player, mine, "&7" + type.label + " &coff&7.");
             Effects.click(player, false, mine);
         } else {
             types.add(type);
+            rememberRanges(player.getUniqueId(), mine, types);
             sinceDraw.remove(player.getUniqueId());
             tell(player, mine, "&7" + type.label + " &aon&7.");
             Effects.click(player, true, mine);

@@ -112,6 +112,19 @@ final class PrefsSelfTest {
         File file = store.file(id);
         check(file.isFile(), "player file not written");
         check(store.load(id, server).sameAs(saved), "player file did not load back the same");
+        // 1.4.0: the ranges that were on are in the file, come back, and survive a settings reset.
+        saved.remember(EnumSet.of(RangeType.BEACON, RangeType.SPAWNER));
+        store.save(id, saved, server);
+        check(store.load(id, server).shown.equals(EnumSet.of(RangeType.BEACON, RangeType.SPAWNER)), "ranges that were on did not come back");
+        PlayerPrefs onlyRanges = server.playerDefaults.copy();
+        onlyRanges.remember(EnumSet.of(RangeType.CONDUIT));
+        onlyRanges.reset(server.playerDefaults);
+        store.save(id, onlyRanges, server);
+        check(store.load(id, server).shown.contains(RangeType.CONDUIT) == server.playerDefaults.remember, "a reset forgot which ranges were on");
+        saved.set("remember", "off", all);
+        saved.remember(EnumSet.of(RangeType.BEACON));
+        store.save(id, saved, server);
+        check(store.load(id, server).shown.isEmpty(), "ranges were saved with remember = off");
         Files.write(file.toPath(), "particle: [unclosed\n  - : :".getBytes("UTF-8"));
         PlayerPrefs fromBroken = store.load(id, server);
         check(fromBroken.sameAs(server.playerDefaults), "broken player file did not give the defaults");

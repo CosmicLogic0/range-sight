@@ -193,6 +193,35 @@ public final class SettingsCheck {
             check(p, reloaded.isAllDefault(), "Reset to defaults was not saved");
             p.log("every setting: bad value -> default, good value kept, reset OK (" + RangeConfig.SETTINGS.size() + " settings)");
         });
+        // 1.4.0: every world remembers its own ranges, also after a restart; off = one choice for all worlds.
+        add(1, p -> {
+            check(p, p.config().world() != null && p.config().world().startsWith("world/") && p.config().world().length() > 6,
+                    "the open world has no name: " + p.config().world());
+            Path dir = p.testDir();
+            write(dir, "{}");
+            RangeConfig c = new RangeConfig(dir);
+            c.load();
+            c.enterWorld("world/A");
+            c.setAll(false);
+            c.setEnabled(RangeType.BEACON, true);
+            c.leaveWorld();
+            c.enterWorld("server/b");
+            check(p, c.isEnabled(RangeType.BEACON), "a new world should start with the ranges that are on");
+            c.setEnabled(RangeType.BEACON, false);
+            c.setEnabled(RangeType.SPAWNER, true);
+            RangeConfig again = new RangeConfig(dir);
+            again.load();
+            again.enterWorld("world/A");
+            check(p, again.isEnabled(RangeType.BEACON) && !again.isEnabled(RangeType.SPAWNER), "world A did not remember its ranges");
+            again.leaveWorld();
+            again.enterWorld("server/b");
+            check(p, !again.isEnabled(RangeType.BEACON) && again.isEnabled(RangeType.SPAWNER), "server b did not remember its ranges");
+            again.set(set("behavior.perWorld"), "false");
+            again.leaveWorld();
+            again.enterWorld("world/A");
+            check(p, again.isEnabled(RangeType.SPAWNER) && !again.isEnabled(RangeType.BEACON), "remember per world = off still switched ranges");
+            p.log("ranges remembered per world OK (this world is " + p.config().world().substring(0, 6) + "...)");
+        });
         // 2. Live effects on the real config. Start from defaults (ranges stay on).
         add(2, p -> {
             p.config().resetToDefaults();

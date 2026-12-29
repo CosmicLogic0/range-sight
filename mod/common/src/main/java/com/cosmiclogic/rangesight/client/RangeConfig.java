@@ -120,6 +120,7 @@ public final class RangeConfig {
             new Setting(PAGE_BEHAVIOR, "behavior.updateTicks", "updateTicks", Kind.INT, 5, 200, 5),
             new Setting(PAGE_BEHAVIOR, "behavior.maxOutlines", "maxOutlines", Kind.INT, 4, 256, 4),
             new Setting(PAGE_BEHAVIOR, "behavior.nearestPerType", "nearestPerType", Kind.INT, 0, 20, 1),
+            new Setting(PAGE_BEHAVIOR, "behavior.perWorld", "perWorld", Kind.BOOL, 0, 0, 0),
             new Setting(PAGE_BEHAVIOR, "behavior.messages", "messages", Kind.BOOL, 0, 0, 0),
             new Setting(PAGE_BEHAVIOR, "behavior.firstJoinTip", "tip", Kind.BOOL, 0, 0, 0),
             new Setting(PAGE_BEHAVIOR, "sound.enabled", "sounds", Kind.BOOL, 0, 0, 0),
@@ -171,6 +172,8 @@ public final class RangeConfig {
     public int maxOutlines = 48;
     /** Only the nearest this many of each range are drawn, e.g. 1 = the closest beacon, the closest spawner... 0 = all (1.3.0). */
     public int nearestPerType = 0;
+    /** Every world and server remembers which ranges were on there (1.4.0). Off = one choice for all of them, like before. */
+    public boolean perWorld = true;
     /** Message above the hotbar when a range is switched. */
     public boolean messages = true;
     /** The one-time "how to use" chat tip. */
@@ -191,6 +194,12 @@ public final class RangeConfig {
     private final Set<RangeType> enabled = EnumSet.noneOf(RangeType.class);
     private final Map<RangeType, Integer> colors = new EnumMap<>(RangeType.class);
     private static Map<String, String> defaults;
+    /** Most worlds and servers remembered; the ones not visited for the longest time are dropped first. */
+    static final int MAX_WORLDS = 200;
+    /** Which ranges were on in each world, last visited at the end. */
+    private final Map<String, Set<RangeType>> worlds = new LinkedHashMap<>();
+    /** The world the player is in right now, or null. */
+    private String world;
 
     public RangeConfig(Path configDir) {
         this.file = configDir.resolve(RangeSight.MOD_ID + ".json");
@@ -212,6 +221,44 @@ public final class RangeConfig {
     }
 
     // ------------------------------------------------------------------ ranges on/off and colors
+
+    /**
+     * The player joined a world or server: switches on the ranges they had on there last time. A place they haven't
+     * been to since 1.4.0 starts with the ranges that are on now.
+     */
+    public void enterWorld(String key) {
+        world = key;
+        if (perWorld) {
+            Set<RangeType> saved = worlds.get(key);
+            if (saved != null) {
+                enabled.clear();
+                enabled.addAll(saved);
+            }
+        }
+        save();
+    }
+
+    public void leaveWorld() {
+        world = null;
+    }
+
+    /** The world given to {@link #enterWorld}, or null. */
+    public String world() {
+        return world;
+    }
+
+    private void rememberWorld() {
+        if (!perWorld || world == null) {
+            return;
+        }
+        worlds.remove(world); // to the end
+        Set<RangeType> on = EnumSet.noneOf(RangeType.class);
+        on.addAll(enabled);
+        worlds.put(world, on);
+        while (worlds.size() > MAX_WORLDS) {
+            worlds.remove(worlds.keySet().iterator().next());
+        }
+    }
 
     public boolean isEnabled(RangeType type) {
         return enabled.contains(type);
@@ -607,6 +654,23 @@ public final class RangeConfig {
                     }
                 }
             }
+            JsonElement places = root.get("worlds");
+            if (places != null && places.isJsonObject()) {
+                for (Map.Entry<String, JsonElement> e : places.getAsJsonObject().entrySet()) {
+                    if (!e.getValue().isJsonArray()) {
+                        bad("worlds." + e.getKey(), e.getValue().toString(), "the ranges that are on now");
+                        continue;
+                    }
+                    Set<RangeType> on = EnumSet.noneOf(RangeType.class);
+                    for (JsonElement id : e.getValue().getAsJsonArray()) {
+                        RangeType type = id.isJsonPrimitive() ? RangeType.byId(id.getAsString()) : null;
+                        if (type != null) { // a range from a newer version is skipped
+                            on.add(type);
+                        }
+                    }
+                    worlds.put(e.getKey(), on);
+                }
+            }
             // A file from before presets: name the preset its colors match (or "custom").
             if (find(root, "colors.preset") == null) {
                 colorPreset = matchingPreset();
@@ -656,6 +720,7 @@ public final class RangeConfig {
     }
 
     public void save() {
+        rememberWorld();
         JsonObject root = new JsonObject();
         root.addProperty("hintShown", hintShown);
         for (Setting s : SETTINGS) {
@@ -684,6 +749,15 @@ public final class RangeConfig {
             types.add(type.id, t);
         }
         root.add("types", types);
+        JsonObject places = new JsonObject();
+        for (Map.Entry<String, Set<RangeType>> e : worlds.entrySet()) {
+            com.google.gson.JsonArray on = new com.google.gson.JsonArray();
+            for (RangeType type : e.getValue()) {
+                on.add(new JsonPrimitive(type.id));
+            }
+            places.add(e.getKey(), on);
+        }
+        root.add("worlds", places);
         try {
             Files.createDirectories(file.getParent());
             Files.write(file, GSON.toJson(root).getBytes(StandardCharsets.UTF_8));

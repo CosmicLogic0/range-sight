@@ -115,6 +115,8 @@ rangesight.setting.behavior.messages=Switch messages: %s
 rangesight.setting.behavior.messages.tip=The "Beacon range: ON" message above the hotbar when you press a key.
 rangesight.setting.behavior.nearestPerType=Nearest of each: %s
 rangesight.setting.behavior.nearestPerType.tip=Only draw the closest ones of each range, like 1 = the nearest beacon and the nearest spawner. The HUD still counts all of them.
+rangesight.setting.behavior.perWorld=Remember per world: %s
+rangesight.setting.behavior.perWorld.tip=Every world and server remembers which ranges you had on there. Off: the same ranges everywhere.
 rangesight.choice.all=All
 rangesight.setting.behavior.firstJoinTip=First-join tip: %s
 rangesight.setting.behavior.firstJoinTip.tip=The one-time chat tip about the keys.

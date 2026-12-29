@@ -137,6 +137,7 @@ final class SettingsMenu {
             case "spacing": return "Spacing";
             case "refresh": return "Redraw every";
             case "shape": return "Shape";
+            case "remember": return "Remember after restart";
             case "nearest": return "Nearest of each";
             case "actionbar": return "Summary above hotbar";
             case "compact": return "Short summary";

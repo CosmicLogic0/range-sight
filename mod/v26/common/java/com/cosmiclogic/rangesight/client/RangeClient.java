@@ -108,10 +108,12 @@ public final class RangeClient {
         }
         if (mc.level == null || mc.player == null) {
             shapes = Collections.emptyList();
+            config.leaveWorld();
             Features.clearStats();
             ticks = Integer.MAX_VALUE - 1; // scan right away when a world opens
             return;
         }
+        Features.world(mc, config);
         if (mc.level != shapesLevel) {
             shapesLevel = mc.level;
             shapes = Collections.emptyList(); // never draw the old dimension's outlines in the new one

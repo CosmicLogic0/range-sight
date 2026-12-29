@@ -48,6 +48,8 @@ players:
     shape: ring
     # Only the closest this many of each range (0 = all). Added in 1.3.0.
     nearest: 0
+    # The ranges a player had on come back after a server restart. Added in 1.4.0.
+    remember: true
     actionbar: false
     compact: false
     messages: true

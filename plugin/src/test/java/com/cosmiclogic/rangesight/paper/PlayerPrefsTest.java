@@ -60,6 +60,24 @@ class PlayerPrefsTest {
     }
 
     @Test
+    void rangesThatWereOnAreRemembered() {
+        PlayerPrefs p = new PlayerPrefs();
+        p.remember(java.util.EnumSet.of(RangeType.BEACON, RangeType.SCULK));
+        assertFalse(p.sameAs(new PlayerPrefs()), "needs a file");
+        PlayerPrefs q = new PlayerPrefs();
+        assertTrue(q.fromMap(p.toMap(), all).isEmpty());
+        assertEquals(p.shown, q.shown);
+        q.reset(new PlayerPrefs());
+        assertEquals(p.shown, q.shown, "reset keeps which ranges are on");
+        assertNull(q.set("remember", "off", all));
+        assertTrue(q.shown.isEmpty());
+        Map<String, String> m = new PlayerPrefs().toMap();
+        m.put("shown", "beacon, dragon");
+        assertEquals(1, q.fromMap(m, all).size());
+        assertTrue(q.shown.isEmpty() == !q.remember);
+    }
+
+    @Test
     void ownerLimitsAreKept() {
         PlayerPrefs.Limits l = PlayerPrefs.allowAll();
         l.particles = new ArrayList<>(Collections.singletonList("dust"));

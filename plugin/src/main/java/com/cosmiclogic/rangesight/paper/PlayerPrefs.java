@@ -51,6 +51,7 @@ final class PlayerPrefs {
             new Setting("refresh", Kind.INT, 10, 100, 10, "redraw every this many ticks (20 = 1 second); particles fade in about a second"),
             new Setting("shape", Kind.CHOICE, 0, 0, 0, "ring = only where the range meets your height, full = whole spheres", SHAPES),
             new Setting("nearest", Kind.INT, 0, 20, 1, "only the closest this many of each range, like 1 = the nearest beacon and the nearest spawner (0 = all)"),
+            new Setting("remember", Kind.BOOL, 0, 0, 0, "bring your ranges back after a server restart"),
             new Setting("actionbar", Kind.BOOL, 0, 0, 0, "a summary of nearby ranges above your hotbar"),
             new Setting("compact", Kind.BOOL, 0, 0, 0, "shorter summary: only counts"),
             new Setting("messages", Kind.BOOL, 0, 0, 0, "chat messages when you switch a range"),
@@ -79,6 +80,10 @@ final class PlayerPrefs {
     String shape = "ring";
     /** Only the nearest this many of each range; 0 = all (1.3.0). */
     int nearest = 0;
+    /** Ranges that were on come back after a restart (1.4.0). */
+    boolean remember = true;
+    /** The ranges that were on, saved in the player's file while {@link #remember} is on. */
+    final java.util.Set<RangeType> shown = java.util.EnumSet.noneOf(RangeType.class);
     boolean actionbar = false;
     boolean compact = false;
     boolean messages = true;
@@ -126,6 +131,7 @@ final class PlayerPrefs {
             case "refresh": return String.valueOf(refresh);
             case "shape": return shape;
             case "nearest": return String.valueOf(nearest);
+            case "remember": return String.valueOf(remember);
             case "actionbar": return String.valueOf(actionbar);
             case "compact": return String.valueOf(compact);
             case "messages": return String.valueOf(messages);
@@ -208,6 +214,12 @@ final class PlayerPrefs {
             case "refresh": refresh = (int) Math.round((Double) value); break;
             case "shape": shape = (String) value; break;
             case "nearest": nearest = (int) Math.round((Double) value); break;
+            case "remember":
+                remember = (Boolean) value;
+                if (!remember) {
+                    shown.clear();
+                }
+                break;
             case "actionbar": actionbar = (Boolean) value; break;
             case "compact": compact = (Boolean) value; break;
             case "messages": messages = (Boolean) value; break;
@@ -290,12 +302,26 @@ final class PlayerPrefs {
         return get(s.key);
     }
 
+    /** Settings back to the server's defaults. Which ranges are on is kept. */
     void reset(PlayerPrefs serverDefaults) {
+        java.util.Set<RangeType> on = java.util.EnumSet.noneOf(RangeType.class);
+        on.addAll(shown);
         copyFrom(serverDefaults);
+        remember(on);
+    }
+
+    /** Which ranges are on now, to bring them back after a restart (nothing if the player turned that off). */
+    void remember(java.util.Set<RangeType> on) {
+        java.util.Set<RangeType> copy = java.util.EnumSet.noneOf(RangeType.class);
+        copy.addAll(on);
+        shown.clear();
+        if (remember) {
+            shown.addAll(copy);
+        }
     }
 
     boolean sameAs(PlayerPrefs other) {
-        if (!Arrays.equals(colors, other.colors)) {
+        if (!Arrays.equals(colors, other.colors) || !shown.equals(other.shown)) {
             return false;
         }
         for (Setting s : SETTINGS) {
@@ -320,6 +346,9 @@ final class PlayerPrefs {
         refresh = o.refresh;
         shape = o.shape;
         nearest = o.nearest;
+        remember = o.remember;
+        shown.clear();
+        shown.addAll(o.shown);
         actionbar = o.actionbar;
         compact = o.compact;
         messages = o.messages;
@@ -336,6 +365,13 @@ final class PlayerPrefs {
         }
         for (RangeType t : RangeType.values()) {
             out.put("color." + t.id, hex(colors[t.ordinal()]));
+        }
+        if (!shown.isEmpty()) {
+            StringBuilder on = new StringBuilder();
+            for (RangeType t : shown) {
+                on.append(on.length() == 0 ? "" : ",").append(t.id);
+            }
+            out.put("shown", on.toString());
         }
         return out;
     }
@@ -365,6 +401,18 @@ final class PlayerPrefs {
             String why = set(s.key, v, limits);
             if (why != null) {
                 problems.add(s.key + ": " + why);
+            }
+        }
+        shown.clear();
+        String on = saved.get("shown");
+        if (remember && on != null) {
+            for (String id : on.split("[,\\s]+")) {
+                RangeType t = RangeType.byId(id);
+                if (t != null) {
+                    shown.add(t);
+                } else if (!id.isEmpty()) {
+                    problems.add("shown: no range called '" + id + "'");
+                }
             }
         }
         preset = matchingPreset();
