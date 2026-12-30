@@ -227,7 +227,7 @@ public final class SettingsRows {
         }
         row++;
         final RangeConfig.Setting style = RangeConfig.setting("look.style");
-        final RangeConfig.Setting distance = RangeConfig.setting("behavior.scanChunks");
+        final RangeConfig.Setting distance = RangeConfig.setting("scanChunks");
         out.add(new Spec(Kind.BUTTON, -205, row, 100, () -> value(c, style, h), () -> -1,
                 style.labelKey() + ".tip", () -> c.step(style, 1), null, true));
         out.add(new Spec(Kind.BUTTON, -102, row, 100, () -> h.tr(id + ".quick.distance", c.scanChunks), () -> -1,
