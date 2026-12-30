@@ -614,9 +614,35 @@ public final class SettingsCheck {
         add(2, p -> {
             check(p, p.pressSettingsButton("rangesight.quick.picks.tip"), "the quick menu has no button to show every block");
             check(p, p.config().picks().isEmpty(), "the quick menu did not bring the hidden block back");
+            // Somewhere with no beacon, spawner or the like far around the line of sight: the test's beacon may be right above.
+            RangeConfig c = p.config();
+            c.setEnabled(RangeType.CUSTOM, true);
+            c.findEverything = true;
+            List<RangeShape> all = p.rescan();
+            c.findEverything = false;
+            RangeShape me = own(all);
+            c.setEnabled(RangeType.CUSTOM, false);
+            double[] free = null;
+            for (int i = 0; i < 80 && free == null; i++) {
+                double up = (i / 16 - 2) * 0.4;
+                double turn = i % 16 * Math.PI / 8;
+                double[] look = {Math.cos(turn) * Math.sqrt(1 - up * up), up, Math.sin(turn) * Math.sqrt(1 - up * up)};
+                free = look;
+                for (RangeShape s : all) {
+                    double[] at = BlockPicks.block(s);
+                    if (at != null) {
+                        double x = at[0] - me.a;
+                        double y = at[1] - me.b;
+                        double z = at[2] - me.c;
+                        double along = x * look[0] + y * look[1] + z * look[2];
+                        free = along > -3 && Math.sqrt(Math.max(0, x * x + y * y + z * z - along * along)) < 4 + Math.max(0, along) * 0.06 ? null : free;
+                    }
+                }
+            }
+            check(p, free != null, "no free line of sight");
             savedA = p.messages();
             savedB = p.hints();
-            p.pick(0, 100000, 0, false);   // straight up: under the feet there may be anything
+            p.pick(me.a + free[0] * 10000, me.b + free[1] * 10000, me.c + free[2] * 10000, false);
             check(p, p.messages() == savedA && p.hints() == savedB + 1, "nothing to pick: no tip");
             p.config().resetToDefaults();
             p.config().hintShown = true;
