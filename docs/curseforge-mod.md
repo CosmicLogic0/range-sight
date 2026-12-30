@@ -50,7 +50,7 @@ Stand on a spot, like where you'll AFK, and press **Numpad \***. You see how mob
 ![Every range, its own color and key](https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/ranges.png)
 
 ### ⚙️ Make it yours
-Press **Numpad .** (or click **Config** in the mod list) to open the settings. Five pages: **Ranges, Colors, Look, HUD and Behavior**. Every change shows right away, and **Preview** hides the screen for a few seconds so you can see the result in your world. Hover any button to see what it does. Works on every version, 1.12.2 to 26.3.
+Press **Numpad .** (or click **Config** in the mod list) to open the settings. Five pages: **Ranges, Colors, Look, HUD and Behavior**. Every change shows right away, and **Preview** hides the screen for a few seconds so you can see the result in your world. Hover any button to see what it does. Works on every version, 1.12.2 to 26.4.1.
 
 ![The Range Sight settings screen](https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/gallery/mod-settings.jpg)
 
