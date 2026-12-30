@@ -1,0 +1,107 @@
+Downloading mojang_1.19.2.jar
+Applying patches
+Starting org.bukkit.craftbukkit.Main
+*** Warning, you've not updated in a while! ***
+*** Please download a new build as per instructions from https://papermc.io/downloads ***
+System Info: Java 17 (OpenJDK 64-Bit Server VM 17.0.21.1+2) Host: Linux 7.0.0-1024-azure (amd64)
+Loading libraries, please wait...
+2026-12-30 00:36:58,809 ServerMain WARN Advanced terminal features are not available in this environment
+[00:37:01 INFO]: Building unoptimized datafixer
+[00:37:02 ERROR]: Failed to load properties from file: server.properties
+[00:37:02 INFO]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
+[00:37:03 INFO]: Found new data pack file/bukkit, loading it automatically
+[00:37:04 INFO]: Loaded 7 recipes
+[00:37:05 INFO]: Starting minecraft server version 1.19.2
+[00:37:05 INFO]: Loading properties
+[00:37:05 INFO]: This server is running Paper version git-Paper-307 (MC: 1.19.2) (Implementing API version 1.19.2-R0.1-SNAPSHOT) (Git: 476ef25)
+[00:37:05 INFO]: Server Ping Player Sample Count: 12
+[00:37:05 INFO]: Using 4 threads for Netty based IO
+[00:37:05 INFO]: [ChunkTaskScheduler] Chunk system is using 1 I/O threads, 1 worker threads, and gen parallelism of 1 threads
+[00:37:06 INFO]: Default game type: SURVIVAL
+[00:37:06 INFO]: Generating keypair
+[00:37:06 INFO]: Starting Minecraft server on *:25565
+[00:37:06 INFO]: Using epoll channel type
+[00:37:06 INFO]: Paper: Using libdeflate (Linux x86_64) compression from Velocity.
+[00:37:06 INFO]: Paper: Using OpenSSL 3.0.x (Linux x86_64) cipher from Velocity.
+[00:37:06 INFO]: [LogicLib] Loading LogicLib v0.3.0
+[00:37:06 INFO]: [RangeSight] Loading RangeSight v1.5.0
+[00:37:06 INFO]: Preparing level "world"
+[00:37:19 INFO]: Preparing start region for dimension minecraft:overworld
+[00:37:20 INFO]: Time elapsed: 91 ms
+[00:37:20 INFO]: Preparing start region for dimension minecraft:the_nether
+[00:37:20 INFO]: Time elapsed: 75 ms
+[00:37:20 INFO]: Preparing start region for dimension minecraft:the_end
+[00:37:20 INFO]: Time elapsed: 66 ms
+[00:37:20 INFO]: [LogicLib] Enabling LogicLib v0.3.0
+[00:37:20 INFO]: [LogicLib] LogicLib for Paper 0.3.0 running on Minecraft 1.19.2
+[00:37:20 INFO]: [RangeSight] Enabling RangeSight v1.5.0
+[00:37:20 WARN]: [RangeSight] config.yml has a mistake (around line 1: while parsing a flow sequence). Using the default settings for now. Your file was kept as config.yml.broken-2026-12-30_00-37-20: fix it and rename it back to config.yml.
+[00:37:20 INFO]: [RangeSight] Range Sight 1.5.0 enabled on Minecraft 1.19.2 (long-distance particles on)
+[00:37:20 INFO]: Running delayed init tasks
+[00:37:20 INFO]: Done (14.643s)! For help, type "help"
+[00:37:20 INFO]: Timings Reset
+[00:37:25 INFO]: [RangeSight] Self-test: waiting for chunks near spawn to load...
+[00:37:35 INFO]: [RangeSight] Self-test: waiting for chunks near spawn to load...
+[00:37:45 INFO]: [RangeSight] Self-test: waiting for chunks near spawn to load...
+[00:37:55 INFO]: [RangeSight] Self-test: waiting for chunks near spawn to load...
+[00:38:00 INFO]: [RangeSight] Self-test on Minecraft 1.19.2: expected [beacon square 50, spawner sphere 16, spawner box 4, conduit sphere 96, sculk sphere 8, sculk sphere 8, sculk sphere 40, village area 27], found [village area 27, conduit sphere 96, sculk sphere 8, sculk sphere 40, spawner sphere 16, spawner box 4, sculk sphere 8, beacon square 50], spawn chunks [-24, -13, -6, 5]
+[00:38:00 INFO]: [RangeSight] Range Sight self-test PASS
+[00:38:00 WARN]: [RangeSight] players/7aa7dc77-c5c4-4149-8204-c1b53f28e1fd.yml has a mistake (while parsing a flow sequence
+ in 'reader', line 1, column 11:
+    particle: [unclosed
+              ^
+expected ',' or ']', but got :
+ in 'reader', line 2, column 5:
+      - : :
+        ^
+). Using the default settings for this player; the file was kept as players/7aa7dc77-c5c4-4149-8204-c1b53f28e1fd.yml.broken-20261230-003800
+[00:38:00 WARN]: [RangeSight] players/7aa7dc77-c5c4-4149-8204-c1b53f28e1fd.yml: particle: use one of: dust, end_rod, flame, happy_villager, crit; using the default for that setting
+[00:38:00 WARN]: [RangeSight] players/7aa7dc77-c5c4-4149-8204-c1b53f28e1fd.yml: size: use a number from 0.5 to 4; using the default for that setting
+[00:38:00 INFO]: No player was found
+[00:38:00 INFO]: No player was found
+[00:38:00 INFO]: No player was found
+[00:38:00 INFO]: No player was found
+[00:38:00 INFO]: No player was found
+[00:38:00 INFO]: No player was found
+[00:38:00 INFO]: No player was found
+[00:38:00 INFO]: No player was found
+[00:38:00 INFO]: No player was found
+[00:38:00 INFO]: No player was found
+[00:38:00 INFO]: No player was found
+[00:38:00 INFO]: No player was found
+[00:38:00 INFO]: No player was found
+[00:38:00 INFO]: No player was found
+[00:38:00 INFO]: No player was found
+[00:38:00 INFO]: No player was found
+[00:38:00 INFO]: No player was found
+[00:38:00 INFO]: [RangeSight] Self-test: settings menu sent with /tellraw (17 lines)
+[00:38:00 INFO]: [RangeSight] Range Sight settings self-test PASS (95 checks)
+[00:38:01 INFO]: Stopping the server
+[00:38:01 INFO]: Stopping server
+[00:38:01 INFO]: [RangeSight] Disabling RangeSight v1.5.0
+[00:38:01 INFO]: [LogicLib] Disabling LogicLib v0.3.0
+[00:38:01 INFO]: Saving players
+[00:38:01 INFO]: Saving worlds
+[00:38:01 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[00:38:01 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'world'
+[00:38:01 INFO]: [ChunkHolderManager] Halted chunk system for world 'world'
+[00:38:01 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'world'
+[00:38:03 INFO]: [ChunkHolderManager] Saved 1849 block chunks, 361 entity chunks, 0 poi chunks in world 'world' in 1.23s
+[00:38:03 INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[00:38:03 INFO]: Saving chunks for level 'ServerLevel[world_nether]'/minecraft:the_nether
+[00:38:03 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'world_nether'
+[00:38:03 INFO]: [ChunkHolderManager] Halted chunk system for world 'world_nether'
+[00:38:03 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'world_nether'
+[00:38:04 INFO]: [ChunkHolderManager] Saved 2025 block chunks, 529 entity chunks, 0 poi chunks in world 'world_nether' in 0.87s
+[00:38:04 INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[00:38:04 INFO]: Saving chunks for level 'ServerLevel[world_the_end]'/minecraft:the_end
+[00:38:04 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'world_the_end'
+[00:38:04 INFO]: [ChunkHolderManager] Halted chunk system for world 'world_the_end'
+[00:38:04 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'world_the_end'
+[00:38:04 INFO]: [ChunkHolderManager] Saved 2025 block chunks, 529 entity chunks, 0 poi chunks in world 'world_the_end' in 0.31s
+[00:38:04 INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[00:38:04 INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[00:38:04 INFO]: Flushing Chunk IO
+[00:38:04 INFO]: Closing Thread Pool
+2026-12-30 00:38:04,462 Log4j2-AsyncAppenderEventDispatcher-1-Async WARN Advanced terminal features are not available in this environment
+[00:38:04 INFO]: Closing Server

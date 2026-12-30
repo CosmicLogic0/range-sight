@@ -1,0 +1,118 @@
+Downloading mojang_1.21.1.jar
+Applying patches
+Starting org.bukkit.craftbukkit.Main
+*** Warning, you've not updated in a while! ***
+*** Please download a new build as per instructions from https://papermc.io/downloads/paper ***
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[00:33:40 INFO]: [bootstrap] Running Java 21 (OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS; Eclipse Adoptium Temurin-21.0.13.1+2) on Linux 7.0.0-1024-azure (amd64)
+[00:33:40 INFO]: [bootstrap] Loading Paper 1.21.1-133-ver/1.21.1@3cb8529 (2025-03-28T16:14:36Z) for Minecraft 1.21.1
+[00:33:41 INFO]: [PluginInitializerManager] Initializing plugins...
+[00:33:41 INFO]: [ReobfServer] Remapping server...
+[00:33:47 INFO]: [ReobfServer] Done remapping server in 5322ms.
+[00:33:47 INFO]: [PluginRemapper] Remapping plugin 'plugins/logiclib-paper-0.3.0.jar'...
+[00:33:47 INFO]: [PluginRemapper] Remapping plugin 'plugins/rangesight-paper-1.5.0.jar'...
+[00:33:47 INFO]: [PluginRemapper] Done remapping plugin 'plugins/logiclib-paper-0.3.0.jar' in 112ms.
+[00:33:47 INFO]: [PluginRemapper] Done remapping plugin 'plugins/rangesight-paper-1.5.0.jar' in 122ms.
+[00:33:47 INFO]: [PluginInitializerManager] Initialized 2 plugins
+[00:33:47 INFO]: [PluginInitializerManager] Bukkit plugins (2):
+ - LogicLib (0.3.0), RangeSight (1.5.0)
+[00:33:51 INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[00:33:51 INFO]: Found new data pack file/bukkit, loading it automatically
+[00:33:51 INFO]: Found new data pack paper, loading it automatically
+[00:33:51 INFO]: No existing world data, creating new world
+[00:33:52 INFO]: Loaded 1290 recipes
+[00:33:52 INFO]: Loaded 1399 advancements
+[00:33:52 INFO]: Starting minecraft server version 1.21.1
+[00:33:52 INFO]: Loading properties
+[00:33:53 INFO]: This server is running Paper version 1.21.1-133-ver/1.21.1@3cb8529 (2025-03-28T16:14:36Z) (Implementing API version 1.21.1-R0.1-SNAPSHOT)
+[00:33:53 INFO]: [spark] This server bundles the spark profiler. For more information please visit https://docs.papermc.io/paper/profiling
+[00:33:53 INFO]: Server Ping Player Sample Count: 12
+[00:33:53 INFO]: Using 4 threads for Netty based IO
+[00:33:54 INFO]: [ChunkTaskScheduler] Chunk system is using 1 I/O threads, 1 worker threads, and population gen parallelism of 1 threads
+[00:33:54 INFO]: Default game type: SURVIVAL
+[00:33:54 INFO]: Generating keypair
+[00:33:54 INFO]: Starting Minecraft server on *:25565
+[00:33:54 INFO]: Using epoll channel type
+[00:33:54 INFO]: Paper: Using libdeflate (Linux x86_64) compression from Velocity.
+[00:33:54 INFO]: Paper: Using OpenSSL 3.x.x (Linux x86_64) cipher from Velocity.
+[00:33:54 INFO]: [LogicLib] Loading server plugin LogicLib v0.3.0
+[00:33:54 INFO]: [RangeSight] Loading server plugin RangeSight v1.5.0
+[00:33:54 INFO]: Preparing level "world"
+[00:34:06 INFO]: Preparing start region for dimension minecraft:overworld
+[00:34:13 INFO]: Time elapsed: 6164 ms
+[00:34:13 INFO]: Preparing start region for dimension minecraft:the_nether
+[00:34:14 INFO]: Time elapsed: 1919 ms
+[00:34:14 INFO]: Preparing start region for dimension minecraft:the_end
+[00:34:15 INFO]: Time elapsed: 518 ms
+[00:34:15 INFO]: [LogicLib] Enabling LogicLib v0.3.0
+[00:34:15 INFO]: [LogicLib] LogicLib for Paper 0.3.0 running on Minecraft 1.21.1
+[00:34:15 INFO]: [RangeSight] Enabling RangeSight v1.5.0
+[00:34:15 WARN]: [RangeSight] config.yml has a mistake (around line 1: while parsing a flow sequence). Using the default settings for now. Your file was kept as config.yml.broken-2026-12-30_00-34-15: fix it and rename it back to config.yml.
+[00:34:15 INFO]: [RangeSight] Range Sight 1.5.0 enabled on Minecraft 1.21.1 (long-distance particles on)
+[00:34:15 INFO]: [spark] Starting background profiler...
+[00:34:15 INFO]: Done preparing level "world" (21.233s)
+[00:34:15 INFO]: Running delayed init tasks
+[00:34:15 INFO]: Done (36.476s)! For help, type "help"
+[00:34:15 INFO]: *************************************************************************************
+[00:34:15 INFO]: This is the first time you're starting this server.
+[00:34:15 INFO]: It's recommended you read our 'Getting Started' documentation for guidance.
+[00:34:15 INFO]: View this and more helpful information here: https://docs.papermc.io/paper/next-steps
+[00:34:16 INFO]: *************************************************************************************
+[00:34:16 INFO]: Timings Reset
+[00:34:22 INFO]: [RangeSight] Self-test on Minecraft 1.21.1: expected [beacon square 50, spawner sphere 16, spawner box 4, conduit sphere 96, sculk sphere 8, sculk sphere 16, sculk sphere 8, sculk sphere 40, trial sphere 14, trial sphere 4, village area 27], found [village area 27, trial sphere 14, trial sphere 4, conduit sphere 96, sculk sphere 16, sculk sphere 8, sculk sphere 40, sculk sphere 8, spawner sphere 16, spawner box 4, beacon square 50], spawn chunks [-1, 6, 1, 8]
+[00:34:22 INFO]: [RangeSight] Range Sight self-test PASS
+[00:34:22 WARN]: [RangeSight] players/956e90cd-111b-4610-9d20-c33903f319a4.yml has a mistake (while parsing a flow sequence
+ in 'reader', line 1, column 11:
+    particle: [unclosed
+              ^
+expected ',' or ']', but got :
+ in 'reader', line 2, column 5:
+      - : :
+        ^
+). Using the default settings for this player; the file was kept as players/956e90cd-111b-4610-9d20-c33903f319a4.yml.broken-20261230-003422
+[00:34:22 WARN]: [RangeSight] players/956e90cd-111b-4610-9d20-c33903f319a4.yml: particle: use one of: dust, end_rod, flame, happy_villager, crit; using the default for that setting
+[00:34:22 WARN]: [RangeSight] players/956e90cd-111b-4610-9d20-c33903f319a4.yml: size: use a number from 0.5 to 4; using the default for that setting
+[00:34:22 INFO]: No player was found
+[00:34:22 INFO]: No player was found
+[00:34:22 INFO]: No player was found
+[00:34:22 INFO]: No player was found
+[00:34:22 INFO]: No player was found
+[00:34:22 INFO]: No player was found
+[00:34:22 INFO]: No player was found
+[00:34:22 INFO]: No player was found
+[00:34:22 INFO]: No player was found
+[00:34:22 INFO]: No player was found
+[00:34:22 INFO]: No player was found
+[00:34:22 INFO]: No player was found
+[00:34:22 INFO]: No player was found
+[00:34:22 INFO]: No player was found
+[00:34:22 INFO]: No player was found
+[00:34:22 INFO]: No player was found
+[00:34:22 INFO]: No player was found
+[00:34:22 INFO]: [RangeSight] Self-test: settings menu sent with /tellraw (17 lines)
+[00:34:22 INFO]: [RangeSight] Range Sight settings self-test PASS (95 checks)
+[00:34:23 INFO]: Stopping the server
+[00:34:23 INFO]: Stopping server
+[00:34:23 INFO]: [RangeSight] Disabling RangeSight v1.5.0
+[00:34:23 INFO]: [LogicLib] Disabling LogicLib v0.3.0
+[00:34:23 INFO]: Saving players
+[00:34:24 INFO]: Saving worlds
+[00:34:24 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[00:34:24 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'world'
+[00:34:24 INFO]: [ChunkHolderManager] Halted chunk system for world 'world'
+[00:34:24 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'world'
+[00:34:24 INFO]: [ChunkHolderManager] Saved 841 block chunks, 49 entity chunks, 0 poi chunks in world 'world' in 0.72s
+[00:34:24 INFO]: Saving chunks for level 'ServerLevel[world_nether]'/minecraft:the_nether
+[00:34:24 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'world_nether'
+[00:34:24 INFO]: [ChunkHolderManager] Halted chunk system for world 'world_nether'
+[00:34:24 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'world_nether'
+[00:34:25 INFO]: [ChunkHolderManager] Saved 841 block chunks, 49 entity chunks, 0 poi chunks in world 'world_nether' in 0.39s
+[00:34:25 INFO]: Saving chunks for level 'ServerLevel[world_the_end]'/minecraft:the_end
+[00:34:25 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'world_the_end'
+[00:34:25 INFO]: [ChunkHolderManager] Halted chunk system for world 'world_the_end'
+[00:34:25 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'world_the_end'
+[00:34:25 INFO]: [ChunkHolderManager] Saved 841 block chunks, 49 entity chunks, 0 poi chunks in world 'world_the_end' in 0.19s
+[00:34:25 INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[00:34:25 INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[00:34:25 INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[00:34:25 INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
