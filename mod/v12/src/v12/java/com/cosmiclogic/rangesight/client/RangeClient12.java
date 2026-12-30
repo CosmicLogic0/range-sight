@@ -59,6 +59,7 @@ public final class RangeClient12 {
     private static KeyBinding pickKey;
     private static KeyBinding sliceKey;
     private static KeyBinding slimeKey;
+    private static KeyBinding portalsKey;
     private static volatile RangeStats stats = RangeStats.EMPTY;
     private static int particleWait;
     /** Automatic test counters. */
@@ -105,6 +106,7 @@ public final class RangeClient12 {
         pickKey = new KeyBinding(RangeType.KEY_PICK, lwjgl2Key(RangeType.KEY_PICK_DEFAULT), RangeType.KEY_CATEGORY);
         sliceKey = new KeyBinding(RangeType.KEY_SLICE, 0, RangeType.KEY_CATEGORY);
         slimeKey = new KeyBinding(RangeType.KEY_SLIME, 0, RangeType.KEY_CATEGORY);
+        portalsKey = new KeyBinding(RangeType.KEY_PORTALS, 0, RangeType.KEY_CATEGORY);
     }
 
     static RangeStats stats() {
@@ -142,6 +144,7 @@ public final class RangeClient12 {
         ClientRegistry.registerKeyBinding(pickKey);
         ClientRegistry.registerKeyBinding(sliceKey);
         ClientRegistry.registerKeyBinding(slimeKey);
+        ClientRegistry.registerKeyBinding(portalsKey);
         MinecraftForge.EVENT_BUS.register(new Events());
         RangeSight.LOG.info("Range Sight client ready");
     }
@@ -245,6 +248,11 @@ public final class RangeClient12 {
                 slime(mc, mc.player.isSneaking());
             }
         }
+        while (portalsKey.isPressed()) {
+            if (mc.player != null && mc.world != null) {
+                portals(mc, mc.player.isSneaking());
+            }
+        }
         while (hudKey.isPressed()) {
             config.hudEnabled = !config.hudEnabled;
             config.save();
@@ -340,6 +348,29 @@ public final class RangeClient12 {
         }
     }
 
+    /** What the portals' key does (1.13.0): show how they link, or plan one here while sneaking. */
+    static void portals(Minecraft mc, boolean sneaking) {
+        Object[] what = config.portals().press(config, sneaking);
+        boolean on = config.portals().pressed(config, sneaking);
+        say(mc, Fx12.translate(what), on);
+        if (config.sounds) {
+            Fx12.click(mc, on, config.soundVolume);
+        }
+    }
+
+    /** The nether portal blocks around the player (1.13.0). */
+    static final Portals.World PORTALS = new Portals.World() {
+        @Override
+        public boolean loaded(int x, int z) {
+            return Minecraft.getMinecraft().world.getChunkProvider().getLoadedChunk(x >> 4, z >> 4) != null;
+        }
+
+        @Override
+        public boolean portal(int x, int y, int z) {
+            return Minecraft.getMinecraft().world.getBlockState(new BlockPos(x, y, z)).getBlock() == Blocks.PORTAL;
+        }
+    };
+
     /** What a range's key does: switch it, show the message, play the click (if sounds are on). */
     static void switchType(Minecraft mc, RangeType type) {
         boolean on = !config.isEnabled(type);
@@ -389,6 +420,7 @@ public final class RangeClient12 {
         config.slice().player(mc.player.posY);
         config.slimes().tick(mc.getIntegratedServer() == null ? null : (Long) mc.getIntegratedServer().getWorld(0).getSeed(),
                 dim0(mc) == 0, mc.player.posX, mc.player.posY, mc.player.posZ, 0);
+        config.portals().tick(config, PORTALS, dim0(mc) == 0 || dim0(mc) == -1 ? dim0(mc) : Portals.OTHER, mc.player.posX, mc.player.posY, mc.player.posZ, true);
         boolean rescan = config.preview().dropBuilt(world);
         if (config.previewEnabled) {
             for (net.minecraft.util.EnumHand hand : net.minecraft.util.EnumHand.values()) {
@@ -417,8 +449,8 @@ public final class RangeClient12 {
 
     /** What was found, plus the blocks that aren't placed yet; big round ranges cut at one height if the slice is on. */
     private static List<RangeShape> drawn(Minecraft mc) {
-        return config.slimes().with(config.slice().cut(config.preview().isEmpty() || mc.world == null ? shapes
-                : config.preview().with(shapes, String.valueOf(dim0(mc))), config), config);
+        return config.portals().with(config.slimes().with(config.slice().cut(config.preview().isEmpty() || mc.world == null ? shapes
+                : config.preview().with(shapes, String.valueOf(dim0(mc))), config), config), config);
     }
 
     private static void tickParticles(final Minecraft mc) {
@@ -885,6 +917,50 @@ public final class RangeClient12 {
         @Override
         public void pressSlime(boolean sneaking) {
             slime(mc, sneaking);
+        }
+
+        @Override
+        public void pressPortals(boolean sneaking) {
+            portals(mc, sneaking);
+        }
+
+        @Override
+        public int[] buildPortal(boolean nether, int x, int y, int z, boolean alongX) {
+            WorldServer w = mc.getIntegratedServer().getWorld(nether ? -1 : 0);
+            BlockPos at = new BlockPos(x, y, z);
+            mc.getIntegratedServer().addScheduledTask(() -> {
+                for (int i = -1; i <= 2; i++) {
+                    for (int j = -1; j <= 3; j++) {
+                        boolean frame = i < 0 || i > 1 || j < 0 || j > 2;
+                        w.setBlockState(alongX ? at.add(i, j, 0) : at.add(0, j, i), frame ? Blocks.OBSIDIAN.getDefaultState()
+                                : Blocks.PORTAL.getDefaultState().withProperty(net.minecraft.block.BlockPortal.AXIS,
+                                alongX ? net.minecraft.util.EnumFacing.Axis.X : net.minecraft.util.EnumFacing.Axis.Z), 18);
+                    }
+                }
+            });
+            return new int[]{x, y, z};
+        }
+
+        @Override
+        public void breakPortal(int x, int y, int z, boolean alongX) {
+            WorldServer w = mc.getIntegratedServer().getWorld(0);
+            mc.getIntegratedServer().addScheduledTask(() -> {
+                for (int i = 0; i < 2; i++) {
+                    for (int j = 0; j < 3; j++) {
+                        w.setBlockState(alongX ? new BlockPos(x + i, y + j, z) : new BlockPos(x, y + j, z + i), Blocks.AIR.getDefaultState(), 18);
+                    }
+                }
+            });
+        }
+
+        @Override
+        public int[] gameSaysPortal(boolean inNether, int x, int y, int z) { // 1.12.2 can only be asked by moving someone
+            return null;
+        }
+
+        @Override
+        public int[] feet() {
+            return new int[]{(int) Math.floor(mc.player.posX), (int) Math.floor(mc.player.posY), (int) Math.floor(mc.player.posZ)};
         }
 
         @Override

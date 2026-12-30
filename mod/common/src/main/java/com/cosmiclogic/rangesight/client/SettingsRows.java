@@ -95,7 +95,7 @@ public final class SettingsRows {
     }
 
     /** The pages behind the last tab (1.12.0): a second row of buttons switches between them. */
-    public static final String[] TOOLS = {"slice", "slime"};
+    public static final String[] TOOLS = {"slice", "slime", "portals"};
 
     static boolean isTool(String page) {
         for (String tool : TOOLS) {
@@ -107,6 +107,7 @@ public final class SettingsRows {
     }
 
     private static boolean resetArmed;
+    private static boolean forgetArmed;
 
     private SettingsRows() {
     }
@@ -177,6 +178,22 @@ public final class SettingsRows {
                 out.add(seed);
                 out.add(new Spec(Kind.BUTTON, -205, 6, 410, () -> h.tr(id + ".slice.key"), () -> -1, id + ".slime.key.tip", () -> { }, null, false));
                 break;
+            case "portals":
+                generic(out, c, RangeConfig.PAGE_PORTALS, 1, h); // 6 settings: 3 rows
+                colorField(out, c, RangeConfig.setting("portals.color"), 4, 0, h);
+                out.add(new Spec(Kind.BUTTON, 5, 4, 200, () -> h.tr(id + ".portals.known", c.portals().count(c, false), c.portals().count(c, true)),
+                        () -> -1, id + ".portals.known.tip", () -> { }, null, false));
+                out.add(new Spec(Kind.BUTTON, -205, 5, 200, () -> h.tr(id + (c.portals().plan(c) == null ? ".portals.plan.none" : ".portals.plan.remove")),
+                        () -> -1, id + ".portals.plan.tip", () -> c.portals().dropPlan(c), null, c.portals().plan(c) != null));
+                out.add(new Spec(Kind.BUTTON, 5, 5, 200, () -> h.tr(id + (forgetArmed ? ".settings.reset.confirm" : ".portals.forget")),
+                        () -> forgetArmed ? 0xFF5555 : -1, id + ".portals.forget.tip", () -> {
+                            if (forgetArmed) {
+                                c.portals().forget(c);
+                            }
+                            forgetArmed = !forgetArmed;
+                        }, null, true));
+                out.add(new Spec(Kind.BUTTON, -205, 6, 410, () -> h.tr(id + ".slice.key"), () -> -1, id + ".portals.key.tip", () -> { }, null, false));
+                break;
             default:
                 ranges(out, c, mc, h);
         }
@@ -201,6 +218,9 @@ public final class SettingsRows {
     public static void pressed(Spec spec) {
         if (!(RangeSight.MOD_ID + ".settings.reset.tip").equals(spec.tip)) {
             resetArmed = false;
+        }
+        if (!(RangeSight.MOD_ID + ".portals.forget.tip").equals(spec.tip)) {
+            forgetArmed = false;
         }
     }
 

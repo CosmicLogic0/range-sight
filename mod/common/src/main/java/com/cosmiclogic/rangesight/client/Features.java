@@ -84,6 +84,7 @@ final class Features {
         c.slimes().tick(mc.getSingleplayerServer() == null ? null : (Long) mc.getSingleplayerServer().overworld().getSeed(),
                 mc.level.dimension() == net.minecraft.world.level.Level.OVERWORLD, mc.player.getX(), mc.player.getY(), mc.player.getZ(),
                 com.cosmiclogic.rangesight.RangeMath.compare(RangeScanner.MC_VERSION, new int[]{1, 18, 0}) >= 0 ? -64 : 0);
+        c.portals().tick(c, PORTALS, portalDimension(mc), mc.player.getX(), mc.player.getY(), mc.player.getZ(), false);
         boolean rescan = c.preview().dropBuilt(world);
         if (c.previewEnabled) {
             for (InteractionHand hand : InteractionHand.values()) {
@@ -105,9 +106,27 @@ final class Features {
         return c.preview().lookAway() | rescan;
     }
 
-    /** What was found, plus the blocks that aren't placed yet; big round ranges cut at one height if the slice is on, and slime chunks. */
+    /** What was found, plus the blocks that aren't placed yet; big round ranges cut at one height if the slice is on, slime chunks and portals. */
     static List<RangeShape> drawn(List<RangeShape> found, RangeConfig c) {
-        return c == null ? found : c.slimes().with(c.slice().cut(c.preview().isEmpty() ? found : c.preview().with(found, dimension()), c), c);
+        return c == null ? found : c.portals().with(c.slimes().with(c.slice().cut(c.preview().isEmpty() ? found : c.preview().with(found, dimension()), c), c), c);
+    }
+
+    /** The nether portal blocks around the player (1.13.0). */
+    static final Portals.World PORTALS = new Portals.World() {
+        @Override
+        public boolean loaded(int x, int z) {
+            return Minecraft.getInstance().level.getChunkSource().getChunk(x >> 4, z >> 4, false) != null;
+        }
+
+        @Override
+        public boolean portal(int x, int y, int z) {
+            return Minecraft.getInstance().level.getBlockState(new BlockPos(x, y, z)).getBlock() == net.minecraft.world.level.block.Blocks.NETHER_PORTAL;
+        }
+    };
+
+    private static int portalDimension(Minecraft mc) {
+        return mc.level.dimension() == net.minecraft.world.level.Level.OVERWORLD ? Portals.OVERWORLD
+                : mc.level.dimension() == net.minecraft.world.level.Level.NETHER ? Portals.NETHER : Portals.OTHER;
     }
 
     /** What to say after a pick. */

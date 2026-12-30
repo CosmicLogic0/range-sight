@@ -65,6 +65,9 @@ Hold a beacon, conduit, spawner, sculk block, trial spawner or vault and look at
 ### 🟢 Slime chunks (if the server owner allows it)
 `/range slime` outlines the chunks around you where slimes spawn below Y 40, and says if you're in one or which way the nearest one is. `/range slime best` finds the best place for a slime farm: the square of 3x3 chunks with the most slime chunks near you. `/range slime 4` looks for a farm of 4x4 chunks. It's off until the owner sets `slime-chunks: true` in config.yml, because slime chunks give a bit of the world's seed away. A changed `seed-slime` in spigot.yml is used too.
 
+### 🌀 Where nether portals link
+Turn on `/range portal`, walk through a portal, and you're told how far the exit is from the exact matching spot. That spot is marked in the world, with the edge of the area where the game looks for a portal. `/range portal here` marks the place where you stand, so you can build the other portal in the right spot before the first one is lit. The line above the hotbar shows your place in the other dimension's coordinates.
+
 ### 🎯 Just this one
 A base full of spawners and sensors gets busy. Look at one block, up to 64 blocks away and even through walls, and type `/range this` to see only its range. Do it on more blocks to compare them, `/range hide` one that's in the way, and `/range unhide` to get everything back.
 
@@ -102,6 +105,8 @@ Range blocks near each player are looked up every few seconds, not every tick, a
 | **/range slice here**, **/range slice 64** | Keeps the slice at your height, or at the one you type (`follow` lets it move with you again) |
 | **/range slime** | Slime chunks around you on / off, if the server allows it |
 | **/range slime best**, **/range slime 4** | The best place for a slime farm, 3x3 chunks or the size you type |
+| **/range portal** | Where nether portals link, on / off |
+| **/range portal here**, **/range portal clear** | Marks the place where you stand and tells you its match, or removes the mark |
 | **/range list** | Shows every range type, its color and whether it's on |
 | **/range settings** | Your own settings, as a clickable menu in chat |
 | **/range set &lt;setting&gt; &lt;value&gt;** | Changes one of your settings (like `/range set preset colorblind`) |
@@ -114,7 +119,7 @@ Permissions: `rangesight.use` and `rangesight.slime` (everyone has them by defau
 ## 🔧 Settings for server owners
 `plugins/RangeSight/config.yml` sets how far to look for range blocks, how many outlines each player gets, how often to look again, long-distance particles on or off, and every range's color. Change it and run `/range reload`. If the file gets a typo, it's kept as `config.yml.broken-<date>` and the defaults are used, so the plugin never stops working.
 
-The `players:` section sets the limits for players' own settings: custom colors on or off, which particle types they may use, the biggest particle size, the smallest spacing, the fastest refresh, whether full shapes, sounds and slime chunks are allowed (slime chunks aren't until you say so), and the starting settings for new players. A bad value logs a warning and uses the default, and a player's setting outside your limits is brought back inside them.
+The `players:` section sets the limits for players' own settings: custom colors on or off, which particle types they may use, the biggest particle size, the smallest spacing, the fastest refresh, whether full shapes, sounds, portal links and slime chunks are allowed (slime chunks aren't until you say so), and the starting settings for new players. A bad value logs a warning and uses the default, and a player's setting outside your limits is brought back inside them.
 
 ## 📦 Requirements
 - **Paper:** Minecraft 1.12.2, 1.16.5, 1.18.2, 1.19.2, 1.20.1, 1.21.1, 1.21.11, 26.1, 26.2, 26.3, 26.4 and 26.4.1 (one file for all of them)

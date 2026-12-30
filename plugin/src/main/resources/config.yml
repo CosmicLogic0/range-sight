@@ -50,6 +50,8 @@ players:
   # collects enough of them could work the seed out. Uses seed-slime from spigot.yml. Also needs the permission
   # rangesight.slime, which everyone has unless you take it away. Added in 1.12.0.
   slime-chunks: false
+  # Let players see where nether portals link (/range portal). Added in 1.13.0.
+  portal-links: true
   # Settings for players who haven't changed anything (same keys as /range set).
   defaults:
     preset: default
@@ -85,6 +87,10 @@ players:
     slimeradius: 4
     slimebest: false
     slimefarm: 3
+    # Nether portal links: the matching spot in the other dimension, and the edge of the area where the game looks for a
+    # portal. Added in 1.13.0.
+    portals: false
+    portalarea: true
     # The ranges a player had on come back after a server restart. Added in 1.4.0.
     remember: true
     actionbar: false

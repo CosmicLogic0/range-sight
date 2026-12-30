@@ -161,13 +161,17 @@ public final class HudLayout {
             lines.add(translate.apply(slice));
             colors.add(text);
         }
-        for (Object[] slime : c.slimes().text(c)) {
-            Object last = slime[slime.length - 1];
-            if (slime.length > 1 && last instanceof String) { // the direction is a word too
-                slime[slime.length - 1] = translate.apply(new Object[]{last});
+        List<Object[]> tools = new ArrayList<>(c.slimes().text(c));
+        int slimes = tools.size();
+        tools.addAll(c.portals().text(c));
+        for (int i = 0; i < tools.size(); i++) {
+            Object[] line = tools.get(i);
+            Object last = line[line.length - 1];
+            if (line.length > 1 && last instanceof String) { // the direction is a word too
+                line[line.length - 1] = translate.apply(new Object[]{last});
             }
-            lines.add(SQUARE + " " + translate.apply(slime));
-            colors.add(withAlpha(c.slimeColor, alpha));
+            lines.add(SQUARE + " " + translate.apply(line));
+            colors.add(withAlpha(i < slimes ? c.slimeColor : c.portalsColor, alpha));
         }
         if (lines.isEmpty() || lines.size() == 1 && c.hudTitle) {
             lines.add(translate.apply(new Object[]{"rangesight.hud.none"}));

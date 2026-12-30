@@ -34,6 +34,7 @@ public final class RangeClient {
     private static KeyMapping pickKey;
     private static KeyMapping sliceKey;
     private static KeyMapping slimeKey;
+    private static KeyMapping portalsKey;
     /** Scans, switch messages and first-join tips shown (automatic test). */
     static int scans;
     static int messages;
@@ -64,6 +65,7 @@ public final class RangeClient {
         pickKey = new KeyMapping(RangeType.KEY_PICK, InputConstants.Type.KEYSYM, RangeType.KEY_PICK_DEFAULT, RangeType.KEY_CATEGORY);
         sliceKey = new KeyMapping(RangeType.KEY_SLICE, InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), RangeType.KEY_CATEGORY);
         slimeKey = new KeyMapping(RangeType.KEY_SLIME, InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), RangeType.KEY_CATEGORY);
+        portalsKey = new KeyMapping(RangeType.KEY_PORTALS, InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), RangeType.KEY_CATEGORY);
         RangeSight.LOG.info("Range Sight client ready ({} range types on)", countEnabled());
     }
 
@@ -78,6 +80,7 @@ public final class RangeClient {
         list.add(pickKey);
         list.add(sliceKey);
         list.add(slimeKey);
+        list.add(portalsKey);
         return list;
     }
 
@@ -132,6 +135,11 @@ public final class RangeClient {
         while (slimeKey.consumeClick()) {
             if (mc.player != null && mc.level != null) {
                 slime(mc, mc.player.isShiftKeyDown());
+            }
+        }
+        while (portalsKey.consumeClick()) {
+            if (mc.player != null && mc.level != null) {
+                portals(mc, mc.player.isShiftKeyDown());
             }
         }
         while (hudKey.consumeClick()) {
@@ -210,6 +218,14 @@ public final class RangeClient {
     static void slime(Minecraft mc, boolean sneaking) {
         Object[] what = config.slimes().press(config, sneaking);
         boolean on = SlimeChunks.pressed(config, sneaking);
+        say(mc, Component.literal(HudDraw.translate(what)), on);
+        Features.switched(mc, config, on);
+    }
+
+    /** What the portals' key does (1.13.0): show how they link, or plan one here while sneaking. */
+    static void portals(Minecraft mc, boolean sneaking) {
+        Object[] what = config.portals().press(config, sneaking);
+        boolean on = config.portals().pressed(config, sneaking);
         say(mc, Component.literal(HudDraw.translate(what)), on);
         Features.switched(mc, config, on);
     }

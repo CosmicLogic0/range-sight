@@ -442,6 +442,80 @@ final class ClientSelfTest {
         }
 
         @Override
+        public void pressPortals(boolean sneaking) {
+            RangeClient.portals(mc, sneaking);
+        }
+
+        @Override
+        public int[] buildPortal(boolean nether, int x, int y, int z, boolean alongX) {
+            IntegratedServer server = mc.getSingleplayerServer();
+            BlockPos at = new BlockPos(x, y, z);
+            server.execute(() -> {
+                ServerLevel level = server.getLevel(nether ? Level.NETHER : Level.OVERWORLD);
+                for (int i = -1; i <= 2; i++) {
+                    for (int j = -1; j <= 3; j++) {
+                        boolean frame = i < 0 || i > 1 || j < 0 || j > 2;
+                        level.setBlock(alongX ? at.offset(i, j, 0) : at.offset(0, j, i), frame ? Blocks.OBSIDIAN.defaultBlockState()
+                                : Blocks.NETHER_PORTAL.defaultBlockState().setValue(net.minecraft.world.level.block.NetherPortalBlock.AXIS,
+                                alongX ? net.minecraft.core.Direction.Axis.X : net.minecraft.core.Direction.Axis.Z), 18);
+                    }
+                }
+            });
+            return new int[]{x, y, z};
+        }
+
+        @Override
+        public void breakPortal(int x, int y, int z, boolean alongX) {
+            IntegratedServer server = mc.getSingleplayerServer();
+            server.execute(() -> {
+                for (int i = 0; i < 2; i++) {
+                    for (int j = 0; j < 3; j++) {
+                        server.overworld().setBlock(alongX ? new BlockPos(x + i, y + j, z) : new BlockPos(x, y + j, z + i), Blocks.AIR.defaultBlockState(), 18);
+                    }
+                }
+            });
+        }
+
+        /** Asks the game's own portal search. Its method has other parameters in every version, so it is found by what it takes and gives. */
+        @Override
+        public int[] gameSaysPortal(boolean inNether, int x, int y, int z) {
+            IntegratedServer server = mc.getSingleplayerServer();
+            return server.submit(() -> {
+                try {
+                    ServerLevel level = server.getLevel(inNether ? Level.NETHER : Level.OVERWORLD);
+                    Object forcer = level.getPortalForcer();
+                    for (java.lang.reflect.Method m : forcer.getClass().getMethods()) {
+                        Class<?>[] takes = m.getParameterTypes();
+                        if (m.getReturnType() != java.util.Optional.class || takes.length < 2 || takes.length > 3 || takes[0] != BlockPos.class
+                                || takes[1] != boolean.class) {
+                            continue; // the other one builds a portal and takes a direction
+                        }
+                        Object found = ((java.util.Optional<?>) (takes.length == 2 ? m.invoke(forcer, new BlockPos(x, y, z), inNether)
+                                : m.invoke(forcer, new BlockPos(x, y, z), inNether, level.getWorldBorder()))).orElse(null);
+                        if (found != null && !(found instanceof BlockPos)) { // up to 1.20.x: the whole portal
+                            for (java.lang.reflect.Field f : found.getClass().getFields()) {
+                                if (f.getType() == BlockPos.class) {
+                                    found = f.get(found);
+                                    break;
+                                }
+                            }
+                        }
+                        BlockPos at = (BlockPos) found;
+                        return at == null ? new int[0] : new int[]{at.getX(), at.getY(), at.getZ()};
+                    }
+                    throw new IllegalStateException("no portal search in " + forcer.getClass());
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+            }).join();
+        }
+
+        @Override
+        public int[] feet() {
+            return new int[]{(int) Math.floor(mc.player.getX()), (int) Math.floor(mc.player.getY()), (int) Math.floor(mc.player.getZ())};
+        }
+
+        @Override
         public boolean gameSaysSlime(int x, int z) {
             return net.minecraft.world.level.levelgen.WorldgenRandom.seedSlimeChunk(x, z,
                     mc.getSingleplayerServer().overworld().getSeed(), 987234911L).nextInt(10) == 0;

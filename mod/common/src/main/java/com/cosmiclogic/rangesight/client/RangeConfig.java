@@ -75,6 +75,7 @@ public final class RangeConfig {
     public static final String PAGE_EXTRAS = "extras";
     public static final String PAGE_SLICE = "slice";
     public static final String PAGE_SLIME = "slime";
+    public static final String PAGE_PORTALS = "portals";
 
     /** "Auto" for an optional color (follow the range's own color). */
     public static final int AUTO = 0;
@@ -160,7 +161,15 @@ public final class RangeConfig {
             new Setting(PAGE_SLIME, "slime.farm", "slimeFarm", Kind.INT, 1, 8, 1),
             new Setting(PAGE_SLIME, "slime.search", "slimeSearch", Kind.INT, 8, 64, 8),
             new Setting(PAGE_SLIME, "slime.text", "slimeText", Kind.BOOL, 0, 0, 0),
-            new Setting(PAGE_SLIME, "slime.color", "slimeColor", Kind.COLOR, 0, 0, 0)));
+            new Setting(PAGE_SLIME, "slime.color", "slimeColor", Kind.COLOR, 0, 0, 0),
+            // Nether portals
+            new Setting(PAGE_PORTALS, "portals.show", "portalsShow", Kind.BOOL, 0, 0, 0),
+            new Setting(PAGE_PORTALS, "portals.count", "portalsCount", Kind.INT, 1, 10, 1),
+            new Setting(PAGE_PORTALS, "portals.area", "portalsArea", Kind.BOOL, 0, 0, 0),
+            new Setting(PAGE_PORTALS, "portals.links", "portalsLinks", Kind.BOOL, 0, 0, 0),
+            new Setting(PAGE_PORTALS, "portals.text", "portalsText", Kind.BOOL, 0, 0, 0),
+            new Setting(PAGE_PORTALS, "portals.coords", "portalsCoords", Kind.BOOL, 0, 0, 0),
+            new Setting(PAGE_PORTALS, "portals.color", "portalsColor", Kind.COLOR, 0, 0, 0)));
 
     // ---- Look (defaults = how Range Sight looked before these settings existed)
     public String style = "lines";
@@ -267,6 +276,19 @@ public final class RangeConfig {
     /** The HUD's lines: in a slime chunk or not, the way to the nearest one and to the best place. */
     public boolean slimeText = true;
     public int slimeColor = 0xFF5CFF5C;
+    // ---- Nether portals (1.13.0)
+    public boolean portalsShow = false;
+    /** The nearest portals that are drawn, of each dimension. */
+    public int portalsCount = 3;
+    /** The square around a portal's matching spot where the game looks for the other one. */
+    public boolean portalsArea = true;
+    /** A line from a portal to the matching spot of the one it leads to. */
+    public boolean portalsLinks = true;
+    /** The HUD's lines: where a portal leads, and the way to the matching spot. */
+    public boolean portalsText = true;
+    /** The player's own place in the other dimension's coordinates, on the HUD. */
+    public boolean portalsCoords = true;
+    public int portalsColor = 0xFFB45CFF;
 
     /** Automatic test only (CI): config/rangesight-selftest.txt exists (or old "selfTest": true). Never saved. */
     public boolean selfTest;
@@ -286,6 +308,8 @@ public final class RangeConfig {
     /** The seeds the player typed for servers (1.12.0), as they typed them. */
     private final Map<String, String> seeds = new LinkedHashMap<>();
     private final SlimeChunks slimes = new SlimeChunks();
+    /** The nether portals seen in every world (1.13.0). */
+    private final Portals portals = new Portals();
     /** Which ranges were on in each world, last visited at the end. */
     private final Map<String, Set<RangeType>> worlds = new LinkedHashMap<>();
     /** The spots of the mob spawning range (1.6.0) and the player's own range (1.7.0) in each world, while they are on there. */
@@ -360,6 +384,7 @@ public final class RangeConfig {
     public void leaveWorld() {
         preview.clear();
         slimes.clear();
+        portals.clear();
         world = null;
     }
 
@@ -400,6 +425,10 @@ public final class RangeConfig {
 
     SlimeChunks slimes() {
         return slimes;
+    }
+
+    Portals portals() {
+        return portals;
     }
 
     /** The seed typed for this world or server, or "". */
@@ -1024,6 +1053,22 @@ public final class RangeConfig {
             } else if (typed != null) {
                 bad("seeds", typed.toString(), "no seeds");
             }
+            JsonElement seen = root.get("seenPortals");
+            if (seen != null && seen.isJsonObject()) {
+                for (Map.Entry<String, JsonElement> e : seen.getAsJsonObject().entrySet()) {
+                    if (!e.getValue().isJsonArray()) {
+                        bad("seenPortals." + e.getKey(), e.getValue().toString(), "no portals");
+                        continue;
+                    }
+                    for (JsonElement portal : e.getValue().getAsJsonArray()) {
+                        if (!portal.isJsonPrimitive() || !portals.load(e.getKey(), portal.getAsString())) {
+                            bad("seenPortals." + e.getKey(), portal.toString(), "not a portal");
+                        }
+                    }
+                }
+            } else if (seen != null) {
+                bad("seenPortals", seen.toString(), "no portals");
+            }
             JsonElement blocks = root.get("picked");
             if (blocks != null && blocks.isJsonObject()) {
                 for (Map.Entry<String, JsonElement> e : blocks.getAsJsonObject().entrySet()) {
@@ -1154,6 +1199,15 @@ public final class RangeConfig {
             typed.addProperty(e.getKey(), e.getValue());
         }
         root.add("seeds", typed);
+        JsonObject seen = new JsonObject();
+        for (Map.Entry<String, List<String>> e : portals.save().entrySet()) {
+            com.google.gson.JsonArray in = new com.google.gson.JsonArray();
+            for (String portal : e.getValue()) {
+                in.add(new JsonPrimitive(portal));
+            }
+            seen.add(e.getKey(), in);
+        }
+        root.add("seenPortals", seen);
         for (Map.Entry<RangeType, String> key : SPOT_KEYS.entrySet()) {
             JsonObject picked = new JsonObject();
             for (Map.Entry<String, MobSpot> e : spots.get(key.getKey()).entrySet()) {

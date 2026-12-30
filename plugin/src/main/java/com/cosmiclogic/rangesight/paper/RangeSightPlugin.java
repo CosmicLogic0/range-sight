@@ -27,7 +27,7 @@ import java.util.UUID;
 public final class RangeSightPlugin extends JavaPlugin implements Listener {
 
     static final String PREFIX = "&8[&bRange Sight&8]";
-    private static final String[] WORDS = {"all", "off", "list", "help", "menu", "only", "back", "save", "use", "next", "this", "hide", "unhide", "plan", "slice", "slime", "settings", "set", "reset", "reload"};
+    private static final String[] WORDS = {"all", "off", "list", "help", "menu", "only", "back", "save", "use", "next", "this", "hide", "unhide", "plan", "slice", "slime", "portal", "settings", "set", "reset", "reload"};
 
     /** Each player's chosen ranges. Kept when they log out; saved in their file for after a restart. */
     private final Map<UUID, Set<RangeType>> shown = new HashMap<>();
@@ -166,7 +166,105 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
         resetArmed.remove(id);
         before.remove(id);
         plans.remove(id);
+        portals.remove(id);
+        throughPortal.remove(id);
         looks.remove(id);
+    }
+
+    // ---------------------------------------------------------------- nether portals (1.13.0)
+
+    /** The portal each player walked through last, or the place they marked. Not saved. */
+    private final java.util.Map<UUID, PortalSpot> portals = new java.util.HashMap<>();
+    /** Players who just walked through a portal: how far off it is gets said once they are there. */
+    private final Set<UUID> throughPortal = new java.util.HashSet<>();
+
+    @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPortal(org.bukkit.event.player.PlayerPortalEvent event) {
+        org.bukkit.Location from = event.getFrom();
+        org.bukkit.Location to = event.getTo();
+        if (event.getCause() != org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.NETHER_PORTAL || to == null || to.getWorld() == null
+                || from.getWorld() == null || !linked(from.getWorld(), to.getWorld())) {
+            return;
+        }
+        UUID id = event.getPlayer().getUniqueId();
+        portals.put(id, new PortalSpot(from.getWorld().getName(), to.getWorld().getName(), nether(from.getWorld()), from.getX(), from.getBlockY(), from.getZ()));
+        throughPortal.add(id);
+    }
+
+    @EventHandler
+    public void onOtherWorld(org.bukkit.event.player.PlayerChangedWorldEvent event) {
+        Player player = event.getPlayer();
+        if (!throughPortal.remove(player.getUniqueId())) {
+            return;
+        }
+        PlayerPrefs p = prefs.get(player.getUniqueId(), settings);
+        PortalSpot spot = portals.get(player.getUniqueId());
+        if (p.portals && settings.limits.portals && spot != null && spot.other.equals(player.getWorld().getName())) {
+            org.bukkit.Location at = player.getLocation();
+            tell(player, p, spot.arrived(at.getX(), at.getZ()));
+        }
+    }
+
+    private static boolean nether(org.bukkit.World world) {
+        return world.getEnvironment() == org.bukkit.World.Environment.NETHER;
+    }
+
+    private static boolean linked(org.bukkit.World a, org.bukkit.World b) {
+        return nether(a) != nether(b) && (nether(a) ? b : a).getEnvironment() == org.bukkit.World.Environment.NORMAL;
+    }
+
+    /** The portal whose matching spot is in this player's world, or null. */
+    private PortalSpot portalHere(Player player, PlayerPrefs p) {
+        PortalSpot spot = p.portals && settings.limits.portals ? portals.get(player.getUniqueId()) : null;
+        return spot != null && player.getWorld().getName().equals(spot.other) ? spot : null;
+    }
+
+    /**
+     * /range portal (1.13.0): portal links on or off; "here" marks the place of a portal, "off" and "clear" do what they say.
+     * Returns what to tell the player; "&c..." if it didn't work.
+     */
+    String portal(Player player, PlayerPrefs mine, String how) {
+        if (!settings.limits.portals) {
+            return "&cThis server doesn't show portal links.";
+        }
+        String word = how == null ? "" : how.toLowerCase(java.util.Locale.ROOT);
+        if (!word.isEmpty() && !word.equals("here") && !word.equals("off") && !word.equals("clear")) {
+            return "&cUse &f/range portal&c, &f/range portal here&c, &f/range portal clear &cor &f/range portal off&c.";
+        }
+        org.bukkit.World world = player.getWorld();
+        org.bukkit.Location at = player.getLocation();
+        boolean nether = nether(world);
+        boolean links = nether || world.getEnvironment() == org.bukkit.World.Environment.NORMAL;
+        UUID id = player.getUniqueId();
+        if (word.equals("here")) {
+            if (!links) {
+                return "&cOnly portals in the Overworld and the Nether link to each other.";
+            }
+            String other = PortalSpot.partner(world.getName(), nether);
+            mine.portals = true;
+            portals.put(id, new PortalSpot(world.getName(), other == null ? "" : other, nether, at.getX(), at.getBlockY(), at.getZ()));
+        } else if (word.equals("clear")) {
+            boolean had = portals.remove(id) != null;
+            sinceDraw.remove(id);
+            return had ? "&7The marked portal is gone." : "&7No portal is marked. &f/range portal here &7marks the place where you stand.";
+        } else {
+            mine.portals = word.isEmpty() && !mine.portals;
+        }
+        prefs.save(id, mine, settings);
+        sinceDraw.remove(id);
+        Effects.click(player, mine.portals, mine);
+        if (!mine.portals) {
+            return "&7Portal links &coff&7.";
+        }
+        if (word.equals("here")) {
+            PortalSpot spot = portals.get(id);
+            return "&7Portal marked. Its match " + (nether ? "in the Overworld" : "in the Nether") + ": X &a" + spot.matchX() + "&7, Y &a" + spot.matchY()
+                    + "&7, Z &a" + spot.matchZ() + "&7. The game takes the nearest portal within &a" + spot.reach(RangeDrawer.oldPortals())
+                    + " blocks &7of it. Go there and the spot is shown.";
+        }
+        PortalSpot here = portalHere(player, mine);
+        return "&7Portal links &aon&7. " + (!links ? "Only the Overworld and the Nether have them." : "&a" + PortalSpot.coordinates(nether, at.getX(), at.getZ()) + "&7. "
+                + (here != null ? "&a" + here.way(at.getX(), at.getZ()) + "&7." : "Walk through a portal, or mark a place with &f/range portal here&7."));
     }
 
     private void drawAll() {
@@ -179,7 +277,10 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
             PlayerPrefs p = prefs.get(player.getUniqueId(), settings);
             SlimeSpots slimes = p.slime && mayShowSlimes(player) ? drawer.slimes(player.getWorld()) : null;
             boolean any = !p.picks.types(types, player.getWorld().getName()).isEmpty();
-            if (!any && slimes == null) {
+            PortalSpot portal = portalHere(player, p);
+            boolean coordinates = p.portals && settings.limits.portals && p.actionbar
+                    && player.getWorld().getEnvironment() != org.bukkit.World.Environment.THE_END;
+            if (!any && slimes == null && portal == null && !coordinates) {
                 continue;
             }
             int since = sinceDraw.getOrDefault(player.getUniqueId(), Integer.MAX_VALUE / 2) + 10;
@@ -200,10 +301,18 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
             if (slimes != null) {
                 drawer.drawSlimes(player, slimes, p);
             }
+            if (portal != null) {
+                drawer.drawPortal(player, portal, p);
+            }
             if (p.actionbar && !previewing) {
                 String line = any ? drawer.summary(player, types, p, spot, own) : null;
                 if (slimes != null) {
                     line = (line == null ? "" : line + "§7  ") + "§a" + drawer.slimeText(player, slimes, p);
+                }
+                if (coordinates) {
+                    org.bukkit.Location at = player.getLocation();
+                    line = (line == null ? "" : line + "§7  ") + "§d" + (portal != null ? portal.way(at.getX(), at.getZ())
+                            : PortalSpot.coordinates(nether(player.getWorld()), at.getX(), at.getZ()));
                 }
                 if (line != null && !Effects.actionBar(player, line) && !warnedActionBar) {
                     warnedActionBar = true;
@@ -396,6 +505,15 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
         }
         if (arg.equals("slice")) {
             String said = slice(player, types, mine, args.length > 1 ? args[1] : null).replace("/range", "/" + label);
+            if (said.startsWith("&c")) {
+                LogicText.send(player, PREFIX, said);
+            } else {
+                tell(player, mine, said);
+            }
+            return true;
+        }
+        if (arg.equals("portal")) {
+            String said = portal(player, mine, args.length > 1 ? args[1] : null).replace("/range", "/" + label);
             if (said.startsWith("&c")) {
                 LogicText.send(player, PREFIX, said);
             } else {
@@ -743,6 +861,11 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
             }
         } else if (words[0].equals("slice")) {
             slice(player, types, mine, words.length > 1 ? words[1] : null);
+        } else if (words[0].equals("portal")) {
+            String said = portal(player, mine, words.length > 1 ? words[1] : null);
+            if (said.startsWith("&c") || words.length > 1) { // where it is doesn't fit in the menu
+                LogicText.send(player, PREFIX, said);
+            }
         } else if (words[0].equals("slime")) {
             String said = slime(player, mine, words.length > 1 ? words[1] : null);
             if (said.startsWith("&c") || words.length > 1 && mine.slimeBest) { // where it is doesn't fit in the menu
@@ -827,6 +950,9 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
                 + " plan &7- keep it there to compare spots, &f/" + label + " plan clear &7- take them away");
         LogicText.send(sender, " &f/" + label + " slice &7- round ranges cut at your height, exactly along the blocks in range, &f/" + label
                 + " slice here &7or &f/" + label + " slice 64 &7- keep it at one height");
+        if (settings.limits.portals) {
+            LogicText.send(sender, " &f/" + label + " portal &7- where nether portals link, &f/" + label + " portal here &7- mark a portal's place and see its match");
+        }
         if (settings.limits.slimes) {
             LogicText.send(sender, " &f/" + label + " slime &7- slime chunks around you, &f/" + label + " slime best &7- the best place for a slime farm, &f/"
                     + label + " slime 4 &7- for a farm of 4x4 chunks");
@@ -889,6 +1015,14 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
             }
             return out;
         }
+        if (args.length == 2 && args[0].equalsIgnoreCase("portal")) {
+            for (String option : new String[]{"here", "clear", "off"}) {
+                if (option.startsWith(args[1].toLowerCase())) {
+                    out.add(option);
+                }
+            }
+            return out;
+        }
         if (args.length == 2 && args[0].equalsIgnoreCase("slime")) {
             for (String option : new String[]{"best", "2", "3", "4", "off"}) {
                 if (option.startsWith(args[1].toLowerCase())) {
@@ -942,7 +1076,8 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
                 all.add(type.id);
             }
             for (String word : WORDS) {
-                if ((!word.equals("reload") || sender.hasPermission("rangesight.admin")) && (!word.equals("slime") || settings.limits.slimes)) {
+                if ((!word.equals("reload") || sender.hasPermission("rangesight.admin")) && (!word.equals("slime") || settings.limits.slimes)
+                        && (!word.equals("portal") || settings.limits.portals)) {
                     all.add(word);
                 }
             }

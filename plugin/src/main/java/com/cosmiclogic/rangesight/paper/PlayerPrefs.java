@@ -71,6 +71,8 @@ final class PlayerPrefs {
             new Setting("slimeradius", Kind.INT, 1, 8, 1, "how many chunks around you slime chunks are shown"),
             new Setting("slimebest", Kind.BOOL, 0, 0, 0, "also mark the best place for a slime farm nearby"),
             new Setting("slimefarm", Kind.INT, 1, 8, 1, "how many chunks wide and long that farm will be"),
+            new Setting("portals", Kind.BOOL, 0, 0, 0, "where nether portals link: the matching spot in the other dimension"),
+            new Setting("portalarea", Kind.BOOL, 0, 0, 0, "the edge of the area around that spot where the game looks for a portal"),
             new Setting("remember", Kind.BOOL, 0, 0, 0, "bring your ranges back after a server restart"),
             new Setting("actionbar", Kind.BOOL, 0, 0, 0, "a summary of nearby ranges above your hotbar"),
             new Setting("compact", Kind.BOOL, 0, 0, 0, "shorter summary: only counts"),
@@ -91,6 +93,8 @@ final class PlayerPrefs {
         boolean sounds = true;
         /** Slime chunks give a bit of the world's seed away, so the owner has to turn them on (1.12.0). */
         boolean slimes = false;
+        /** Nether portal links (1.13.0). */
+        boolean portals = true;
         /** Defaults for players who haven't changed anything (also checked against the limits). */
         final Map<String, String> defaults = new LinkedHashMap<>();
     }
@@ -124,6 +128,9 @@ final class PlayerPrefs {
     int slimeRadius = 4;
     boolean slimeBest = false;
     int slimeFarm = 3;
+    /** Nether portal links (1.13.0). */
+    boolean portals = false;
+    boolean portalArea = true;
     /** Ranges that were on come back after a restart (1.4.0). */
     boolean remember = true;
     /** The ranges that were on, saved in the player's file while {@link #remember} is on. */
@@ -204,6 +211,8 @@ final class PlayerPrefs {
             case "slimeradius": return String.valueOf(slimeRadius);
             case "slimebest": return String.valueOf(slimeBest);
             case "slimefarm": return String.valueOf(slimeFarm);
+            case "portals": return String.valueOf(portals);
+            case "portalarea": return String.valueOf(portalArea);
             case "remember": return String.valueOf(remember);
             case "actionbar": return String.valueOf(actionbar);
             case "compact": return String.valueOf(compact);
@@ -300,6 +309,8 @@ final class PlayerPrefs {
             case "layers": layers = (int) Math.round((Double) value); break;
             case "gap": gap = (int) Math.round((Double) value); break;
             case "slime": slime = (Boolean) value; break;
+            case "portals": portals = (Boolean) value; break;
+            case "portalarea": portalArea = (Boolean) value; break;
             case "slimeradius": slimeRadius = (int) Math.round((Double) value); break;
             case "slimebest": slimeBest = (Boolean) value; break;
             case "slimefarm": slimeFarm = (int) Math.round((Double) value); break;
@@ -335,6 +346,8 @@ final class PlayerPrefs {
                 return limits.fullShapes || !"full".equals(value) ? null : "the server owner turned off full shapes";
             case "sounds":
                 return limits.sounds || !Boolean.TRUE.equals(value) ? null : "the server owner turned off sounds";
+            case "portals":
+                return limits.portals || !Boolean.TRUE.equals(value) ? null : "this server doesn't show portal links";
             case "slime":
                 return limits.slimes || !Boolean.TRUE.equals(value) ? null : "this server doesn't show slime chunks";
             default:
@@ -501,6 +514,8 @@ final class PlayerPrefs {
         slimeRadius = o.slimeRadius;
         slimeBest = o.slimeBest;
         slimeFarm = o.slimeFarm;
+        portals = o.portals;
+        portalArea = o.portalArea;
         remember = o.remember;
         shown.clear();
         shown.addAll(o.shown);

@@ -146,6 +146,46 @@ final class RangeDrawer {
         return pen.points;
     }
 
+    // ---------------------------------------------------------------- nether portals (1.13.0)
+
+    static final int PORTAL = 0xB45CFF;
+    /** Only this much of the search area's edge is drawn: 48 blocks around the player. */
+    private static final double PORTAL_NEAR = 48;
+
+    /** Minecraft before 1.16.2 looks 128 blocks far in the Nether too. */
+    static boolean oldPortals() {
+        return !com.cosmiclogic.logiclib.paper.LogicVersion.current().isAtLeast(1, 16, 2);
+    }
+
+    /** The matching spot of a portal, and the edge of the area where the game looks for the other one. Returns how many particles were sent. */
+    int drawPortal(Player player, PortalSpot spot, PlayerPrefs prefs) {
+        Location at = player.getLocation();
+        Pen pen = new Pen(player, prefs, settings.farParticles);
+        drawPortal(pen, spot, oldPortals(), prefs.portalArea, at.getX(), at.getY() + 0.15, at.getZ());
+        return pen.points;
+    }
+
+    static void drawPortal(Pen pen, PortalSpot spot, boolean old, boolean area, double px, double y, double pz) {
+        int x = spot.matchX();
+        int z = spot.matchZ();
+        if (Math.hypot(x - px, z - pz) <= PORTAL_NEAR) {
+            pen.box(x, spot.matchY(), z, x + 1, spot.matchY() + 3, z + 1, PORTAL);
+            pen.line(x + 0.5, y, z + 0.5, x + 0.5, y + 6, z + 0.5, PORTAL); // easy to see from the player's height
+        }
+        if (area) {
+            int r = spot.reach(old);
+            for (double i = -r; i <= r + 1; i++) {
+                for (int side = 0; side < 4; side++) {
+                    double ex = side == 0 ? x - r : side == 1 ? x + r + 1 : x + i;
+                    double ez = side == 2 ? z - r : side == 3 ? z + r + 1 : z + i;
+                    if (Math.abs(ex - px) <= PORTAL_NEAR && Math.abs(ez - pz) <= PORTAL_NEAR) {
+                        pen.point(ex, y, ez, darker(PORTAL));
+                    }
+                }
+            }
+        }
+    }
+
     // ---------------------------------------------------------------- slime chunks (1.12.0)
 
     /** The color of slime chunks; the best place for a farm is darker. */

@@ -149,6 +149,8 @@ final class SettingsMenu {
             case "slicey": return "Fixed slice at Y";
             case "layers": return "More slices above and below";
             case "gap": return "Blocks between those";
+            case "portals": return "Nether portal links";
+            case "portalarea": return "Portal search area";
             case "slime": return "Slime chunks";
             case "slimeradius": return "Chunks around you";
             case "slimebest": return "Best slime farm spot";

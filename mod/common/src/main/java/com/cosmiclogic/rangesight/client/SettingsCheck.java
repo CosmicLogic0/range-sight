@@ -71,6 +71,21 @@ public final class SettingsCheck {
         /** The slime chunks' key, sneaking or not. */
         void pressSlime(boolean sneaking);
 
+        /** The portals' key, sneaking or not. */
+        void pressPortals(boolean sneaking);
+
+        /** Builds a lit portal, two wide and three high, with its lowest corner here. */
+        int[] buildPortal(boolean nether, int x, int y, int z, boolean alongX);
+
+        /** Takes the portal blocks of such a portal in the Overworld away. */
+        void breakPortal(int x, int y, int z, boolean alongX);
+
+        /** The portal block the game itself finds for someone who arrives here; empty if none, null if it can't be asked. */
+        int[] gameSaysPortal(boolean inNether, int x, int y, int z);
+
+        /** The block of the player's feet. */
+        int[] feet();
+
         /** What the game itself says about a chunk of this world. */
         boolean gameSaysSlime(int x, int z);
 
@@ -112,6 +127,7 @@ public final class SettingsCheck {
     /** Saved values to compare after waiting. */
     private int savedA;
     private int savedB;
+    private int[] portal;
 
     public SettingsCheck() {
         build();
@@ -793,6 +809,92 @@ public final class SettingsCheck {
             p.config().resetToDefaults();
             p.config().hintShown = true;
         });
+        // 1.13.0: nether portals: seen, linked like the game does it, planned, on the HUD, forgotten when they are gone, saved.
+        add(60, p -> {
+            RangeConfig c = p.config();
+            c.setAll(false);
+            c.portals().forget(c);
+            check(p, p.preview(false).isEmpty(), "portals are drawn without asking");
+            int[] f = p.feet();
+            portal = p.buildPortal(false, f[0] + 6, f[1] + 1, f[2] - 3, false);
+            // One right at the matching spot, one 10 blocks further: the game takes the near one.
+            p.buildPortal(true, Portals.match(portal[0] + 0.5, false) + 3, 60, Portals.match(portal[2] + 1, false), true);
+            p.buildPortal(true, Portals.match(portal[0] + 0.5, false) - 9, 60, Portals.match(portal[2] + 1, false), true);
+        });
+        add(50, p -> {
+            RangeConfig c = p.config();
+            savedA = p.messages();
+            p.pressPortals(false);
+            check(p, c.portalsShow && p.messages() == savedA + 1, "the portals key did nothing");
+        });
+        add(80, p -> { // two rounds of looking for them
+            RangeConfig c = p.config();
+            check(p, c.portals().count(c, false) == 1 && c.portals().count(c, true) == 0, "seen " + c.portals().save());
+            Portals.Portal here = c.portals().known(c).get(0);
+            check(p, here.x == portal[0] && here.y == portal[1] && here.z == portal[2] && !here.alongX && here.width == 2 && here.height == 3,
+                    "the portal at " + portal[0] + " " + portal[1] + " " + portal[2] + " was seen as " + here);
+            check(p, c.portals().state(here, c.portals().known(c)) == Portals.NO_PARTNER, "a partner nobody has seen");
+            check(p, p.preview(false).size() == 1, "one portal, " + p.preview(false).size() + " outlines");
+            // What the player would have seen over there.
+            int mx = here.matchX();
+            int mz = here.matchZ();
+            check(p, c.portals().load(c.world(), "portal nether " + (mx - 9) + " 60 " + mz + " x 2 3")
+                    && c.portals().load(c.world(), "portal nether " + (mx + 3) + " 60 " + mz + " x 2 3"), "the Nether's portals can't be remembered");
+            Portals.Portal to = c.portals().leadsTo(here, c.portals().known(c));
+            check(p, to != null && to.x == mx + 3, "the portal leads to " + to);
+            int[] game = p.gameSaysPortal(true, mx, here.y, mz);
+            check(p, game == null || game.length == 3 && Math.abs(game[0] - to.x) <= 1 && game[2] == to.z && game[1] >= 60 && game[1] <= 62,
+                    "the game leads to " + java.util.Arrays.toString(game) + ", not to " + to);
+            game = p.gameSaysPortal(true, mx + 100, here.y, mz);
+            check(p, game == null || game.length == 0, "the game looks further than 16 blocks in the Nether");
+            p.log("Range Sight client self-test: nether portals " + (game == null ? "link by the rule of 1.12.2" : "link like the game says"));
+            check(p, c.portals().state(here, c.portals().known(c)) == Portals.BOTH_WAYS, "the two portals don't link both ways");
+            List<RangeShape> now = p.preview(false);
+            check(p, now.size() == 6, "two matching spots with their areas, a portal and its line: " + now.size() + " outlines");
+            c.set(set("portals.area"), "false");
+            c.set(set("portals.links"), "false");
+            check(p, p.preview(false).size() == 3, "the areas and lines can't be switched off");
+            c.set(set("portals.count"), "1");
+            check(p, p.preview(false).size() == 2, "the number of portals has no effect");
+            c.set(set("hud.enabled"), "true");
+            int all = texts(p.hudOps());
+            c.set(set("portals.coords"), "false");
+            check(p, texts(p.hudOps()) == all - 1, "the other dimension's coordinates can't be hidden");
+            c.set(set("portals.text"), "false");
+            check(p, texts(p.hudOps()) < all - 1, "the portal lines can't be hidden");
+            p.pressPortals(true);
+            check(p, c.portals().plan(c) != null && p.preview(false).size() == 2, "sneaking did not plan a portal");
+            RangeConfig again = new RangeConfig(p.testDir());
+            write(p.testDir(), "{\"seenPortals\":{\"server/a\":[\"portal nether 1 2 3 x 2 3\",\"portal moon 1 2 3 x 2 3\"],\"server/b\":7}}");
+            again.load();
+            check(p, again.badValues.contains("seenPortals.server/a") && again.badValues.contains("seenPortals.server/b"), "bad portals were not reported");
+            again.enterWorld("server/a");
+            RangeConfig third = new RangeConfig(p.testDir());
+            third.load();
+            third.enterWorld("server/a");
+            check(p, third.portals().count(third, true) == 1, "the portals of a server were not saved");
+            p.pressPortals(true);
+            check(p, c.portals().plan(c) == null, "sneaking again did not remove the plan");
+            p.breakPortal(portal[0], portal[1], portal[2], false);
+        });
+        add(2, p -> {
+            RangeConfig c = p.config();
+            check(p, c.portals().count(c, false) == 0 && c.portals().count(c, true) == 2, "the broken portal is still known: " + c.portals().save());
+            p.pressPortals(false);
+            check(p, !c.portalsShow && p.preview(false).isEmpty(), "the portals key did not switch them off");
+            c.resetToDefaults();
+            c.hintShown = true;
+            p.openSettings("portals");
+        });
+        add(2, p -> {
+            RangeConfig c = p.config();
+            check(p, "portals".equals(p.settingsPage()), "the portals page did not open");
+            check(p, p.pressSettingsButton("rangesight.setting.portals.show.tip") && c.portalsShow, "the portals page has no on/off button");
+            check(p, p.pressSettingsButton("rangesight.portals.forget.tip") && c.portals().count(c, true) == 2, "one click forgot the portals");
+            check(p, p.pressSettingsButton("rangesight.portals.forget.tip") && c.portals().known(c).isEmpty(), "the second click did not forget the portals");
+            c.resetToDefaults();
+            c.hintShown = true;
+        });
         // Every settings page opens; the Reset button (pressed twice) resets.
         for (final String page : SettingsRows.PAGES) {
             add(10, p -> p.openSettings(page));
@@ -811,7 +913,7 @@ public final class SettingsCheck {
             check(p, p.config().isAllDefault(), "the Reset button did not reset");
             p.closeScreen();
             p.log("live settings: colors, presets, opacity, ring, lines/particles, particle types, spacing, limit, HUD,"
-                    + " scan speed, outline limit, nearest of each, messages, sounds, tip, quick menu, saved sets, picked blocks, previews and plans, slices, slime chunks, settings pages, Reset OK");
+                    + " scan speed, outline limit, nearest of each, messages, sounds, tip, quick menu, saved sets, picked blocks, previews and plans, slices, slime chunks, nether portals, settings pages, Reset OK");
         });
     }
 

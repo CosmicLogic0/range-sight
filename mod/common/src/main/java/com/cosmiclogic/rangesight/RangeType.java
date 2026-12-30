@@ -96,4 +96,6 @@ public enum RangeType {
     public static final String KEY_SLICE = "key." + RangeSight.MOD_ID + ".slice";
     /** Shows slime chunks (1.12.0). No key at first either. */
     public static final String KEY_SLIME = "key." + RangeSight.MOD_ID + ".slime";
+    /** Shows which nether portals link (1.13.0). No key at first either. */
+    public static final String KEY_PORTALS = "key." + RangeSight.MOD_ID + ".portals";
 }

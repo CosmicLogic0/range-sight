@@ -37,6 +37,7 @@ final class PluginSettings {
         l.customColors = bool(config, "players.custom-colors", true, s.problems);
         l.fullShapes = bool(config, "players.full-shapes", true, s.problems);
         l.sounds = bool(config, "players.sounds", true, s.problems);
+        l.portals = bool(config, "players.portal-links", true, s.problems);
         l.slimes = bool(config, "players.slime-chunks", false, s.problems);
         l.maxSize = number(config, "players.max-size", 2, 0.5, 4, s.problems);
         l.minSpacing = number(config, "players.min-spacing", 0.5, 0.25, 4, s.problems);

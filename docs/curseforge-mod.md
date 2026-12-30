@@ -61,6 +61,9 @@ A sphere of 128 blocks is hard to read as a ball of lines. The slice view cuts b
 ### 🟢 Slime chunks
 Slimes spawn below Y 40 in one chunk out of ten. Range Sight outlines those chunks around you, says on the HUD if you're in one or how far and which way the nearest one is, and finds the **best place for a slime farm**: the square of 3x3 chunks (or any size from 1 to 8) with the most slime chunks near you, marked with a fence. Draw them at your feet, at Y 40, or as a box down to the bottom of the world. It works right away in your own worlds. On a server, type the seed on the **Slime chunks** page of the settings if you know it, or ask the owner to install [Range Sight Plugin](https://www.curseforge.com/minecraft/bukkit-plugins/range-sight).
 
+### 🌀 Where nether portals link
+You walk through your portal and come out at the wrong one? Turn on **Nether portals** (Tools page, or pick a key for it). Range Sight remembers the portals you come near and colors them: **green** if they link both ways, **orange** if the way back ends somewhere else, **gray** if no partner was seen. In the other dimension it marks the exact matching spot, with the area where the game looks for a portal around it. Sneak and press the key to plan a portal before you build it, and the HUD tells you where one on your spot would lead.
+
 ### 🎯 Just this one
 A base full of spawners and sensors gets busy. Look at one block, up to 64 blocks away and even through walls, and press **Numpad Enter** to see only its range, with its size in blocks above the hotbar. Pick more blocks to compare them, sneak and press it to hide one that's in the way, and look at nothing to get everything back.
 
@@ -68,7 +71,7 @@ A base full of spawners and sensors gets busy. Look at one block, up to 64 block
 Press **Numpad +** for one small menu with everything you switch while playing: every range with how many were found nearby, an **Only** button that shows just that one, **Go back** to what you had before, the HUD, lines or particles, and how far to look. Save up to four **sets** of ranges, like "farm" and "base", and go through them with **Numpad -**.
 
 ### ⚙️ Make it yours
-Press **Numpad .** (or click **Config** in the mod list) to open the settings. Seven pages: **Ranges, Colors, Look, HUD, Behavior, Extras and Tools** (slice view and slime chunks). Every change shows right away, and **Preview** hides the screen for a few seconds so you can see the result in your world. Hover any button to see what it does. Works on every version, 1.12.2 to 26.4.1.
+Press **Numpad .** (or click **Config** in the mod list) to open the settings. Seven pages: **Ranges, Colors, Look, HUD, Behavior, Extras and Tools** (slice view, slime chunks and nether portals). Every change shows right away, and **Preview** hides the screen for a few seconds so you can see the result in your world. Hover any button to see what it does. Works on every version, 1.12.2 to 26.4.1.
 
 ![The Range Sight settings screen](https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/gallery/mod-settings.jpg)
 
@@ -120,6 +123,7 @@ Every world and server remembers which ranges you had on there (you can turn tha
 | **Numpad .** | Open the settings screen |
 | *no key yet* | Slice view on / off (sneak: lock it at your height) |
 | *no key yet* | Slime chunks on / off (sneak: the best place for a slime farm) |
+| *no key yet* | Nether portal links on / off (sneak: plan a portal here) |
 
 Change any key in Options → Controls → Key Binds. All ranges start off; the first time you join a world, a chat tip tells you which key shows them all.
 

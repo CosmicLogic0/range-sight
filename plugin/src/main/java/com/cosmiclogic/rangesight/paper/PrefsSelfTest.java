@@ -359,6 +359,29 @@ final class PrefsSelfTest {
         check(oneChunk > 100 && slimePen.points > 3 * oneChunk && farm.slimes >= 2, "slime chunks use " + oneChunk + " and " + slimePen.points + " particles");
         check("slime".equals(QuickMenu.action(QuickMenu.SLIME, false, slimy)) && "slime best".equals(QuickMenu.action(QuickMenu.SLIME, true, slimy)), "the slime button");
         log.info("Range Sight settings self-test: " + same + " chunks checked against the server's slime chunks");
+        // 1.13.0: nether portals: the matching spot, the search area of this version, the worlds that belong together, and the menu.
+        org.bukkit.World down = null;
+        for (org.bukkit.World w : Bukkit.getWorlds()) {
+            down = w.getEnvironment() == org.bukkit.World.Environment.NETHER ? w : down;
+        }
+        check(down == null || down.getName().equals(PortalSpot.partner(overworld.getName(), false)), "the Nether is called " + (down == null ? "" : down.getName()));
+        PortalSpot door = new PortalSpot(overworld.getName(), overworld.getName() + "_nether", false, 801, 70, -80.5);
+        check(door.matchX() == 100 && door.matchZ() == -11 && door.reach(RangeDrawer.oldPortals()) == (RangeDrawer.oldPortals() ? 128 : 16), "a portal's match");
+        PlayerPrefs portal = new PlayerPrefs();
+        all.portals = false;
+        check(portal.set("portals", "on", all) != null, "portal links without the owner's yes");
+        all.portals = true;
+        check(portal.set("portals", "on", all) == null && portal.set("portalarea", "off", all) == null && !portal.portalArea, "the portal settings");
+        RangeDrawer.Pen portalPen = new RangeDrawer.Pen(null, portal, false);
+        RangeDrawer.drawPortal(portalPen, door, false, false, 100, 70, -11);
+        int spotOnly = portalPen.points;
+        RangeDrawer.drawPortal(portalPen, door, false, true, 100, 70, -11);
+        check(spotOnly > 50 && portalPen.points > 2 * spotOnly + 100, "a portal's match uses " + spotOnly + " and " + portalPen.points + " particles");
+        int before = portalPen.points;
+        RangeDrawer.drawPortal(portalPen, door, false, true, 5000, 70, -11);
+        check(portalPen.points == before, "particles for a match that is far away");
+        check("portal".equals(QuickMenu.action(QuickMenu.PORTALS, false, portal)) && "portal here".equals(QuickMenu.action(QuickMenu.PORTALS, true, portal)), "the portal button");
+        log.info("Range Sight settings self-test: nether portals OK, the search area is " + door.reach(RangeDrawer.oldPortals()) + " blocks in the Nether");
         // Every particle type exists here.
         for (String type : PlayerPrefs.PARTICLES) {
             check(com.cosmiclogic.logiclib.paper.LogicParticles.hasType(type), "particle " + type + " not found on this server");
