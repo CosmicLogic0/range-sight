@@ -11,6 +11,6 @@
 - Reset to defaults keeps your saved sets. Old settings files keep working.
 
 ## Fixed
-- Nothing was broken in 1.7.0 that we know of.
+- Minecraft 1.12.2: the mod list showed an old version number (1.2.0) for Range Sight.
 
 Tested automatically in a real game on every Minecraft version and loader before release.
