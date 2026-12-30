@@ -1,0 +1,96 @@
+Downloading mojang_1.18.2.jar
+Applying patches
+Starting org.bukkit.craftbukkit.Main
+*** Warning, you've not updated in a while! ***
+*** Please download a new build as per instructions from https://papermc.io/downloads ***
+System Info: Java 17 (OpenJDK 64-Bit Server VM 17.0.21.1+2) Host: Linux 7.0.0-1024-azure (amd64)
+Loading libraries, please wait...
+2026-12-30 10:04:28,254 ServerMain WARN Advanced terminal features are not available in this environment
+[10:04:30 ERROR]: Failed to load properties from file: server.properties
+[10:04:30 INFO]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
+[10:04:30 INFO]: Found new data pack file/bukkit, loading it automatically
+[10:04:31 INFO]: Loaded 7 recipes
+[10:04:32 INFO]: Starting minecraft server version 1.18.2
+[10:04:32 INFO]: Loading properties
+[10:04:32 INFO]: This server is running Paper version git-Paper-388 (MC: 1.18.2) (Implementing API version 1.18.2-R0.1-SNAPSHOT) (Git: fc9ee65 on ver/1.18.2)
+[10:04:32 INFO]: Using 4 threads for Netty based IO
+[10:04:32 INFO]: Server Ping Player Sample Count: 12
+[10:04:32 INFO]: Default game type: SURVIVAL
+[10:04:32 INFO]: Generating keypair
+[10:04:32 INFO]: Starting Minecraft server on *:25565
+[10:04:32 INFO]: Using epoll channel type
+[10:04:32 INFO]: Paper: Using libdeflate (Linux x86_64) compression from Velocity.
+[10:04:32 INFO]: Paper: Using Java cipher from Velocity.
+[10:04:32 INFO]: [LogicLib] Loading LogicLib v0.3.0
+[10:04:32 INFO]: [RangeSight] Loading RangeSight v1.7.0
+[10:04:32 INFO]: Preparing level "world"
+[10:04:38 INFO]: Preparing start region for dimension minecraft:overworld
+[10:04:38 INFO]: Preparing spawn area: 0%
+[10:04:38 INFO]: Time elapsed: 226 ms
+[10:04:38 INFO]: Preparing start region for dimension minecraft:the_end
+[10:04:38 INFO]: Time elapsed: 235 ms
+[10:04:38 INFO]: Preparing start region for dimension minecraft:the_nether
+[10:04:38 INFO]: Time elapsed: 191 ms
+[10:04:38 INFO]: [LogicLib] Enabling LogicLib v0.3.0
+[10:04:38 INFO]: [LogicLib] LogicLib for Paper 0.3.0 running on Minecraft 1.18.2
+[10:04:38 INFO]: [RangeSight] Enabling RangeSight v1.7.0
+[10:04:38 WARN]: [RangeSight] config.yml has a mistake (around line 1: while parsing a flow sequence). Using the default settings for now. Your file was kept as config.yml.broken-2026-12-30_10-04-38: fix it and rename it back to config.yml.
+[10:04:38 INFO]: [RangeSight] Range Sight 1.7.0 enabled on Minecraft 1.18.2 (long-distance particles on)
+[10:04:38 INFO]: Running delayed init tasks
+[10:04:38 INFO]: Done (6.626s)! For help, type "help"
+[10:04:38 INFO]: Timings Reset
+[10:04:45 INFO]: [RangeSight] Self-test on Minecraft 1.18.2: expected [beacon square 50, spawner sphere 16, spawner box 4, conduit sphere 96, sculk sphere 8, village area 27], found [village area 27, conduit sphere 96, sculk sphere 8, spawner sphere 16, spawner box 4, beacon square 50], spawn chunks [-12, -10, 6, 8]
+[10:04:45 INFO]: [RangeSight] Range Sight self-test PASS
+[10:04:45 WARN]: [RangeSight] players/0b35949f-fcc4-46d1-9bcc-9d0072f74432.yml has a mistake (while parsing a flow sequence
+ in 'reader', line 1, column 11:
+    particle: [unclosed
+              ^
+expected ',' or ']', but got :
+ in 'reader', line 2, column 5:
+      - : :
+        ^
+). Using the default settings for this player; the file was kept as players/0b35949f-fcc4-46d1-9bcc-9d0072f74432.yml.broken-20261230-100445
+[10:04:45 WARN]: [RangeSight] players/0b35949f-fcc4-46d1-9bcc-9d0072f74432.yml: particle: use one of: dust, end_rod, flame, happy_villager, crit; using the default for that setting
+[10:04:45 WARN]: [RangeSight] players/0b35949f-fcc4-46d1-9bcc-9d0072f74432.yml: size: use a number from 0.5 to 4; using the default for that setting
+[10:04:45 INFO]: No player was found
+[10:04:45 INFO]: No player was found
+[10:04:45 INFO]: No player was found
+[10:04:45 INFO]: No player was found
+[10:04:45 INFO]: No player was found
+[10:04:45 INFO]: No player was found
+[10:04:45 INFO]: No player was found
+[10:04:45 INFO]: No player was found
+[10:04:45 INFO]: No player was found
+[10:04:45 INFO]: No player was found
+[10:04:45 INFO]: No player was found
+[10:04:45 INFO]: No player was found
+[10:04:45 INFO]: No player was found
+[10:04:45 INFO]: No player was found
+[10:04:45 INFO]: No player was found
+[10:04:45 INFO]: No player was found
+[10:04:45 INFO]: No player was found
+[10:04:45 INFO]: No player was found
+[10:04:45 INFO]: No player was found
+[10:04:45 INFO]: No player was found
+[10:04:45 INFO]: No player was found
+[10:04:45 INFO]: No player was found
+[10:04:45 INFO]: No player was found
+[10:04:45 INFO]: [RangeSight] Self-test: settings menu sent with /tellraw (23 lines)
+[10:04:45 INFO]: [RangeSight] Range Sight settings self-test PASS (139 checks)
+[10:04:47 INFO]: Stopping the server
+[10:04:47 INFO]: Stopping server
+[10:04:47 INFO]: [RangeSight] Disabling RangeSight v1.7.0
+[10:04:47 INFO]: [LogicLib] Disabling LogicLib v0.3.0
+[10:04:47 INFO]: Saving players
+[10:04:47 INFO]: Saving worlds
+[10:04:55 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[10:04:55 INFO]: Saving chunks for level 'ServerLevel[world_the_end]'/minecraft:the_end
+[10:04:55 INFO]: Saving chunks for level 'ServerLevel[world_nether]'/minecraft:the_nether
+[10:04:55 INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[10:04:55 INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[10:04:55 INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[10:04:55 INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[10:04:56 INFO]: Flushing Chunk IO
+[10:04:56 INFO]: Closing Thread Pool
+2026-12-30 10:04:56,027 Log4j2-AsyncAppenderEventDispatcher-1-Async WARN Advanced terminal features are not available in this environment
+[10:04:56 INFO]: Closing Server
