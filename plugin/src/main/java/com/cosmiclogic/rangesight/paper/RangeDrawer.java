@@ -135,6 +135,16 @@ final class RangeDrawer {
         return out;
     }
 
+    /**
+     * The block in the player's hand and their planned ones (1.10.0), and the ranges of the same kind that are there
+     * already. Returns how many particles were sent.
+     */
+    int drawPreview(Player player, List<Source> sources, PlayerPrefs prefs) {
+        Pen pen = new Pen(player, prefs, settings.farParticles);
+        drawSources(pen, sources, EnumSet.allOf(RangeType.class), prefs, player.getLocation().getY() + 0.15);
+        return pen.points;
+    }
+
     private Scan scan(Player player, Set<RangeType> types, int nearest, Picks picks) {
         World world = player.getWorld();
         Scan scan = scans.get(player.getUniqueId());
@@ -481,7 +491,7 @@ final class RangeDrawer {
         }
     }
 
-    private static int beaconLevels(World world, int x, int y, int z) {
+    static int beaconLevels(World world, int x, int y, int z) {
         int levels = 0;
         for (int level = 1; level <= 4; level++) {
             int by = y - level;
@@ -500,7 +510,7 @@ final class RangeDrawer {
         return levels;
     }
 
-    private static int conduitFrames(World world, int x, int y, int z) {
+    static int conduitFrames(World world, int x, int y, int z) {
         int count = 0;
         for (int dx = -2; dx <= 2; dx++) {
             for (int dy = -2; dy <= 2; dy++) {

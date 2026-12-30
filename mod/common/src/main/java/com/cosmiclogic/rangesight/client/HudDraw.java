@@ -22,7 +22,7 @@ final class HudDraw {
     static void draw(Object context) {
         Minecraft mc = Minecraft.getInstance();
         RangeConfig config = RangeClient.config();
-        if (config == null || !config.hudEnabled || mc.options.hideGui || mc.player == null) {
+        if (config == null || !HudLayout.visible(config) || mc.options.hideGui || mc.player == null) {
             return;
         }
         GuiGraphics g = (GuiGraphics) context;

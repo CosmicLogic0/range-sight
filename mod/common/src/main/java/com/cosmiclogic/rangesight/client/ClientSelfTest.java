@@ -432,6 +432,18 @@ final class ClientSelfTest {
         }
 
         @Override
+        public void hold(String block) {
+            mc.player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, block == null ? net.minecraft.world.item.ItemStack.EMPTY
+                    : new net.minecraft.world.item.ItemStack(block.equals("beacon") ? net.minecraft.world.item.Items.BEACON : net.minecraft.world.item.Items.SPAWNER));
+        }
+
+        @Override
+        public List<RangeShape> preview(boolean down) {
+            Features.preview(mc, config, mc.player.getEyePosition(1f), new net.minecraft.world.phys.Vec3(0, down ? -1 : 1, 0));
+            return Features.drawn(RangeClient.rescanNow(), config);
+        }
+
+        @Override
         public void openSettings(String page) {
             Screens.open(mc, new SettingsScreen(null, page));
         }

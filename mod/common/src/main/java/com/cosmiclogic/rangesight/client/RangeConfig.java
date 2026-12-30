@@ -135,7 +135,12 @@ public final class RangeConfig {
             new Setting(PAGE_EXTRAS, "custom.middle", "customMiddle", Kind.CHOICE, 0, 0, 0, CUSTOM_MIDDLES),
             new Setting(PAGE_EXTRAS, "custom.follow", "customFollow", Kind.BOOL, 0, 0, 0),
             new Setting(PAGE_EXTRAS, "pick.distance", "pickDistance", Kind.INT, 8, 128, 8),
-            new Setting(PAGE_EXTRAS, "pick.box", "pickBox", Kind.BOOL, 0, 0, 0)));
+            new Setting(PAGE_EXTRAS, "pick.box", "pickBox", Kind.BOOL, 0, 0, 0),
+            new Setting(PAGE_EXTRAS, "preview.enabled", "previewEnabled", Kind.BOOL, 0, 0, 0),
+            new Setting(PAGE_EXTRAS, "preview.beacon", "previewBeacon", Kind.CHOICE, 0, 0, 0, PlacePreview.BEACON_SIZES),
+            new Setting(PAGE_EXTRAS, "preview.distance", "previewDistance", Kind.INT, 8, 128, 8),
+            new Setting(PAGE_EXTRAS, "preview.others", "previewOthers", Kind.BOOL, 0, 0, 0),
+            new Setting(PAGE_EXTRAS, "preview.text", "previewText", Kind.BOOL, 0, 0, 0)));
 
     // ---- Look (defaults = how Range Sight looked before these settings existed)
     public String style = "lines";
@@ -205,6 +210,16 @@ public final class RangeConfig {
     public int pickDistance = 64;
     /** Draws a box around the blocks that are shown alone, so you can see which ones they are. */
     public boolean pickBox = true;
+    /** Shows the range of a block in the player's hand where they would place it (1.10.0). */
+    public boolean previewEnabled = true;
+    /** Pyramid levels of a beacon that isn't placed yet: "auto", or 1 to 4. */
+    public String previewBeacon = "auto";
+    /** How far away that spot can be, in blocks. */
+    public int previewDistance = 32;
+    /** Also shows the ranges of this kind that are there already, even if they are off. */
+    public boolean previewOthers = true;
+    /** A line above the hotbar with its size and what it overlaps. */
+    public boolean previewText = true;
 
     /** Automatic test only (CI): config/rangesight-selftest.txt exists (or old "selfTest": true). Never saved. */
     public boolean selfTest;
@@ -237,6 +252,8 @@ public final class RangeConfig {
     private final Map<String, BlockPicks> picks = new LinkedHashMap<>();
     /** Only while a block is being picked: look for every kind, also the ones that are switched off. */
     boolean findEverything;
+    /** The block the player is about to place, and planned ones (1.10.0). Not saved. */
+    private final PlacePreview preview = new PlacePreview();
 
     /** The world the player is in right now, or null. */
     private String world;
@@ -290,6 +307,7 @@ public final class RangeConfig {
     }
 
     public void leaveWorld() {
+        preview.clear();
         world = null;
     }
 
@@ -324,19 +342,36 @@ public final class RangeConfig {
         return world == null ? new BlockPicks() : picks.computeIfAbsent(world, w -> new BlockPicks());
     }
 
+    PlacePreview preview() {
+        return preview;
+    }
+
+    /** Shown, or only for now because the player is about to place one of these. */
+    boolean shows(RangeType type) {
+        return isEnabled(type) || previewOthers && preview.wants(type);
+    }
+
     /** Has to be looked for: switched on, or one of its blocks is picked. */
     boolean finds(RangeType type) {
-        return isEnabled(type) || findEverything && BlockPicks.isBlock(type) || picks().needs(type);
+        return shows(type) || findEverything && BlockPicks.isBlock(type) || picks().needs(type);
     }
 
     /** Anything to look for at all. */
     boolean findsAny() {
-        return anyEnabled() || findEverything || picks().count(false) > 0;
+        return anyEnabled() || findEverything || picks().count(false) > 0 || previewOthers && !preview.isEmpty();
+    }
+
+    /** A pick with nothing there takes everything away, also the planned blocks. */
+    BlockPicks.Result picked(BlockPicks.Result r) {
+        boolean planned = (r.nothing() || r.cleared) && preview.clearPlans();
+        save();
+        return planned ? new BlockPicks.Result(null, 0, r.hide, true, true) : r;
     }
 
     /** Every block's range again, also the hidden ones. */
     public void clearPicks() {
         picks().clear();
+        preview.clearPlans();
         save();
     }
 

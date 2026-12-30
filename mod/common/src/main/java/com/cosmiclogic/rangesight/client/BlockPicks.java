@@ -81,7 +81,7 @@ public final class BlockPicks {
         }
     }
 
-    private static int range(RangeShape s) {
+    static int range(RangeShape s) {
         return (int) Math.round(s.kind == RangeShape.Kind.SPHERE ? s.d : (s.c - s.a - 1) / 2);
     }
 
@@ -198,7 +198,7 @@ public final class BlockPicks {
         for (RangeShape s : all) {
             String key = key(s, dimension);
             Boolean pick = key == null ? null : picks.get(key);
-            if (only ? pick == null || pick : key != null && (!c.isEnabled(s.type) || pick != null)) {
+            if (only ? pick == null || pick : key != null && (!c.shows(s.type) || pick != null)) {
                 continue;
             }
             out.add(s);

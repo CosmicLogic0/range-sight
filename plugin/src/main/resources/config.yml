@@ -64,6 +64,11 @@ players:
     height: 0
     middle: block
     follow: false
+    # Holding a beacon, conduit, spawner, sculk or trial block shows its range where it would be placed; how many pyramid
+    # levels to assume for a beacon (auto, or "1" to "4"); and the ranges of that kind nearby. Added in 1.10.0.
+    preview: true
+    levels: auto
+    others: true
     # The ranges a player had on come back after a server restart. Added in 1.4.0.
     remember: true
     actionbar: false

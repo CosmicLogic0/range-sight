@@ -142,6 +142,9 @@ final class SettingsMenu {
             case "height": return "Its height (0 = same as size)";
             case "middle": return "Its middle is a";
             case "follow": return "It moves with you";
+            case "preview": return "Range before placing";
+            case "levels": return "Levels of a new beacon";
+            case "others": return "With the others nearby";
             case "remember": return "Remember after restart";
             case "nearest": return "Nearest of each";
             case "actionbar": return "Summary above hotbar";

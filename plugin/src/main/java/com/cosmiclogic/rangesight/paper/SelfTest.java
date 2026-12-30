@@ -237,6 +237,26 @@ final class SelfTest {
             }
         }
 
+        // 1.10.0: a beacon in the hand, looking down at a glass floor next to the real one, then at the sky.
+        set(world, x + 7, y, z - 6, material("GLASS"), placed);
+        org.bukkit.util.Vector eye = new org.bukkit.util.Vector(x + 7.5, y + 5.6, z - 5.5);
+        Preview.Spot spot = Preview.look(world, "beacon", eye, new org.bukkit.util.Vector(0, -1, 0), "auto");
+        List<Preview.Spot> plans = new ArrayList<>();
+        String line = spot == null ? "" : Preview.text(spot, drawer.findSources(world, new Location(world, x, y, z), false, java.util.EnumSet.of(RangeType.BEACON), 0));
+        boolean previewOk = spot != null && spot.x == x + 7 && spot.y == y + 1 && spot.z == z - 6 && spot.range == 50 && !spot.built
+                && line.equals("Beacon here: 50 blocks once its pyramid is built, overlaps 1")
+                && Preview.look(world, "beacon", eye, new org.bukkit.util.Vector(0, 1, 0), "auto") == null
+                && Preview.look(world, "beacon", eye, new org.bukkit.util.Vector(0, -1, 0), "1").range == 20;
+        // On the real pyramid: its levels count. A plan goes away once the block is there and works.
+        set(world, x, y, z, Material.AIR, new ArrayList<>());
+        Preview.Spot top = Preview.look(world, "beacon", new org.bukkit.util.Vector(x + 0.5, y + 5.6, z + 0.5), new org.bukkit.util.Vector(0, -1, 0), "auto");
+        previewOk &= top != null && top.y == y && top.range == 50 && top.built && Preview.toggle(plans, top) && spot != null && Preview.toggle(plans, spot);
+        Preview.dropBuilt(plans, world);
+        previewOk &= plans.size() == 2;
+        set(world, x, y, z, material("BEACON"), new ArrayList<>());
+        Preview.dropBuilt(plans, world);
+        previewOk &= plans.size() == 1 && !Preview.toggle(plans, spot) && plans.isEmpty();
+
         int[] chunks = RangeDrawer.spawnChunks(world);
         log.info("Self-test on Minecraft " + LogicVersion.current() + ": expected " + expected + ", found " + found
                 + ", spawn chunks " + (chunks == null ? "none" : Arrays.toString(chunks)));
@@ -261,12 +281,13 @@ final class SelfTest {
             extra.remove(e);
         }
         boolean spawnOk = LogicVersion.current().isAtLeast(1, 21, 9) ? chunks == null : chunks != null;
-        if (missing.isEmpty() && extra.isEmpty() && spawnOk && nearestOk && pickOk) {
+        if (missing.isEmpty() && extra.isEmpty() && spawnOk && nearestOk && pickOk && previewOk) {
             log.info("Range Sight self-test PASS");
             PrefsSelfTest.run(drawer, log);
             return true;
         }
         log.severe("Range Sight self-test FAIL: missing " + missing + ", unexpected " + extra + ", spawn chunks ok " + spawnOk
+                + ", before placing ok " + previewOk + " (" + line + ")"
                 + ", only one block ok " + pickOk + " (" + looked + "), nearest of each ok " + nearestOk + " " + one);
         return false;
     }

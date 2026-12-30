@@ -52,6 +52,9 @@ Building something round, or keeping a farm 128 blocks away? Press **Numpad /** 
 
 ![Every range, its own color and key](https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/ranges.png)
 
+### 📐 Before you place it
+Hold a beacon, conduit, spawner, sculk block, trial spawner or vault and look at a spot: its range is drawn right there before you place it, with the pyramid levels that are already under it. A line above the hotbar says how far it will reach and what it overlaps, or how many blocks are left to the next one. **Numpad Enter** keeps that spot, so you can plan up to 8 beacons and only then start building.
+
 ### 🎯 Just this one
 A base full of spawners and sensors gets busy. Look at one block, up to 64 blocks away and even through walls, and press **Numpad Enter** to see only its range, with its size in blocks above the hotbar. Pick more blocks to compare them, sneak and press it to hide one that's in the way, and look at nothing to get everything back.
 
@@ -105,7 +108,7 @@ Every world and server remembers which ranges you had on there (you can turn tha
 | **Numpad /** | Your own range around the spot you stand on, on / off |
 | **Numpad +** | Quick menu |
 | **Numpad -** | Next saved set of ranges |
-| **Numpad Enter** | Only the range of the block you look at (sneak: hide that one) |
+| **Numpad Enter** | Only the range of the block you look at (sneak: hide that one), or plan the block in your hand |
 | **Numpad 0** | Every range on / off |
 | **Numpad 9** | HUD panel on / off |
 | **Numpad .** | Open the settings screen |

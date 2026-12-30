@@ -251,6 +251,7 @@ public final class RangeClient12 {
         }
         showHints(mc);
         selfTest(mc);
+        changed |= preview(mc, mc.player.getPositionEyes(1f), mc.player.getLookVec());
         if (changed || ++ticks >= config.updateTicks) {
             ticks = 0;
             scanNow(mc);
@@ -277,6 +278,14 @@ public final class RangeClient12 {
 
     /** What the key for one block's range does (1.9.0): only the block the player looks at, or hide it while sneaking. */
     static void pick(Minecraft mc, boolean hide, double ex, double ey, double ez, double lx, double ly, double lz) {
+        Boolean planned = hide ? null : config.preview().toggle(); // a block in the hand: plan it here (1.10.0)
+        if (planned != null) {
+            say(mc, Fx12.translate(config.preview().message(Fx12::translate)), planned);
+            if (config.sounds) {
+                Fx12.click(mc, planned, config.soundVolume);
+            }
+            return;
+        }
         List<RangeShape> all;
         config.findEverything = true;
         try {
@@ -284,8 +293,7 @@ public final class RangeClient12 {
         } finally {
             config.findEverything = false;
         }
-        BlockPicks.Result r = config.picks().press(all, String.valueOf(dim0(mc)), ex, ey, ez, lx, ly, lz, config.pickDistance, hide);
-        config.save();
+        BlockPicks.Result r = config.picked(config.picks().press(all, String.valueOf(dim0(mc)), ex, ey, ez, lx, ly, lz, config.pickDistance, hide));
         if (r.nothing()) {
             hints++;
             chat(mc, RangeSight.MOD_ID + ".pick.nothing", pickKey.getDisplayName(), false);
@@ -320,7 +328,62 @@ public final class RangeClient12 {
         shapes = RangeStats.limit(all, config);
     }
 
+    /** Every tick (1.10.0): a beacon or spawner in either hand shows its range where the player would place it. */
+    static boolean preview(final Minecraft mc, net.minecraft.util.math.Vec3d eye, net.minecraft.util.math.Vec3d look) {
+        PlacePreview.World world = new PlacePreview.World() {
+            @Override
+            public String block(int x, int y, int z) {
+                return name12(mc.world.getBlockState(new BlockPos(x, y, z)).getBlock());
+            }
+
+            @Override
+            public int built(String block, int x, int y, int z) {
+                return block.equals("beacon") ? beaconLevels(mc.world, new BlockPos(x, y, z)) : 0;
+            }
+
+            @Override
+            public double top() {
+                return mc.world.getHeight();
+            }
+
+            @Override
+            public String dimension() {
+                return String.valueOf(dim0(mc));
+            }
+        };
+        boolean rescan = config.preview().dropBuilt(world);
+        if (config.previewEnabled) {
+            for (net.minecraft.util.EnumHand hand : net.minecraft.util.EnumHand.values()) {
+                String block = name12(net.minecraft.block.Block.getBlockFromItem(mc.player.getHeldItem(hand).getItem()));
+                if (PlacePreview.type(block) == null) {
+                    continue;
+                }
+                net.minecraft.util.math.Vec3d to = eye.add(look.normalize().scale(config.previewDistance));
+                net.minecraft.util.math.RayTraceResult hit = mc.world.rayTraceBlocks(eye, to, false, false, false);
+                if (hit == null || hit.typeOfHit != net.minecraft.util.math.RayTraceResult.Type.BLOCK) {
+                    break;
+                }
+                BlockPos at = hit.getBlockPos();
+                if (!mc.world.getBlockState(at).getBlock().isReplaceable(mc.world, at)) { // next to it, or in place of grass or snow
+                    at = at.offset(hit.sideHit);
+                }
+                return config.preview().look(config, block, at.getX(), at.getY(), at.getZ(), world) | rescan;
+            }
+        }
+        return config.preview().lookAway() | rescan;
+    }
+
+    private static String name12(net.minecraft.block.Block block) {
+        return block == Blocks.BEACON ? "beacon" : block == Blocks.MOB_SPAWNER ? "spawner" : "";
+    }
+
+    /** What was found, plus the blocks that aren't placed yet. */
+    private static List<RangeShape> drawn(Minecraft mc) {
+        return config.preview().isEmpty() ? shapes : config.preview().with(shapes, String.valueOf(dim0(mc)));
+    }
+
     private static void tickParticles(final Minecraft mc) {
+        List<RangeShape> shapes = drawn(mc);
         if ("lines".equals(config.style) || shapes.isEmpty()) {
             particleWait = 0;
             return;
@@ -483,8 +546,8 @@ public final class RangeClient12 {
 
     // ---------------------------------------------------------------- draw
     private static void render(float partialTicks) {
-        List<RangeShape> current = shapes;
         Minecraft mc = Minecraft.getMinecraft();
+        List<RangeShape> current = drawn(mc);
         Entity view = mc.getRenderViewEntity();
         if (current.isEmpty() || view == null || mc.player == null || "particles".equals(config.style)) {
             return;
@@ -773,6 +836,19 @@ public final class RangeClient12 {
         public void pick(double x, double y, double z, boolean hide) {
             net.minecraft.util.math.Vec3d eye = mc.player.getPositionEyes(1f);
             RangeClient12.pick(mc, hide, eye.x, eye.y, eye.z, x - eye.x, y - eye.y, z - eye.z);
+        }
+
+        @Override
+        public void hold(String block) {
+            mc.player.setHeldItem(net.minecraft.util.EnumHand.MAIN_HAND, block == null ? net.minecraft.item.ItemStack.EMPTY
+                    : new net.minecraft.item.ItemStack(block.equals("beacon") ? Blocks.BEACON : Blocks.MOB_SPAWNER));
+        }
+
+        @Override
+        public List<RangeShape> preview(boolean down) {
+            RangeClient12.preview(mc, mc.player.getPositionEyes(1f), new net.minecraft.util.math.Vec3d(0, down ? -1 : 1, 0));
+            scanNow(mc);
+            return drawn(mc);
         }
 
         @Override

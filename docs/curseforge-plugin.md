@@ -56,6 +56,9 @@ Outlines use long-distance particles of every type and size, so a 50-block beaco
 ### 🧭 Quick menu and saved sets
 `/range menu` opens a chest menu with a button for every range: click to switch it, right-click to show **only** that one. Save up to four sets of ranges, like one for your farm and one for your base, and switch between them with a click or `/range next`. `/range back` brings back what you had on before.
 
+### 📐 Before you place it
+Hold a beacon, conduit, spawner, sculk block, trial spawner or vault and look at a spot: its range is drawn right there before you place it, with the pyramid levels that are already under it. A line above the hotbar says how far it will reach and what it overlaps, or how many blocks are left to the next one. `/range plan` keeps that spot, so you can plan up to 8 beacons and only then start building.
+
 ### 🎯 Just this one
 A base full of spawners and sensors gets busy. Look at one block, up to 64 blocks away and even through walls, and type `/range this` to see only its range. Do it on more blocks to compare them, `/range hide` one that's in the way, and `/range unhide` to get everything back.
 
@@ -87,6 +90,8 @@ Range blocks near each player are looked up every few seconds, not every tick, a
 | **/range this** | Only the range of the block you look at |
 | **/range hide** | Hides the range of the block you look at |
 | **/range unhide** | Every block's range again |
+| **/range plan** | Keeps the range of the block in your hand where you look (again: takes it away) |
+| **/range plan clear** | Takes all planned blocks away |
 | **/range list** | Shows every range type, its color and whether it's on |
 | **/range settings** | Your own settings, as a clickable menu in chat |
 | **/range set &lt;setting&gt; &lt;value&gt;** | Changes one of your settings (like `/range set preset colorblind`) |

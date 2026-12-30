@@ -69,9 +69,32 @@ public final class HudLayout {
                                  Function<Object[], String> translate, ToIntFunction<String> width, int lineHeight,
                                  int guiWidth, int guiHeight) {
         List<Op> out = new ArrayList<>();
-        if (!c.hudEnabled) {
-            return out;
+        if (c.hudEnabled) {
+            out.addAll(panel(c, stats, types, translate, width, lineHeight, guiWidth, guiHeight));
         }
+        String preview = c.previewText ? c.preview().text(translate) : null;
+        if (preview != null) { // above the hotbar and the game's own messages, in the middle
+            if (out.isEmpty()) {
+                fittedFor = c;
+                fittedFrom = c.hudScale;
+                fitted = 1f;
+            }
+            float s = scale(c);
+            out.add(new Op(Math.round((guiWidth / s - width.applyAsInt(preview)) / 2), Math.max(0, Math.round((guiHeight - 72) / s) - lineHeight - 4),
+                    0, 0, preview, withAlpha(c.preview().color(), 255)));
+        }
+        return out;
+    }
+
+    /** Something to draw: the panel, or the line about a block that is about to be placed. */
+    static boolean visible(RangeConfig c) {
+        return c.hudEnabled || c.previewText && c.preview().searching() != null;
+    }
+
+    private static List<Op> panel(RangeConfig c, RangeStats stats, List<RangeType> types,
+                                  Function<Object[], String> translate, ToIntFunction<String> width, int lineHeight,
+                                  int guiWidth, int guiHeight) {
+        List<Op> out = new ArrayList<>();
         int alpha = Math.round(255 * c.hudOpacity / 100f);
         int text = withAlpha(c.hudTextColor, alpha);
         int dim = withAlpha(0xFF808080, alpha);
@@ -128,6 +151,10 @@ public final class HudLayout {
                 lines.add(translate.apply(new Object[]{hidden ? "rangesight.hud.hidden" : "rangesight.hud.only", picked}));
                 colors.add(text);
             }
+        }
+        if (c.preview().plans() > 0) {
+            lines.add(translate.apply(new Object[]{"rangesight.hud.planned", c.preview().plans()}));
+            colors.add(text);
         }
         if (lines.isEmpty() || lines.size() == 1 && c.hudTitle) {
             lines.add(translate.apply(new Object[]{"rangesight.hud.none"}));

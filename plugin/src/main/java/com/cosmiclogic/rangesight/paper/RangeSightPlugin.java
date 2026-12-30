@@ -27,7 +27,7 @@ import java.util.UUID;
 public final class RangeSightPlugin extends JavaPlugin implements Listener {
 
     static final String PREFIX = "&8[&bRange Sight&8]";
-    private static final String[] WORDS = {"all", "off", "list", "help", "menu", "only", "back", "save", "use", "next", "this", "hide", "unhide", "settings", "set", "reset", "reload"};
+    private static final String[] WORDS = {"all", "off", "list", "help", "menu", "only", "back", "save", "use", "next", "this", "hide", "unhide", "plan", "settings", "set", "reset", "reload"};
 
     /** Each player's chosen ranges. Kept when they log out; saved in their file for after a restart. */
     private final Map<UUID, Set<RangeType>> shown = new HashMap<>();
@@ -37,6 +37,9 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
     private final Map<UUID, Spot> ownSpots = new HashMap<>();
     /** What each player had on before all, off, only or a set, for /range back (1.8.0). */
     private final Map<UUID, Set<RangeType>> before = new HashMap<>();
+    /** Blocks each player plans to place (1.10.0), until they log out. */
+    private final Map<UUID, List<Preview.Spot>> plans = new HashMap<>();
+    private final Map<UUID, Look> looks = new HashMap<>();
     private final QuickMenu menu = new QuickMenu(this);
     private RangeDrawer drawer;
     private PluginSettings settings = new PluginSettings();
@@ -162,11 +165,14 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
         sinceDraw.remove(id);
         resetArmed.remove(id);
         before.remove(id);
+        plans.remove(id);
+        looks.remove(id);
     }
 
     private void drawAll() {
         for (Player player : Bukkit.getOnlinePlayers()) {
             Set<RangeType> types = shown.get(player.getUniqueId());
+            boolean previewing = drawPreview(player, types);
             if (types == null) {
                 continue;
             }
@@ -187,7 +193,7 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
             Spot spot = spots.get(player.getUniqueId());
             Spot own = ownSpot(player, p);
             drawer.draw(player, types, p, spot, own);
-            if (p.actionbar) {
+            if (p.actionbar && !previewing) {
                 String line = drawer.summary(player, types, p, spot, own);
                 if (line != null && !Effects.actionBar(player, line) && !warnedActionBar) {
                     warnedActionBar = true;
@@ -195,6 +201,90 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
                 }
             }
         }
+    }
+
+    /** What was drawn last for the block in a player's hand. */
+    private static final class Look {
+        Preview.Spot spot;
+        long scanned;
+        List<RangeDrawer.Source> others = new ArrayList<>();
+        int since;
+    }
+
+    /**
+     * The block in the player's hand where they would place it, and their planned blocks (1.10.0). Costs nothing for
+     * players who hold something else. True if the line above the hotbar is about that block.
+     */
+    private boolean drawPreview(Player player, Set<RangeType> on) {
+        UUID id = player.getUniqueId();
+        PlayerPrefs p = prefs.get(id, settings);
+        Preview.Spot now = p.preview && player.hasPermission("rangesight.use") ? Preview.held(player, p.levels) : null;
+        List<Preview.Spot> mine = plans.getOrDefault(id, java.util.Collections.emptyList());
+        if (!mine.isEmpty()) {
+            Preview.dropBuilt(mine, player.getWorld());
+        }
+        if (now == null && mine.isEmpty()) {
+            looks.remove(id);
+            return false;
+        }
+        Look look = looks.computeIfAbsent(id, x -> new Look());
+        boolean moved = now == null ? look.spot != null : !now.at(look.spot);
+        long time = System.currentTimeMillis();
+        if (now == null || !p.others) {
+            look.others = new ArrayList<>();
+            look.scanned = 0;
+        } else if (look.spot == null || look.spot.type != now.type || time - look.scanned > settings.rescanMs) {
+            look.others = drawer.findSources(player.getWorld(), player.getLocation(), false, EnumSet.of(now.type), 0);
+            look.scanned = time;
+        }
+        look.spot = now;
+        List<RangeDrawer.Source> around = new ArrayList<>(look.others);
+        for (Preview.Spot plan : mine) {
+            if (plan.world.equals(player.getWorld().getName()) && !plan.at(now)) {
+                around.addAll(plan.sources);
+            }
+        }
+        look.since += 10;
+        if (moved || look.since >= p.refresh) {
+            look.since = 0;
+            List<RangeDrawer.Source> all = new ArrayList<>();
+            if (now != null) {
+                all.addAll(now.sources); // first, so it is never what the particle limit leaves out
+            }
+            for (RangeDrawer.Source s : around) {
+                if (now == null || on == null || !on.contains(now.type) || !look.others.contains(s)) { // not twice
+                    all.add(s);
+                }
+            }
+            drawer.drawPreview(player, all, p);
+        }
+        if (now != null) {
+            Effects.actionBar(player, Effects.legacyColor(p.color(now.type)) + Preview.text(now, around));
+        }
+        return now != null;
+    }
+
+    /** /range plan (1.10.0): keeps the range of the block in the hand where it is now, or takes it away. "&c..." if it didn't work. */
+    String plan(Player player, PlayerPrefs mine, boolean clear) {
+        List<Preview.Spot> list = plans.computeIfAbsent(player.getUniqueId(), x -> new ArrayList<>());
+        if (clear) {
+            if (list.isEmpty()) {
+                return "&cNo planned blocks. Hold a beacon, look at a spot and type &f/range plan&c.";
+            }
+            list.clear();
+            Effects.click(player, false, mine);
+            return "&7Your planned blocks are gone.";
+        }
+        Preview.Spot spot = Preview.held(player, mine.levels);
+        if (spot == null) {
+            return "&cHold a beacon, conduit, spawner, sculk or trial block, look at the ground (up to " + Preview.REACH
+                    + " blocks away) and type &f/range plan&c.";
+        }
+        boolean on = Preview.toggle(list, spot);
+        Effects.click(player, on, mine);
+        String at = "&a" + spot.name() + " (" + spot.range + " blocks) &7at " + spot.x + " " + spot.y + " " + spot.z;
+        return on ? "&7Planned: " + at + (list.size() > 1 ? ", " + list.size() + " planned" : "") + ". &f/range plan clear &7takes them away."
+                : "&7Not planned anymore: " + at + ".";
     }
 
     @Override
@@ -282,6 +372,15 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
                 LogicText.send(player, PREFIX, said.replace("/range", "/" + label));
             } else {
                 tell(player, mine, said.replace("/range", "/" + label));
+            }
+            return true;
+        }
+        if (arg.equals("plan")) {
+            String said = plan(player, mine, args.length > 1 && args[1].equalsIgnoreCase("clear")).replace("/range", "/" + label);
+            if (said.startsWith("&c")) {
+                LogicText.send(player, PREFIX, said);
+            } else {
+                tell(player, mine, said);
             }
             return true;
         }
@@ -530,6 +629,11 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
             if (said.startsWith("&c")) {
                 LogicText.send(player, PREFIX, said);
             }
+        } else if (words[0].equals("plan")) {
+            String said = plan(player, mine, true);
+            if (said.startsWith("&c")) {
+                LogicText.send(player, PREFIX, said);
+            }
         } else if (words[0].equals("set")) {
             mine.set(words[1], words[2], settings.limits);
             prefs.save(player.getUniqueId(), mine, settings);
@@ -605,6 +709,8 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
                 + PlayerPrefs.SETS + " sets of ranges and switch between them");
         LogicText.send(sender, " &f/" + label + " this &7- only the range of the block you look at, &f/" + label + " hide &7- hide that one, &f/"
                 + label + " unhide &7- every block again");
+        LogicText.send(sender, " &7Hold a beacon, conduit, spawner, sculk or trial block to see its range before you place it. &f/" + label
+                + " plan &7- keep it there to compare spots, &f/" + label + " plan clear &7- take them away");
         LogicText.send(sender, " &f/" + label + " list &7- what you have on");
         LogicText.send(sender, " &f/" + label + " settings &7- your own colors, particles, summary and sounds (clickable)");
         LogicText.send(sender, " &f/" + label + " set <setting> <value> &7- e.g. &f/" + label + " set color.beacon #FF8800&7, &f/"
@@ -625,6 +731,10 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
         if (!picks.isEmpty()) {
             LogicText.send(player, "&7Picked blocks: &a" + picks.count(false) + " &7shown alone, &a" + picks.count(true) + " &7hidden.");
         }
+        int planned = plans.getOrDefault(player.getUniqueId(), java.util.Collections.emptyList()).size();
+        if (planned > 0) {
+            LogicText.send(player, "&7Planned blocks: &a" + planned + "&7.");
+        }
     }
 
     @Override
@@ -642,6 +752,12 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
                 if (k.startsWith(args[1].toLowerCase())) {
                     out.add(k);
                 }
+            }
+            return out;
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("plan")) {
+            if ("clear".startsWith(args[1].toLowerCase())) {
+                out.add("clear");
             }
             return out;
         }

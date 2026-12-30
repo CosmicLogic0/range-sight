@@ -123,6 +123,10 @@ public final class RangeScanner {
         }
     }
 
+    static int top(Level level) {
+        return level.getMaxY();
+    }
+
     static int beaconLevels(Level level, BlockPos pos) {
         int levels = 0;
         for (int l = 1; l <= 4; l++) {

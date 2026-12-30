@@ -65,6 +65,12 @@ public final class SettingsCheck {
         /** The key for one block's range, while looking from the player's eyes at this spot. */
         void pick(double x, double y, double z, boolean hide);
 
+        /** Puts a "beacon" or a "spawner" in the player's hand, or nothing (null). */
+        void hold(String block);
+
+        /** Looks straight down or up, updates the preview and scans; returns everything that is drawn. */
+        List<RangeShape> preview(boolean down);
+
         /** Opens the settings screen on a page. */
         void openSettings(String page);
 
@@ -615,6 +621,55 @@ public final class SettingsCheck {
             p.config().resetToDefaults();
             p.config().hintShown = true;
         });
+        // 1.10.0: a beacon in the hand shows its range before it is placed, how big it will be, and the others; plans stay.
+        add(2, p -> {
+            RangeConfig c = p.config();
+            c.set(set("behavior.maxOutlines"), "256");
+            c.set(set("preview.distance"), "128");
+            c.set(set("preview.others"), "false");
+            c.setAll(false);
+            p.hold(null);
+            check(p, p.preview(true).isEmpty(), "a preview without a block in the hand");
+            p.hold("beacon");
+            c.set(set("preview.beacon"), "2");
+            List<RangeShape> now = p.preview(true);
+            check(p, now.size() == 2 && now.get(0).type == RangeType.BEACON && BlockPicks.range(now.get(0)) == 30,
+                    "a beacon in the hand shows " + now.size() + " outlines, range " + (now.isEmpty() ? 0 : BlockPicks.range(now.get(0))));
+            c.set(set("preview.beacon"), "auto");
+            now = p.preview(true);
+            check(p, now.size() == 2 && BlockPicks.range(now.get(0)) >= 20, "the size of a beacon without a pyramid is missing");
+            c.set(set("hud.enabled"), "false");
+            check(p, texts(p.hudOps()) == 1, "no line about the block in the hand");
+            c.set(set("preview.text"), "false");
+            check(p, p.hudOps().isEmpty(), "the line can't be switched off");
+            c.set(set("preview.text"), "true");
+            check(p, p.preview(false).isEmpty() && p.hudOps().isEmpty(), "a preview in the sky");
+            // the beacon that is there already is shown too, though its range is off
+            c.set(set("preview.others"), "true");
+            now = p.preview(true);
+            check(p, now.size() > 2 && !c.isEnabled(RangeType.BEACON), "the other beacon is not shown next to the preview");
+            check(p, p.preview(false).isEmpty(), "the other beacon stays after the preview");
+            c.set(set("preview.others"), "false");
+            // plan it, then walk away with empty hands
+            p.preview(true);
+            savedA = p.messages();
+            p.pick(0, -100000, 0, false);
+            check(p, c.preview().plans() == 1 && p.messages() == savedA + 1, "the key did not plan the beacon");
+            p.hold(null);
+            check(p, p.preview(true).size() == 2, "a planned beacon went away");
+            p.hold("spawner");
+            now = p.preview(true);
+            check(p, now.size() == 5 && spawners(now) >= 1, "a spawner in the hand next to a planned beacon shows " + now.size() + " outlines");
+            c.set(set("preview.enabled"), "false");
+            check(p, p.preview(true).size() == 2, "the preview can't be switched off");
+            c.set(set("preview.enabled"), "true");
+            p.hold(null);
+            p.preview(false);
+            p.pick(0, -100000, 0, false);
+            check(p, c.preview().plans() == 0 && p.preview(true).isEmpty(), "looking at nothing did not take the plan away");
+            c.resetToDefaults();
+            c.hintShown = true;
+        });
         // Every settings page opens; the Reset button (pressed twice) resets.
         for (final String page : SettingsRows.PAGES) {
             add(10, p -> p.openSettings(page));
@@ -633,7 +688,7 @@ public final class SettingsCheck {
             check(p, p.config().isAllDefault(), "the Reset button did not reset");
             p.closeScreen();
             p.log("live settings: colors, presets, opacity, ring, lines/particles, particle types, spacing, limit, HUD,"
-                    + " scan speed, outline limit, nearest of each, messages, sounds, tip, quick menu, saved sets, picked blocks, settings pages, Reset OK");
+                    + " scan speed, outline limit, nearest of each, messages, sounds, tip, quick menu, saved sets, picked blocks, previews and plans, settings pages, Reset OK");
         });
     }
 

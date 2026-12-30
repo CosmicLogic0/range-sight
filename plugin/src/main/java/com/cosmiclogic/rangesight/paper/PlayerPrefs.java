@@ -44,6 +44,7 @@ final class PlayerPrefs {
     static final String[] SHAPES = {"ring", "full"};
     static final String[] AREAS = {"sphere", "circle", "blocks", "cylinder", "cube"};
     static final String[] MIDDLES = {"block", "corner"};
+    static final String[] LEVELS = {"auto", "1", "2", "3", "4"};
 
     static final List<Setting> SETTINGS = Collections.unmodifiableList(Arrays.asList(
             new Setting("preset", Kind.CHOICE, 0, 0, 0, "color set: default, colorblind (Okabe-Ito), high_contrast, custom", PRESETS),
@@ -58,6 +59,9 @@ final class PlayerPrefs {
             new Setting("height", Kind.INT, 0, 384, 1, "how many blocks up your own cylinder or cube goes (0 = as far up and down as to the sides)"),
             new Setting("middle", Kind.CHOICE, 0, 0, 0, "middle of your own range: a block (odd widths) or the corner between four blocks (even widths)", MIDDLES),
             new Setting("follow", Kind.BOOL, 0, 0, 0, "your own range moves with you instead of staying on its spot"),
+            new Setting("preview", Kind.BOOL, 0, 0, 0, "hold a beacon, conduit, spawner, sculk or trial block to see its range where you would place it"),
+            new Setting("levels", Kind.CHOICE, 0, 0, 0, "pyramid levels of a beacon you haven't placed yet: auto (what is under that spot, or 4 if nothing is), or 1 to 4", LEVELS),
+            new Setting("others", Kind.BOOL, 0, 0, 0, "while you hold such a block, also show the ranges of that kind that are there already"),
             new Setting("remember", Kind.BOOL, 0, 0, 0, "bring your ranges back after a server restart"),
             new Setting("actionbar", Kind.BOOL, 0, 0, 0, "a summary of nearby ranges above your hotbar"),
             new Setting("compact", Kind.BOOL, 0, 0, 0, "shorter summary: only counts"),
@@ -95,6 +99,10 @@ final class PlayerPrefs {
     int height = 0;
     String middle = "block";
     boolean follow = false;
+    /** The range of the block in the player's hand, before it is placed (1.10.0). */
+    boolean preview = true;
+    String levels = "auto";
+    boolean others = true;
     /** Ranges that were on come back after a restart (1.4.0). */
     boolean remember = true;
     /** The ranges that were on, saved in the player's file while {@link #remember} is on. */
@@ -164,6 +172,9 @@ final class PlayerPrefs {
             case "height": return String.valueOf(height);
             case "middle": return middle;
             case "follow": return String.valueOf(follow);
+            case "preview": return String.valueOf(preview);
+            case "levels": return levels;
+            case "others": return String.valueOf(others);
             case "remember": return String.valueOf(remember);
             case "actionbar": return String.valueOf(actionbar);
             case "compact": return String.valueOf(compact);
@@ -252,6 +263,9 @@ final class PlayerPrefs {
             case "height": height = (int) Math.round((Double) value); break;
             case "middle": middle = (String) value; break;
             case "follow": follow = (Boolean) value; break;
+            case "preview": preview = (Boolean) value; break;
+            case "levels": levels = (String) value; break;
+            case "others": others = (Boolean) value; break;
             case "remember":
                 remember = (Boolean) value;
                 if (!remember) {
@@ -437,6 +451,9 @@ final class PlayerPrefs {
         height = o.height;
         middle = o.middle;
         follow = o.follow;
+        preview = o.preview;
+        levels = o.levels;
+        others = o.others;
         remember = o.remember;
         shown.clear();
         shown.addAll(o.shown);

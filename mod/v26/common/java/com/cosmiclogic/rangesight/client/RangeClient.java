@@ -147,6 +147,7 @@ public final class RangeClient {
         }
         showHints(mc);
         ClientSelfTest.tick(mc, config);
+        changed |= Features.preview(mc, config, mc.player.getEyePosition(1f), mc.player.getLookAngle());
         if (changed || ++ticks >= config.updateTicks) {
             ticks = 0;
             scanNow(mc);
@@ -155,13 +156,13 @@ public final class RangeClient {
                 RangeSight.LOG.info("Range Sight drawing {} outlines", shapes.size());
             }
         }
-        Features.tickParticles(mc, config, shapes, mc.player.getY());
+        Features.tickParticles(mc, config, Features.drawn(shapes, config), mc.player.getY());
     }
 
     /** Called by the loader while Minecraft collects the frame's gizmos (outlines). */
     public static void onGizmos() {
         Minecraft mc = Minecraft.getInstance();
-        List<RangeShape> current = shapes;
+        List<RangeShape> current = Features.drawn(shapes, config);
         if (current.isEmpty() || mc.player == null || config == null || !Features.lines(config)) {
             return;
         }
@@ -207,6 +208,12 @@ public final class RangeClient {
 
     /** What the key for one block's range does (1.9.0): only the block the player looks at, or hide it while sneaking. */
     static void pick(Minecraft mc, boolean hide, Vec3 eye, Vec3 look) {
+        Boolean planned = hide ? null : config.preview().toggle(); // a block in the hand: plan it here (1.10.0)
+        if (planned != null) {
+            say(mc, Component.literal(HudDraw.translate(config.preview().message(HudDraw::translate))), planned);
+            Features.switched(mc, config, planned);
+            return;
+        }
         BlockPicks.Result r = Features.pick(mc, config, hide, eye, look);
         if (r.nothing()) {
             hints++;

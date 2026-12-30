@@ -71,7 +71,7 @@ final class Fx12 {
 
     /** The HUD, laid out by {@link HudLayout} like on every other version. */
     static void hud(Minecraft mc, RangeConfig config, RangeStats stats, List<com.cosmiclogic.rangesight.RangeType> types) {
-        if (!config.hudEnabled || mc.gameSettings.hideGUI || mc.player == null) {
+        if (!HudLayout.visible(config) || mc.gameSettings.hideGUI || mc.player == null) {
             return;
         }
         ScaledResolution res = new ScaledResolution(mc);

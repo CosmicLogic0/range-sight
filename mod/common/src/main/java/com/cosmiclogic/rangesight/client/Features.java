@@ -1,6 +1,14 @@
 package com.cosmiclogic.rangesight.client;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 
 import java.util.List;
 
@@ -41,9 +49,61 @@ final class Features {
         } finally {
             c.findEverything = false;
         }
-        BlockPicks.Result r = c.picks().press(all, dimension(), eye.x, eye.y, eye.z, look.x, look.y, look.z, c.pickDistance, hide);
-        c.save();
-        return r;
+        return c.picked(c.picks().press(all, dimension(), eye.x, eye.y, eye.z, look.x, look.y, look.z, c.pickDistance, hide));
+    }
+
+    /**
+     * Every tick (1.10.0): a beacon, conduit, sculk or spawner block in either hand shows its range where the player
+     * would place it. True if the world has to be scanned again right away.
+     */
+    static boolean preview(final Minecraft mc, RangeConfig c, net.minecraft.world.phys.Vec3 eye, net.minecraft.world.phys.Vec3 look) {
+        PlacePreview.World world = new PlacePreview.World() {
+            @Override
+            public String block(int x, int y, int z) {
+                return mc.level.getBlockState(new BlockPos(x, y, z)).getBlock().getDescriptionId();
+            }
+
+            @Override
+            public int built(String block, int x, int y, int z) {
+                BlockPos at = new BlockPos(x, y, z);
+                return block.equals("beacon") ? RangeScanner.beaconLevels(mc.level, at)
+                        : block.equals("conduit") ? RangeScanner.conduitFrames(mc.level, at) : 0;
+            }
+
+            @Override
+            public double top() {
+                return RangeScanner.top(mc.level);
+            }
+
+            @Override
+            public String dimension() {
+                return Features.dimension();
+            }
+        };
+        boolean rescan = c.preview().dropBuilt(world);
+        if (c.previewEnabled) {
+            for (InteractionHand hand : InteractionHand.values()) {
+                ItemStack held = mc.player.getItemInHand(hand);
+                String block = held.getItem() instanceof BlockItem ? ((BlockItem) held.getItem()).getBlock().getDescriptionId() : null;
+                if (PlacePreview.type(block) == null) {
+                    continue;
+                }
+                BlockHitResult hit = mc.level.clip(new ClipContext(eye, eye.add(look.normalize().scale(c.previewDistance)),
+                        ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, mc.player));
+                if (hit.getType() == HitResult.Type.MISS) {
+                    break;
+                }
+                // The game's own rule: next to the block, or in its place if it's grass or snow.
+                BlockPos at = new BlockPlaceContext(mc.player, hand, held, hit).getClickedPos();
+                return c.preview().look(c, block, at.getX(), at.getY(), at.getZ(), world) | rescan;
+            }
+        }
+        return c.preview().lookAway() | rescan;
+    }
+
+    /** What was found, plus the blocks that aren't placed yet. */
+    static List<RangeShape> drawn(List<RangeShape> found, RangeConfig c) {
+        return c == null || c.preview().isEmpty() ? found : c.preview().with(found, dimension());
     }
 
     /** What to say after a pick. */

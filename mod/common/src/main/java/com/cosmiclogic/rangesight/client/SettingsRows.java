@@ -202,9 +202,10 @@ public final class SettingsRows {
             out.add(new Spec(Kind.BUTTON, col + 162, i / 2, 38, () -> h.tr(id + ".quick.only"), () -> -1, id + ".quick.only.tip",
                     () -> c.only(type), null, true));
         }
-        if (!c.picks().isEmpty()) { // above the ranges, where the full settings have their page buttons
-            out.add(new Spec(Kind.BUTTON, -205, -1, 410, () -> c.picks().isEmpty() ? h.tr(id + ".quick.picks.none")
-                    : h.tr(id + ".quick.picks", c.picks().count(false), c.picks().count(true)), () -> c.picks().isEmpty() ? 0xA0A0A0 : -1,
+        if (!c.picks().isEmpty() || c.preview().plans() > 0) { // above the ranges, where the full settings have their page buttons
+            out.add(new Spec(Kind.BUTTON, -205, -1, 410, () -> c.picks().isEmpty() ? c.preview().plans() > 0
+                    ? h.tr(id + ".quick.plans", c.preview().plans()) : h.tr(id + ".quick.picks.none")
+                    : h.tr(id + ".quick.picks", c.picks().count(false), c.picks().count(true)), () -> c.picks().isEmpty() && c.preview().plans() == 0 ? 0xA0A0A0 : -1,
                     id + ".quick.picks.tip", c::clearPicks, null, true));
         }
         int row = 5;
