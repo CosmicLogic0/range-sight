@@ -1,0 +1,142 @@
+Downloading vanilla jar...
+Patching vanilla jar...
+Loading libraries, please wait...
+2026-12-30 00:44:10,862 main WARN Disabling terminal, you're running in an unsupported environment.
+[00:44:12 INFO]: Starting minecraft server version 1.12.2
+[00:44:12 INFO]: Loading properties
+[00:44:12 WARN]: server.properties does not exist
+[00:44:12 INFO]: Generating new properties file
+[00:44:12 INFO]: Default game type: SURVIVAL
+[00:44:12 INFO]: This server is running Paper version git-Paper-1620 (MC: 1.12.2) (Implementing API version 1.12.2-R0.1-SNAPSHOT)
+[00:44:12 INFO]: Server Ping Player Sample Count: 12
+[00:44:12 INFO]: Using 4 threads for Netty based IO
+[00:44:12 INFO]: Debug logging is disabled
+[00:44:12 INFO]: Generating keypair
+[00:44:12 INFO]: Starting Minecraft server on *:25565
+[00:44:12 INFO]: Using epoll channel type
+[00:44:12 INFO]: Set PluginClassLoader as parallel capable
+[00:44:12 INFO]: [LogicLib] Loading LogicLib v0.3.0
+[00:44:12 INFO]: [RangeSight] Loading RangeSight v1.6.0
+[00:44:12 INFO]: **** Beginning UUID conversion, this may take A LONG time ****
+[00:44:12 INFO]: Preparing level "world"
+[00:44:12 INFO]: -------- World Settings For [world] --------
+[00:44:12 INFO]: Mob Spawn Range: 4
+[00:44:12 INFO]: Cactus Growth Modifier: 100%
+[00:44:12 INFO]: Cane Growth Modifier: 100%
+[00:44:12 INFO]: Melon Growth Modifier: 100%
+[00:44:12 INFO]: Mushroom Growth Modifier: 100%
+[00:44:12 INFO]: Pumpkin Growth Modifier: 100%
+[00:44:12 INFO]: Sapling Growth Modifier: 100%
+[00:44:12 INFO]: Wheat Growth Modifier: 100%
+[00:44:12 INFO]: NetherWart Growth Modifier: 100%
+[00:44:12 INFO]: Vine Growth Modifier: 100%
+[00:44:12 INFO]: Cocoa Growth Modifier: 100%
+[00:44:12 INFO]: Entity Activation Range: An 32 / Mo 32 / Mi 16 / Tiv true
+[00:44:12 INFO]: Entity Tracking Range: Pl 48 / An 48 / Mo 48 / Mi 32 / Other 64
+[00:44:12 INFO]: Hopper Transfer: 8 Hopper Check: 1 Hopper Amount: 1
+[00:44:12 INFO]: Random Lighting Updates: false
+[00:44:12 INFO]: Structure Info Saving: true
+[00:44:12 INFO]: Custom Map Seeds:  Village: 10387312 Feature: 14357617 Monument: 10387313 Slime: 987234911
+[00:44:12 INFO]: Max TNT Explosions: 100
+[00:44:12 INFO]: Tile Max Tick Time: 50ms Entity max Tick Time: 50ms
+[00:44:12 INFO]: Item Merge Radius: 2.5
+[00:44:12 INFO]: Item Despawn Rate: 6000
+[00:44:12 INFO]: View Distance: 10
+[00:44:12 INFO]: Arrow Despawn Rate: 1200
+[00:44:12 INFO]: Allow Zombie Pigmen to spawn from portal blocks: true
+[00:44:12 INFO]: Experience Merge Radius: 3.0
+[00:44:12 INFO]: Zombie Aggressive Towards Villager: true
+[00:44:12 INFO]: Nerfing mobs spawned from spawners: false
+[00:44:13 INFO]: -------- World Settings For [world_nether] --------
+[00:44:13 INFO]: Mob Spawn Range: 4
+[00:44:13 INFO]: Cactus Growth Modifier: 100%
+[00:44:13 INFO]: Cane Growth Modifier: 100%
+[00:44:13 INFO]: Melon Growth Modifier: 100%
+[00:44:13 INFO]: Mushroom Growth Modifier: 100%
+[00:44:13 INFO]: Pumpkin Growth Modifier: 100%
+[00:44:13 INFO]: Sapling Growth Modifier: 100%
+[00:44:13 INFO]: Wheat Growth Modifier: 100%
+[00:44:13 INFO]: NetherWart Growth Modifier: 100%
+[00:44:13 INFO]: Vine Growth Modifier: 100%
+[00:44:13 INFO]: Cocoa Growth Modifier: 100%
+[00:44:13 INFO]: Entity Activation Range: An 32 / Mo 32 / Mi 16 / Tiv true
+[00:44:13 INFO]: Entity Tracking Range: Pl 48 / An 48 / Mo 48 / Mi 32 / Other 64
+[00:44:13 INFO]: Hopper Transfer: 8 Hopper Check: 1 Hopper Amount: 1
+[00:44:13 INFO]: Random Lighting Updates: false
+[00:44:13 INFO]: Structure Info Saving: true
+[00:44:13 INFO]: Custom Map Seeds:  Village: 10387312 Feature: 14357617 Monument: 10387313 Slime: 987234911
+[00:44:13 INFO]: Max TNT Explosions: 100
+[00:44:13 INFO]: Tile Max Tick Time: 50ms Entity max Tick Time: 50ms
+[00:44:13 INFO]: Item Merge Radius: 2.5
+[00:44:13 INFO]: Item Despawn Rate: 6000
+[00:44:13 INFO]: View Distance: 10
+[00:44:13 INFO]: Arrow Despawn Rate: 1200
+[00:44:13 INFO]: Allow Zombie Pigmen to spawn from portal blocks: true
+[00:44:13 INFO]: Experience Merge Radius: 3.0
+[00:44:13 INFO]: Zombie Aggressive Towards Villager: true
+[00:44:13 INFO]: Nerfing mobs spawned from spawners: false
+[00:44:13 INFO]: -------- World Settings For [world_the_end] --------
+[00:44:13 INFO]: Mob Spawn Range: 4
+[00:44:13 INFO]: Cactus Growth Modifier: 100%
+[00:44:13 INFO]: Cane Growth Modifier: 100%
+[00:44:13 INFO]: Melon Growth Modifier: 100%
+[00:44:13 INFO]: Mushroom Growth Modifier: 100%
+[00:44:13 INFO]: Pumpkin Growth Modifier: 100%
+[00:44:13 INFO]: Sapling Growth Modifier: 100%
+[00:44:13 INFO]: Wheat Growth Modifier: 100%
+[00:44:13 INFO]: NetherWart Growth Modifier: 100%
+[00:44:13 INFO]: Vine Growth Modifier: 100%
+[00:44:13 INFO]: Cocoa Growth Modifier: 100%
+[00:44:13 INFO]: Entity Activation Range: An 32 / Mo 32 / Mi 16 / Tiv true
+[00:44:13 INFO]: Entity Tracking Range: Pl 48 / An 48 / Mo 48 / Mi 32 / Other 64
+[00:44:13 INFO]: Hopper Transfer: 8 Hopper Check: 1 Hopper Amount: 1
+[00:44:13 INFO]: Random Lighting Updates: false
+[00:44:13 INFO]: Structure Info Saving: true
+[00:44:13 INFO]: Custom Map Seeds:  Village: 10387312 Feature: 14357617 Monument: 10387313 Slime: 987234911
+[00:44:13 INFO]: Max TNT Explosions: 100
+[00:44:13 INFO]: Tile Max Tick Time: 50ms Entity max Tick Time: 50ms
+[00:44:13 INFO]: Item Merge Radius: 2.5
+[00:44:13 INFO]: Item Despawn Rate: 6000
+[00:44:13 INFO]: View Distance: 10
+[00:44:13 INFO]: Arrow Despawn Rate: 1200
+[00:44:13 INFO]: Allow Zombie Pigmen to spawn from portal blocks: true
+[00:44:13 INFO]: Experience Merge Radius: 3.0
+[00:44:13 INFO]: Zombie Aggressive Towards Villager: true
+[00:44:13 INFO]: Nerfing mobs spawned from spawners: false
+[00:44:13 INFO]: Preparing start region for level 0 (Seed: -2909220791335157834)
+[00:44:14 INFO]: Preparing spawn area: 11%
+[00:44:15 INFO]: Preparing spawn area: 31%
+[00:44:16 INFO]: Preparing start region for level 1 (Seed: -2909220791335157834)
+[00:44:17 INFO]: Preparing spawn area: 24%
+[00:44:17 INFO]: Preparing start region for level 2 (Seed: -2909220791335157834)
+[00:44:17 INFO]: [LogicLib] Enabling LogicLib v0.3.0
+[00:44:17 INFO]: [LogicLib] LogicLib for Paper 0.3.0 running on Minecraft 1.12.2
+[00:44:17 INFO]: [RangeSight] Enabling RangeSight v1.6.0
+[00:44:18 WARN]: [RangeSight] config.yml has a mistake (around line 1: while parsing a flow sequence). Using the default settings for now. Your file was kept as config.yml.broken-2026-12-30_00-44-18: fix it and rename it back to config.yml.
+[00:44:18 INFO]: [RangeSight] Range Sight 1.6.0 enabled on Minecraft 1.12.2 (long-distance particles on)
+[00:44:18 INFO]: Done (5.459s)! For help, type "help" or "?"
+[00:44:18 INFO]: Timings Reset
+[00:44:24 INFO]: [RangeSight] Self-test on Minecraft 1.12.2: expected [beacon square 50, spawner sphere 16, spawner box 4], found [spawner sphere 16, spawner box 4, beacon square 50], spawn chunks [-23, 6, -8, 21]
+[00:44:24 INFO]: [RangeSight] Range Sight self-test PASS
+[00:44:24 WARN]: [RangeSight] players/87ccf4c9-9618-402d-aeed-2d3748a435bd.yml has a mistake (while parsing a flow sequence
+ in 'string', line 1, column 11:
+    particle: [unclosed
+              ^
+expected ',' or ']', but got Value
+ in 'string', line 2, column 5:
+      - : :
+        ^
+). Using the default settings for this player; the file was kept as players/87ccf4c9-9618-402d-aeed-2d3748a435bd.yml.broken-20261230-004424
+[00:44:24 WARN]: [RangeSight] players/87ccf4c9-9618-402d-aeed-2d3748a435bd.yml: particle: use one of: dust, end_rod, flame, happy_villager, crit; using the default for that setting
+[00:44:24 WARN]: [RangeSight] players/87ccf4c9-9618-402d-aeed-2d3748a435bd.yml: size: use a number from 0.5 to 4; using the default for that setting
+[00:44:24 INFO]: [RangeSight] Self-test: settings menu sent with /tellraw (18 lines)
+[00:44:24 INFO]: [RangeSight] Range Sight settings self-test PASS (101 checks)
+[00:44:25 INFO]: Stopping the server
+[00:44:25 INFO]: Stopping server
+[00:44:25 INFO]: [RangeSight] Disabling RangeSight v1.6.0
+[00:44:25 INFO]: [LogicLib] Disabling LogicLib v0.3.0
+[00:44:25 INFO]: Saving players
+[00:44:25 INFO]: Saving worlds
+[00:44:25 INFO]: Saving chunks for level 'world'/overworld
+[00:44:26 INFO]: Saving chunks for level 'world_nether'/the_nether
+[00:44:26 INFO]: Saving chunks for level 'world_the_end'/the_end
