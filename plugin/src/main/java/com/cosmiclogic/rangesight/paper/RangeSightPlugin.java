@@ -27,7 +27,7 @@ import java.util.UUID;
 public final class RangeSightPlugin extends JavaPlugin implements Listener {
 
     static final String PREFIX = "&8[&bRange Sight&8]";
-    private static final String[] WORDS = {"all", "off", "list", "help", "menu", "only", "back", "save", "use", "next", "this", "hide", "unhide", "plan", "settings", "set", "reset", "reload"};
+    private static final String[] WORDS = {"all", "off", "list", "help", "menu", "only", "back", "save", "use", "next", "this", "hide", "unhide", "plan", "slice", "settings", "set", "reset", "reload"};
 
     /** Each player's chosen ranges. Kept when they log out; saved in their file for after a restart. */
     private final Map<UUID, Set<RangeType>> shown = new HashMap<>();
@@ -384,6 +384,15 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
             }
             return true;
         }
+        if (arg.equals("slice")) {
+            String said = slice(player, types, mine, args.length > 1 ? args[1] : null).replace("/range", "/" + label);
+            if (said.startsWith("&c")) {
+                LogicText.send(player, PREFIX, said);
+            } else {
+                tell(player, mine, said);
+            }
+            return true;
+        }
         if (arg.equals("only") || arg.equals("back") || arg.equals("save") || arg.equals("use") || arg.equals("next")) {
             String said = quick(player, types, mine, arg, args.length > 1 ? args[1] : null);
             if (said.startsWith("&c")) {
@@ -462,6 +471,33 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
             }
         }
         return true;
+    }
+
+    /** /range slice (1.11.0): round ranges cut at one height. Returns what to tell the player; "&c..." if it didn't work. */
+    String slice(Player player, Set<RangeType> types, PlayerPrefs mine, String how) {
+        String why = null;
+        String to = how == null ? mine.slice.equals("off") ? "follow" : "off" : how.toLowerCase(java.util.Locale.ROOT);
+        if (to.equals("off") || to.equals("follow")) {
+            mine.set("slice", to, settings.limits);
+        } else {
+            why = mine.set("slicey", to.equals("here") ? String.valueOf(player.getLocation().getBlockY()) : to, settings.limits);
+            if (why == null) {
+                mine.set("slice", "fixed", settings.limits);
+            }
+        }
+        if (why != null) {
+            return "&cUse &f/range slice &con its own, or with &ffollow&c, &fhere&c, &foff &cor a height like &f64&c.";
+        }
+        prefs.save(player.getUniqueId(), mine, settings);
+        sinceDraw.remove(player.getUniqueId());
+        boolean on = !mine.slice.equals("off");
+        Effects.click(player, on, mine);
+        if (!on) {
+            return "&7Slice view &coff&7.";
+        }
+        String size = drawer.sliceText(player, types, mine, spots.get(player.getUniqueId()), ownSpot(player, mine));
+        return "&7Slice view &aon&7, " + (mine.slice.equals("fixed") ? "fixed at Y &a" + mine.sliceY + "&7. &f/range slice follow &7lets it follow you"
+                : "at your height. &f/range slice here &7keeps it at this one") + "." + (size == null ? "" : " &a" + size + "&7.");
     }
 
     /** The commands that change several ranges at once (1.8.0). Returns what to tell the player; "&c..." if it didn't work. */
@@ -634,6 +670,8 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
             if (said.startsWith("&c")) {
                 LogicText.send(player, PREFIX, said);
             }
+        } else if (words[0].equals("slice")) {
+            slice(player, types, mine, words.length > 1 ? words[1] : null);
         } else if (words[0].equals("set")) {
             mine.set(words[1], words[2], settings.limits);
             prefs.save(player.getUniqueId(), mine, settings);
@@ -711,6 +749,8 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
                 + label + " unhide &7- every block again");
         LogicText.send(sender, " &7Hold a beacon, conduit, spawner, sculk or trial block to see its range before you place it. &f/" + label
                 + " plan &7- keep it there to compare spots, &f/" + label + " plan clear &7- take them away");
+        LogicText.send(sender, " &f/" + label + " slice &7- round ranges cut at your height, exactly along the blocks in range, &f/" + label
+                + " slice here &7or &f/" + label + " slice 64 &7- keep it at one height");
         LogicText.send(sender, " &f/" + label + " list &7- what you have on");
         LogicText.send(sender, " &f/" + label + " settings &7- your own colors, particles, summary and sounds (clickable)");
         LogicText.send(sender, " &f/" + label + " set <setting> <value> &7- e.g. &f/" + label + " set color.beacon #FF8800&7, &f/"
@@ -758,6 +798,14 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
         if (args.length == 2 && args[0].equalsIgnoreCase("plan")) {
             if ("clear".startsWith(args[1].toLowerCase())) {
                 out.add("clear");
+            }
+            return out;
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("slice")) {
+            for (String option : new String[]{"follow", "here", "off"}) {
+                if (option.startsWith(args[1].toLowerCase())) {
+                    out.add(option);
+                }
             }
             return out;
         }

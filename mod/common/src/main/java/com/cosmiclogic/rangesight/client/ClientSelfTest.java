@@ -432,6 +432,11 @@ final class ClientSelfTest {
         }
 
         @Override
+        public void pressSlice(boolean sneaking) {
+            RangeClient.slice(mc, sneaking);
+        }
+
+        @Override
         public void hold(String block) {
             mc.player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, block == null ? net.minecraft.world.item.ItemStack.EMPTY
                     : new net.minecraft.world.item.ItemStack(block.equals("beacon") ? net.minecraft.world.item.Items.BEACON : net.minecraft.world.item.Items.SPAWNER));

@@ -145,6 +145,10 @@ final class SettingsMenu {
             case "preview": return "Range before placing";
             case "levels": return "Levels of a new beacon";
             case "others": return "With the others nearby";
+            case "slice": return "Slice view";
+            case "slicey": return "Fixed slice at Y";
+            case "layers": return "More slices above and below";
+            case "gap": return "Blocks between those";
             case "remember": return "Remember after restart";
             case "nearest": return "Nearest of each";
             case "actionbar": return "Summary above hotbar";
@@ -167,6 +171,8 @@ final class SettingsMenu {
             case "circle": return "Flat circle";
             case "blocks": return "Block circle";
             case "cube": return "Box";
+            case "follow": return "At your height";
+            case "fixed": return "Fixed";
             default: return value.isEmpty() ? value : Character.toUpperCase(value.charAt(0)) + value.substring(1);
         }
     }

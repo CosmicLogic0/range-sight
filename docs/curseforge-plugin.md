@@ -59,6 +59,9 @@ Outlines use long-distance particles of every type and size, so a 50-block beaco
 ### 📐 Before you place it
 Hold a beacon, conduit, spawner, sculk block, trial spawner or vault and look at a spot: its range is drawn right there before you place it, with the pyramid levels that are already under it. A line above the hotbar says how far it will reach and what it overlaps, or how many blocks are left to the next one. `/range plan` keeps that spot, so you can plan up to 8 beacons and only then start building.
 
+### 🍰 Slice view for big ranges
+`/range slice` draws round ranges at your height as the exact edge **block by block** instead of a smooth circle, so you see which blocks are in range and which aren't. `/range slice here` keeps it at one height to mark out a farm floor, and it tells you how wide the range is there and how many blocks are in it. Up to 3 more layers above and below can be added in `/range settings`.
+
 ### 🎯 Just this one
 A base full of spawners and sensors gets busy. Look at one block, up to 64 blocks away and even through walls, and type `/range this` to see only its range. Do it on more blocks to compare them, `/range hide` one that's in the way, and `/range unhide` to get everything back.
 
@@ -92,6 +95,8 @@ Range blocks near each player are looked up every few seconds, not every tick, a
 | **/range unhide** | Every block's range again |
 | **/range plan** | Keeps the range of the block in your hand where you look (again: takes it away) |
 | **/range plan clear** | Takes all planned blocks away |
+| **/range slice** | Round ranges cut at your height, exactly along the blocks in range (again: off) |
+| **/range slice here**, **/range slice 64** | Keeps the slice at your height, or at the one you type (`follow` lets it move with you again) |
 | **/range list** | Shows every range type, its color and whether it's on |
 | **/range settings** | Your own settings, as a clickable menu in chat |
 | **/range set &lt;setting&gt; &lt;value&gt;** | Changes one of your settings (like `/range set preset colorblind`) |

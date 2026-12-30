@@ -65,6 +65,9 @@ public final class SettingsCheck {
         /** The key for one block's range, while looking from the player's eyes at this spot. */
         void pick(double x, double y, double z, boolean hide);
 
+        /** The slice key, sneaking or not. */
+        void pressSlice(boolean sneaking);
+
         /** Puts a "beacon" or a "spawner" in the player's hand, or nothing (null). */
         void hold(String block);
 
@@ -670,6 +673,48 @@ public final class SettingsCheck {
             c.resetToDefaults();
             c.hintShown = true;
         });
+        // 1.11.0: a big sphere cut at the player's height, locked, with more layers, a grid, and its size on the HUD.
+        add(2, p -> {
+            RangeConfig c = p.config();
+            c.setAll(false);
+            c.set(set("custom.radius"), "32");
+            c.setEnabled(RangeType.CUSTOM, true);
+            RangeShape sphere = own(p.preview(false));
+            check(p, sphere != null && sphere.kind == RangeShape.Kind.SPHERE, "the slice is on without asking");
+            savedA = p.messages();
+            p.pressSlice(false);
+            List<RangeShape> now = p.preview(false);
+            RangeShape cut = own(now);
+            check(p, "follow".equals(c.sliceMode) && p.messages() == savedA + 1, "the slice key did nothing");
+            check(p, now.size() == 1 && cut.kind == RangeShape.Kind.CIRCLE && cut.minY == cut.maxY && Math.abs(cut.minY - sphere.b) < 2,
+                    "the slice is not at the player's height");
+            int edge = cut.segments.length;
+            c.set(set("hud.enabled"), "true");
+            int withSlice = texts(p.hudOps());
+            c.set(set("slice.text"), "false");
+            check(p, texts(p.hudOps()) == withSlice - 1, "the HUD has no line about the slice");
+            c.set(set("slice.text"), "true");
+            c.set(set("slice.look"), "grid");
+            check(p, own(p.preview(false)).segments.length > edge, "the grid look draws no grid");
+            c.set(set("slice.layers"), "2");
+            check(p, p.preview(false).size() == 5, "2 more layers on each side: " + p.preview(false).size() + " outlines");
+            c.set(set("slice.layers"), "0");
+            p.pressSlice(true);
+            check(p, "fixed".equals(c.sliceMode) && Math.abs(c.sliceHeight - sphere.b) < 2, "sneaking did not lock the slice here");
+            c.set(set("slice.height"), String.valueOf((int) Math.floor(sphere.b) + 20));
+            cut = own(p.preview(false));
+            check(p, cut != null && cut.minY > sphere.b + 15, "the slice is not at the locked height");
+            c.set(set("slice.from"), "40");
+            check(p, own(p.preview(false)).kind == RangeShape.Kind.SPHERE, "a range below the chosen size was cut");
+            c.set(set("slice.from"), "16");
+            p.pressSlice(true);
+            check(p, "follow".equals(c.sliceMode), "sneaking again did not let the slice follow");
+            p.pressSlice(false);
+            check(p, own(p.preview(false)).kind == RangeShape.Kind.SPHERE, "the slice key did not switch it off");
+            c.setAll(false);
+            c.resetToDefaults();
+            c.hintShown = true;
+        });
         // Every settings page opens; the Reset button (pressed twice) resets.
         for (final String page : SettingsRows.PAGES) {
             add(10, p -> p.openSettings(page));
@@ -688,7 +733,7 @@ public final class SettingsCheck {
             check(p, p.config().isAllDefault(), "the Reset button did not reset");
             p.closeScreen();
             p.log("live settings: colors, presets, opacity, ring, lines/particles, particle types, spacing, limit, HUD,"
-                    + " scan speed, outline limit, nearest of each, messages, sounds, tip, quick menu, saved sets, picked blocks, previews and plans, settings pages, Reset OK");
+                    + " scan speed, outline limit, nearest of each, messages, sounds, tip, quick menu, saved sets, picked blocks, previews and plans, slices, settings pages, Reset OK");
         });
     }
 

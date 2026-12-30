@@ -92,4 +92,6 @@ public enum RangeType {
     /** Shows only the range of the block you look at, or hides it while sneaking (1.9.0). */
     public static final String KEY_PICK = "key." + RangeSight.MOD_ID + ".pick";
     public static final int KEY_PICK_DEFAULT = 335; // numpad Enter
+    /** Cuts big round ranges at one height (1.11.0). Every numpad key is taken, so the player picks one. */
+    public static final String KEY_SLICE = "key." + RangeSight.MOD_ID + ".slice";
 }

@@ -156,6 +156,11 @@ public final class HudLayout {
             lines.add(translate.apply(new Object[]{"rangesight.hud.planned", c.preview().plans()}));
             colors.add(text);
         }
+        Object[] slice = c.slice().text(c);
+        if (slice != null) {
+            lines.add(translate.apply(slice));
+            colors.add(text);
+        }
         if (lines.isEmpty() || lines.size() == 1 && c.hudTitle) {
             lines.add(translate.apply(new Object[]{"rangesight.hud.none"}));
             colors.add(dim);

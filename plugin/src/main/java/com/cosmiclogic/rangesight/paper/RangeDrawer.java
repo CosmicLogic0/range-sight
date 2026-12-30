@@ -161,11 +161,17 @@ final class RangeDrawer {
     /** Puts every source's outline on the pen (also used by the self-test with no player). */
     static void drawSources(Pen pen, List<Source> sources, Set<RangeType> types, PlayerPrefs prefs, double y) {
         boolean full = prefs.shape.equals("full");
+        boolean sliced = !prefs.slice.equals("off");
+        int sliceY = sliceY(prefs, y - 0.15);
         for (Source s : sources) {
             if (!types.contains(s.type)) {
                 continue;
             }
             int color = s.dark ? darker(prefs.color(s.type)) : prefs.color(s.type);
+            if (sliced && s.round()) {
+                pen.slice(s.at(sliceY), sliceY + 0.15, color);
+                continue;
+            }
             switch (s.kind) {
                 case SQUARE:
                     if (y >= s.minY && y <= s.maxY) {
@@ -221,6 +227,44 @@ final class RangeDrawer {
                     break;
             }
         }
+        for (int i = 1; sliced && i <= prefs.layers; i++) { // last, so the particle limit leaves these out first
+            for (Source s : sources) {
+                if (types.contains(s.type) && s.round()) {
+                    int color = darker(s.dark ? darker(prefs.color(s.type)) : prefs.color(s.type));
+                    pen.slice(s.at(sliceY + i * prefs.gap), sliceY + i * prefs.gap + 0.15, color);
+                    pen.slice(s.at(sliceY - i * prefs.gap), sliceY - i * prefs.gap + 0.15, color);
+                }
+            }
+        }
+    }
+
+    /** The height round ranges are cut at (1.11.0): the player's feet, or the one they fixed. */
+    static int sliceY(PlayerPrefs prefs, double feet) {
+        return prefs.slice.equals("fixed") ? prefs.sliceY : (int) Math.floor(feet + 0.01);
+    }
+
+    /** "Spawners at Y 64: 31 blocks wide, 797 blocks" for the nearest round range, or null if there is none. */
+    String sliceText(Player player, Set<RangeType> types, PlayerPrefs prefs, Spot spot, Spot own) {
+        String world = player.getWorld().getName();
+        List<Source> all = new ArrayList<>(scan(player, prefs.picks.types(types, world), prefs.nearest, prefs.picks).sources);
+        if (types.contains(RangeType.CUSTOM)) {
+            all.addAll(ownSource(own, prefs, world));
+        }
+        if (types.contains(RangeType.MOB_SPAWN)) {
+            all.addAll(spotSources(spot, world));
+        }
+        return sliceText(all, sliceY(prefs, player.getLocation().getY()));
+    }
+
+    static String sliceText(List<Source> nearestFirst, int y) {
+        for (Source s : nearestFirst) {
+            if (s.round()) {
+                BlockSlice slice = s.at(y);
+                return s.type.label + " at Y " + y + ": " + (slice == null || slice.blocks == 0 ? "nothing in range"
+                        : slice.width + " blocks wide, " + slice.blocks + " blocks");
+            }
+        }
+        return null;
     }
 
     /** The action-bar summary: count per type, a check mark when the player is inside one. Null before the first scan. */
@@ -274,6 +318,12 @@ final class RangeDrawer {
             sb.append("§7  only picked blocks");
         } else if (prefs.picks.count(true) > 0) {
             sb.append("§7  ").append(prefs.picks.count(true)).append(" hidden");
+        }
+        if (!prefs.slice.equals("off")) {
+            String size = sliceText(player, types, prefs, spot, own);
+            if (size != null) {
+                sb.append("§7  ").append(size);
+            }
         }
         return sb.toString();
     }
@@ -333,12 +383,31 @@ final class RangeDrawer {
             line(x1, y, z2, x1, y, z1, rgb);
         }
 
+        /** The 128-block mob distance gets wider gaps (2 blocks), so one circle can't use up the particle limit. */
+        private double gap(double r) {
+            return Math.max(Math.max(0.25, prefs.spacing), r > RangeMath.RAID_RANGE ? r / 64 : 0);
+        }
+
+        /** The edge of the blocks in range: a particle at every corner and evenly along the longer parts. */
+        void slice(BlockSlice slice, double y, int rgb) {
+            if (slice == null) {
+                return;
+            }
+            double gap = gap(slice.width / 2.0);
+            for (int[] l : slice.lines) {
+                double len = Math.abs(l[2] - l[0]) + Math.abs(l[3] - l[1]);
+                int n = Math.max(1, (int) Math.ceil(len / gap));
+                for (int i = 0; i < n; i++) {
+                    point(l[0] + (l[2] - l[0]) * (double) i / n, y, l[1] + (l[3] - l[1]) * (double) i / n, rgb);
+                }
+            }
+        }
+
         void circle(double cx, double y, double cz, double r, int rgb) {
             if (r <= 0) {
                 return;
             }
-            // The 128-block mob distance gets wider gaps (2 blocks), so one circle can't use up the particle limit.
-            double gap = Math.max(Math.max(0.25, prefs.spacing), r > RangeMath.RAID_RANGE ? r / 64 : 0);
+            double gap = gap(r);
             int n = Math.max(12, (int) Math.ceil(2 * Math.PI * r / gap));
             for (int i = 0; i < n; i++) {
                 double a = 2 * Math.PI * i / n;
@@ -641,6 +710,24 @@ final class RangeDrawer {
         /** Drawn in a darker shade of the type's color (a shrieker's Darkness). */
         boolean dark;
         SectionArea area;
+
+        /** A sphere or a tall cylinder: what the slice view cuts. */
+        boolean round() {
+            return kind == Kind.SPHERE || kind == Kind.CYLINDER;
+        }
+
+        /**
+         * The blocks in range at one height (1.11.0), or null if there are none. The game measures to a player's or mob's
+         * feet for most ranges, but to the middle of a block for sculk and conduits (and for a player's own range).
+         */
+        BlockSlice at(int y) {
+            if (kind == Kind.CYLINDER) {
+                return y + 0.5 < minY || y + 0.5 > maxY ? null : new BlockSlice(cx, cz, radius, 0);
+            }
+            boolean middle = type == RangeType.SCULK || type == RangeType.CONDUIT || type == RangeType.CUSTOM;
+            double dy = y + (middle ? 0.5 : 0) - cy;
+            return Math.abs(dy) > radius ? null : new BlockSlice(cx, cz, radius, dy);
+        }
 
         static Source area(RangeType type, SectionArea area) {
             Source s = box(type, area.minX, area.minY, area.minZ, area.maxX, area.maxY, area.maxZ);

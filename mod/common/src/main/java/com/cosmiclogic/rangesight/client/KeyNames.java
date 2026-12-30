@@ -25,6 +25,9 @@ final class KeyNames {
                 : glfw == 333 ? "subtract" : glfw == 334 ? "add" : glfw == 335 ? "enter" : String.valueOf(glfw - 320));
     }
 
+    /** Minecraft's name for no key at all. */
+    private static final String NONE = KEYBOARD + "unknown";
+
     private static InputConstants.Key key(int glfw) {
         InputConstants.Type.values(); // loads the key names
         return InputConstants.getKey(name(glfw));
@@ -67,10 +70,10 @@ final class KeyNames {
     /** Automatic test: null if every key has the right default, or what is wrong. */
     static String check(Minecraft mc, List<KeyMapping> keys) {
         for (KeyMapping mapping : keys) {
-            int glfw = expected(mapping.getName());
             String now = mapping.getDefaultKey().getName();
-            if (!name(glfw).equals(now)) {
-                return mapping.getName() + " is " + now + ", expected " + name(glfw);
+            String right = mapping.getName().equals(RangeType.KEY_SLICE) ? NONE : name(expected(mapping.getName()));
+            if (!right.equals(now)) {
+                return mapping.getName() + " is " + now + ", expected " + right;
             }
             if (isOldNumber(mapping.saveString())) {
                 return mapping.getName() + " still uses " + mapping.saveString();

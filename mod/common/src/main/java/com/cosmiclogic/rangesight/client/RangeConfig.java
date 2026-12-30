@@ -73,6 +73,7 @@ public final class RangeConfig {
     public static final String PAGE_BEHAVIOR = "behavior";
     public static final String PAGE_COLORS = "colors";
     public static final String PAGE_EXTRAS = "extras";
+    public static final String PAGE_SLICE = "slice";
 
     /** "Auto" for an optional color (follow the range's own color). */
     public static final int AUTO = 0;
@@ -140,7 +141,15 @@ public final class RangeConfig {
             new Setting(PAGE_EXTRAS, "preview.beacon", "previewBeacon", Kind.CHOICE, 0, 0, 0, PlacePreview.BEACON_SIZES),
             new Setting(PAGE_EXTRAS, "preview.distance", "previewDistance", Kind.INT, 8, 128, 8),
             new Setting(PAGE_EXTRAS, "preview.others", "previewOthers", Kind.BOOL, 0, 0, 0),
-            new Setting(PAGE_EXTRAS, "preview.text", "previewText", Kind.BOOL, 0, 0, 0)));
+            new Setting(PAGE_EXTRAS, "preview.text", "previewText", Kind.BOOL, 0, 0, 0),
+            // Slice
+            new Setting(PAGE_SLICE, "slice.mode", "sliceMode", Kind.CHOICE, 0, 0, 0, Slice.MODES),
+            new Setting(PAGE_SLICE, "slice.height", "sliceHeight", Kind.INT, -512, 512, 1),
+            new Setting(PAGE_SLICE, "slice.from", "sliceFrom", Kind.INT, 8, 128, 8),
+            new Setting(PAGE_SLICE, "slice.look", "sliceLook", Kind.CHOICE, 0, 0, 0, Slice.LOOKS),
+            new Setting(PAGE_SLICE, "slice.layers", "sliceLayers", Kind.INT, 0, 3, 1),
+            new Setting(PAGE_SLICE, "slice.gap", "sliceGap", Kind.INT, 1, 32, 1),
+            new Setting(PAGE_SLICE, "slice.text", "sliceText", Kind.BOOL, 0, 0, 0)));
 
     // ---- Look (defaults = how Range Sight looked before these settings existed)
     public String style = "lines";
@@ -220,6 +229,18 @@ public final class RangeConfig {
     public boolean previewOthers = true;
     /** A line above the hotbar with its size and what it overlaps. */
     public boolean previewText = true;
+    // ---- Slice (1.11.0): big round ranges cut at one height
+    /** off, follow (the player's height) or fixed. */
+    public String sliceMode = "off";
+    public int sliceHeight = 64;
+    /** Round ranges this big and bigger are cut. */
+    public int sliceFrom = 16;
+    public String sliceLook = "edge";
+    /** More cuts above and below, this many on each side, {@link #sliceGap} blocks apart. */
+    public int sliceLayers = 0;
+    public int sliceGap = 8;
+    /** The HUD's line with the size at this height. */
+    public boolean sliceText = true;
 
     /** Automatic test only (CI): config/rangesight-selftest.txt exists (or old "selfTest": true). Never saved. */
     public boolean selfTest;
@@ -254,6 +275,7 @@ public final class RangeConfig {
     boolean findEverything;
     /** The block the player is about to place, and planned ones (1.10.0). Not saved. */
     private final PlacePreview preview = new PlacePreview();
+    private final Slice slice = new Slice();
 
     /** The world the player is in right now, or null. */
     private String world;
@@ -340,6 +362,10 @@ public final class RangeConfig {
     /** The blocks picked in this world. */
     public BlockPicks picks() {
         return world == null ? new BlockPicks() : picks.computeIfAbsent(world, w -> new BlockPicks());
+    }
+
+    Slice slice() {
+        return slice;
     }
 
     PlacePreview preview() {

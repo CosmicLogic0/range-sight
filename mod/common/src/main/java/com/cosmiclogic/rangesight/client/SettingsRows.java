@@ -11,7 +11,7 @@ import java.util.function.Supplier;
 
 /**
  * What the settings screen shows, without any screen code, so every Minecraft version (each with its own button
- * classes, 1.12.2 to 26.3) builds the same screen. Six pages (Ranges, Colors, Look, HUD, Behavior, Extras) chosen with tabs
+ * classes, 1.12.2 to 26.3) builds the same screen. Seven pages (Ranges, Colors, Look, HUD, Behavior, Extras, Slice) chosen with tabs
  * at the top; Preview, Reset to defaults and Done at the bottom. Coordinates are relative to the screen's center
  * and the top of the page's content.
  *
@@ -20,7 +20,7 @@ import java.util.function.Supplier;
 public final class SettingsRows {
 
     public static final int ROW = 22;
-    public static final String[] PAGES = {"ranges", "colors", "look", "hud", "behavior", "extras"};
+    public static final String[] PAGES = {"ranges", "colors", "look", "hud", "behavior", "extras", "slice"};
 
     /** Button, or a text box (for #RRGGBB colors). */
     public enum Kind { BUTTON, FIELD }
@@ -116,8 +116,8 @@ public final class SettingsRows {
         // tabs (row -1)
         for (int i = 0; i < PAGES.length; i++) {
             final String p = PAGES[i];
-            out.add(new Spec(Kind.BUTTON, -205 + i * 69, -1, 65, () -> (p.equals(page) ? "> " : "") + h.tr(id + ".page." + p)
-                    + (p.equals(page) ? " <" : ""), () -> -1, id + ".page." + p + ".tip", () -> h.showPage(p), null, !p.equals(page)));
+            out.add(new Spec(Kind.BUTTON, -205 + i * 59, -1, 56, () -> (p.equals(page) ? "[" : "") + h.tr(id + ".page." + p)
+                    + (p.equals(page) ? "]" : ""), () -> -1, id + ".page." + p + ".tip", () -> h.showPage(p), null, !p.equals(page)));
         }
         switch (page) {
             case "colors":
@@ -139,6 +139,10 @@ public final class SettingsRows {
                 break;
             case "extras":
                 generic(out, c, RangeConfig.PAGE_EXTRAS, h);
+                break;
+            case "slice":
+                generic(out, c, RangeConfig.PAGE_SLICE, h);
+                out.add(new Spec(Kind.BUTTON, -205, 5, 410, () -> h.tr(id + ".slice.key"), () -> -1, id + ".slice.key.tip", () -> { }, null, false));
                 break;
             default:
                 ranges(out, c, mc, h);

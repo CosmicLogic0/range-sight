@@ -57,6 +57,7 @@ public final class RangeClient12 {
     private static KeyBinding quickKey;
     private static KeyBinding nextSetKey;
     private static KeyBinding pickKey;
+    private static KeyBinding sliceKey;
     private static volatile RangeStats stats = RangeStats.EMPTY;
     private static int particleWait;
     /** Automatic test counters. */
@@ -101,6 +102,7 @@ public final class RangeClient12 {
         quickKey = new KeyBinding(RangeType.KEY_QUICK, lwjgl2Key(RangeType.KEY_QUICK_DEFAULT), RangeType.KEY_CATEGORY);
         nextSetKey = new KeyBinding(RangeType.KEY_NEXT_SET, lwjgl2Key(RangeType.KEY_NEXT_SET_DEFAULT), RangeType.KEY_CATEGORY);
         pickKey = new KeyBinding(RangeType.KEY_PICK, lwjgl2Key(RangeType.KEY_PICK_DEFAULT), RangeType.KEY_CATEGORY);
+        sliceKey = new KeyBinding(RangeType.KEY_SLICE, 0, RangeType.KEY_CATEGORY);
     }
 
     static RangeStats stats() {
@@ -136,6 +138,7 @@ public final class RangeClient12 {
         ClientRegistry.registerKeyBinding(quickKey);
         ClientRegistry.registerKeyBinding(nextSetKey);
         ClientRegistry.registerKeyBinding(pickKey);
+        ClientRegistry.registerKeyBinding(sliceKey);
         MinecraftForge.EVENT_BUS.register(new Events());
         RangeSight.LOG.info("Range Sight client ready");
     }
@@ -229,6 +232,11 @@ public final class RangeClient12 {
                 changed = true;
             }
         }
+        while (sliceKey.isPressed()) {
+            if (mc.player != null && mc.world != null) {
+                slice(mc, mc.player.isSneaking());
+            }
+        }
         while (hudKey.isPressed()) {
             config.hudEnabled = !config.hudEnabled;
             config.save();
@@ -305,6 +313,15 @@ public final class RangeClient12 {
         }
     }
 
+    /** What the slice key does (1.11.0): cut big round ranges at your height, or keep that height while sneaking. */
+    static void slice(Minecraft mc, boolean sneaking) {
+        Object[] what = config.slice().press(config, sneaking);
+        say(mc, Fx12.translate(what), Slice.on(config));
+        if (config.sounds) {
+            Fx12.click(mc, Slice.on(config), config.soundVolume);
+        }
+    }
+
     /** What a range's key does: switch it, show the message, play the click (if sounds are on). */
     static void switchType(Minecraft mc, RangeType type) {
         boolean on = !config.isEnabled(type);
@@ -351,6 +368,7 @@ public final class RangeClient12 {
                 return String.valueOf(dim0(mc));
             }
         };
+        config.slice().player(mc.player.posY);
         boolean rescan = config.preview().dropBuilt(world);
         if (config.previewEnabled) {
             for (net.minecraft.util.EnumHand hand : net.minecraft.util.EnumHand.values()) {
@@ -377,9 +395,9 @@ public final class RangeClient12 {
         return block == Blocks.BEACON ? "beacon" : block == Blocks.MOB_SPAWNER ? "spawner" : "";
     }
 
-    /** What was found, plus the blocks that aren't placed yet. */
+    /** What was found, plus the blocks that aren't placed yet; big round ranges cut at one height if the slice is on. */
     private static List<RangeShape> drawn(Minecraft mc) {
-        return config.preview().isEmpty() ? shapes : config.preview().with(shapes, String.valueOf(dim0(mc)));
+        return config.slice().cut(config.preview().isEmpty() || mc.world == null ? shapes : config.preview().with(shapes, String.valueOf(dim0(mc))), config);
     }
 
     private static void tickParticles(final Minecraft mc) {
@@ -836,6 +854,11 @@ public final class RangeClient12 {
         public void pick(double x, double y, double z, boolean hide) {
             net.minecraft.util.math.Vec3d eye = mc.player.getPositionEyes(1f);
             RangeClient12.pick(mc, hide, eye.x, eye.y, eye.z, x - eye.x, y - eye.y, z - eye.z);
+        }
+
+        @Override
+        public void pressSlice(boolean sneaking) {
+            slice(mc, sneaking);
         }
 
         @Override

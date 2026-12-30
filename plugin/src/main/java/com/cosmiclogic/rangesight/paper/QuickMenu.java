@@ -30,6 +30,7 @@ final class QuickMenu implements Listener {
     static final int PICK = 39;
     static final int EVERY_BLOCK = 41;
     static final int PREVIEW = 40;
+    static final int SLICE = 38;
     private static final int[] RANGES = {2, 3, 4, 5, 6, 11, 12, 13, 14, 15};
     private static final int FIRST_SET = 20;
 
@@ -91,6 +92,9 @@ final class QuickMenu implements Listener {
                 lines("Shows the range of one block", "Right-click: hide that block", "Also: /range this")));
         inv.setItem(PREVIEW, item(find("BEACON"), p.preview, "Range before placing: " + (p.preview ? "ON" : "OFF"),
                 lines("Hold a beacon, conduit, spawner,", "sculk or trial block to see it", "Right-click: remove planned blocks", "Also: /range plan")));
+        inv.setItem(SLICE, item(find("GLASS_PANE,THIN_GLASS"), !p.slice.equals("off"), "Slice view: " + (p.slice.equals("off") ? "OFF"
+                        : p.slice.equals("fixed") ? "Y " + p.sliceY : "ON"),
+                lines("Round ranges cut at your height,", "exactly along the blocks in range", "Right-click: keep it at this height", "Also: /range slice")));
         inv.setItem(EVERY_BLOCK, item(find("GLASS"), false, "Every block again",
                 lines("Shown alone: " + p.picks.count(false) + ", hidden: " + p.picks.count(true))));
         inv.setItem(CLOSE, item(find("BARRIER"), false, "Close", new ArrayList<>()));
@@ -114,6 +118,7 @@ final class QuickMenu implements Listener {
             case 32: return "set actionbar " + (p.actionbar ? "off" : "on");
             case 33: return "settings";
             case PICK: return right ? "hide" : "this";
+            case SLICE: return right ? "slice " + (p.slice.equals("fixed") ? "follow" : "here") : "slice";
             case PREVIEW: return right ? "plan clear" : "set preview " + (p.preview ? "off" : "on");
             case EVERY_BLOCK: return "unhide";
             case CLOSE: return "close";

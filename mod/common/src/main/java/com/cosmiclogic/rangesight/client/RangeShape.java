@@ -125,6 +125,11 @@ public final class RangeShape {
         return new RangeShape(type, Kind.CIRCLE, s.done(), color, cx - radius, cz - radius, cx + radius, cz + radius, minY, maxY);
     }
 
+    /** Lines that are only at one height (1.11.0): a round range cut there. x1..z2 = the square around the whole range. */
+    static RangeShape flat(RangeType type, int color, double[] lines, double x1, double z1, double x2, double z2, double y) {
+        return new RangeShape(type, Kind.CIRCLE, lines, color, x1, z1, x2, z2, y, y);
+    }
+
     /** How far the outline goes from its middle (0 if that doesn't matter for deciding what is too far away to draw). */
     public double reach() {
         return kind == Kind.SPHERE ? d : kind == Kind.CIRCLE ? (c - a) / 2 : 0;

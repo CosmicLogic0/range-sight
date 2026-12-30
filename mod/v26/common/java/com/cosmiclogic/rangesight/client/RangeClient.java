@@ -32,6 +32,7 @@ public final class RangeClient {
     private static KeyMapping quickKey;
     private static KeyMapping nextSetKey;
     private static KeyMapping pickKey;
+    private static KeyMapping sliceKey;
     /** Scans, switch messages and first-join tips shown (automatic test). */
     static int scans;
     static int messages;
@@ -63,6 +64,7 @@ public final class RangeClient {
         quickKey = new KeyMapping(RangeType.KEY_QUICK, keyboard, KeyNames.code(RangeType.KEY_QUICK_DEFAULT), category);
         nextSetKey = new KeyMapping(RangeType.KEY_NEXT_SET, keyboard, KeyNames.code(RangeType.KEY_NEXT_SET_DEFAULT), category);
         pickKey = new KeyMapping(RangeType.KEY_PICK, keyboard, KeyNames.code(RangeType.KEY_PICK_DEFAULT), category);
+        sliceKey = new KeyMapping(RangeType.KEY_SLICE, keyboard, InputConstants.UNKNOWN.getValue(), category);
         RangeSight.LOG.info("Range Sight client ready ({} range types on)", countEnabled());
     }
 
@@ -75,6 +77,7 @@ public final class RangeClient {
         list.add(quickKey);
         list.add(nextSetKey);
         list.add(pickKey);
+        list.add(sliceKey);
         return list;
     }
 
@@ -123,6 +126,11 @@ public final class RangeClient {
             if (mc.player != null && mc.level != null && config.world() != null) {
                 pick(mc, mc.player.isShiftKeyDown(), mc.player.getEyePosition(1f), mc.player.getLookAngle());
                 changed = true;
+            }
+        }
+        while (sliceKey.consumeClick()) {
+            if (mc.player != null && mc.level != null) {
+                slice(mc, mc.player.isShiftKeyDown());
             }
         }
         while (hudKey.consumeClick()) {
@@ -223,6 +231,13 @@ public final class RangeClient {
         }
         say(mc, Component.literal(Features.pickText(r)), r.on);
         Features.switched(mc, config, r.on);
+    }
+
+    /** What the slice key does (1.11.0): cut big round ranges at your height, or keep that height while sneaking. */
+    static void slice(Minecraft mc, boolean sneaking) {
+        Object[] what = config.slice().press(config, sneaking);
+        say(mc, Component.literal(HudDraw.translate(what)), Slice.on(config));
+        Features.switched(mc, config, Slice.on(config));
     }
 
     /** What a range's key does: switch it, show the message, play the click (if sounds are on). */

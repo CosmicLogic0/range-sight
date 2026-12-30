@@ -80,6 +80,7 @@ final class Features {
                 return Features.dimension();
             }
         };
+        c.slice().player(mc.player.getY());
         boolean rescan = c.preview().dropBuilt(world);
         if (c.previewEnabled) {
             for (InteractionHand hand : InteractionHand.values()) {
@@ -101,9 +102,9 @@ final class Features {
         return c.preview().lookAway() | rescan;
     }
 
-    /** What was found, plus the blocks that aren't placed yet. */
+    /** What was found, plus the blocks that aren't placed yet; big round ranges cut at one height if the slice is on. */
     static List<RangeShape> drawn(List<RangeShape> found, RangeConfig c) {
-        return c == null || c.preview().isEmpty() ? found : c.preview().with(found, dimension());
+        return c == null ? found : c.slice().cut(c.preview().isEmpty() ? found : c.preview().with(found, dimension()), c);
     }
 
     /** What to say after a pick. */

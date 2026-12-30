@@ -44,6 +44,7 @@ final class PlayerPrefs {
     static final String[] SHAPES = {"ring", "full"};
     static final String[] AREAS = {"sphere", "circle", "blocks", "cylinder", "cube"};
     static final String[] MIDDLES = {"block", "corner"};
+    static final String[] SLICES = {"off", "follow", "fixed"};
     static final String[] LEVELS = {"auto", "1", "2", "3", "4"};
 
     static final List<Setting> SETTINGS = Collections.unmodifiableList(Arrays.asList(
@@ -62,6 +63,10 @@ final class PlayerPrefs {
             new Setting("preview", Kind.BOOL, 0, 0, 0, "hold a beacon, conduit, spawner, sculk or trial block to see its range where you would place it"),
             new Setting("levels", Kind.CHOICE, 0, 0, 0, "pyramid levels of a beacon you haven't placed yet: auto (what is under that spot, or 4 if nothing is), or 1 to 4", LEVELS),
             new Setting("others", Kind.BOOL, 0, 0, 0, "while you hold such a block, also show the ranges of that kind that are there already"),
+            new Setting("slice", Kind.CHOICE, 0, 0, 0, "round ranges cut at one height, exactly along the blocks in range there: off, follow (your height) or fixed (at slicey)", SLICES),
+            new Setting("slicey", Kind.INT, -512, 512, 1, "the height of a fixed slice (the blocks your feet would be in)"),
+            new Setting("layers", Kind.INT, 0, 3, 1, "more slices above and below in a darker color, this many on each side"),
+            new Setting("gap", Kind.INT, 1, 32, 1, "how many blocks apart those extra slices are"),
             new Setting("remember", Kind.BOOL, 0, 0, 0, "bring your ranges back after a server restart"),
             new Setting("actionbar", Kind.BOOL, 0, 0, 0, "a summary of nearby ranges above your hotbar"),
             new Setting("compact", Kind.BOOL, 0, 0, 0, "shorter summary: only counts"),
@@ -103,6 +108,11 @@ final class PlayerPrefs {
     boolean preview = true;
     String levels = "auto";
     boolean others = true;
+    /** Round ranges cut at one height, block by block (1.11.0). */
+    String slice = "off";
+    int sliceY = 64;
+    int layers = 0;
+    int gap = 8;
     /** Ranges that were on come back after a restart (1.4.0). */
     boolean remember = true;
     /** The ranges that were on, saved in the player's file while {@link #remember} is on. */
@@ -175,6 +185,10 @@ final class PlayerPrefs {
             case "preview": return String.valueOf(preview);
             case "levels": return levels;
             case "others": return String.valueOf(others);
+            case "slice": return slice;
+            case "slicey": return String.valueOf(sliceY);
+            case "layers": return String.valueOf(layers);
+            case "gap": return String.valueOf(gap);
             case "remember": return String.valueOf(remember);
             case "actionbar": return String.valueOf(actionbar);
             case "compact": return String.valueOf(compact);
@@ -266,6 +280,10 @@ final class PlayerPrefs {
             case "preview": preview = (Boolean) value; break;
             case "levels": levels = (String) value; break;
             case "others": others = (Boolean) value; break;
+            case "slice": slice = (String) value; break;
+            case "slicey": sliceY = (int) Math.round((Double) value); break;
+            case "layers": layers = (int) Math.round((Double) value); break;
+            case "gap": gap = (int) Math.round((Double) value); break;
             case "remember":
                 remember = (Boolean) value;
                 if (!remember) {
@@ -346,7 +364,7 @@ final class PlayerPrefs {
                     options.add(s.kind == Kind.INT ? String.valueOf((int) Math.round(v)) : trim(v));
                 }
         }
-        if (s.key.equals("radius") || s.key.equals("height")) { // 256 clicks would be too many: stop at every 8th (and at 1)
+        if (s.key.equals("radius") || s.key.equals("height") || s.key.equals("slicey")) { // 256 clicks would be too many: stop at every 8th (and at 1)
             options.removeIf(o -> !(o.equals("1") && s.key.equals("radius")) && !o.equals(now) && Integer.parseInt(o) % 8 != 0);
         }
         int i = options.indexOf(now);
@@ -454,6 +472,10 @@ final class PlayerPrefs {
         preview = o.preview;
         levels = o.levels;
         others = o.others;
+        slice = o.slice;
+        sliceY = o.sliceY;
+        layers = o.layers;
+        gap = o.gap;
         remember = o.remember;
         shown.clear();
         shown.addAll(o.shown);

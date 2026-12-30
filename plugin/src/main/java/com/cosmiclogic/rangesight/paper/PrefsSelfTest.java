@@ -300,6 +300,31 @@ final class PrefsSelfTest {
         one.picks.load("only beacon 1 2 3 my world|show beacon 1 2 3 world|hide village 1 2 3 world|hide beacon x 2 3 world", wrong);
         check(one.picks.count(false) == 1 && one.picks.only("my world") && !one.picks.only("world") && wrong.size() == 3, "bad picks: " + one.picks + " " + wrong);
         store.save(id, server.playerDefaults.copy(), server);
+        // 1.11.0: round ranges cut at one height, block by block; fixed, with layers, and its size in words.
+        PlayerPrefs cut = new PlayerPrefs();
+        List<RangeDrawer.Source> ball = new ArrayList<>();
+        ball.add(RangeDrawer.Source.square(RangeType.BEACON, -50, -50, 51, 51, 10));
+        ball.add(RangeDrawer.Source.sphere(RangeType.SPAWNER, 0.5, 64.5, 0.5, 16, null));
+        int smooth = count(ball, types, cut);
+        cut.set("slice", "follow", all);
+        int blocky = count(ball, types, cut);
+        check(blocky != smooth && blocky > 400, "the slice is not drawn (" + smooth + ", " + blocky + ")");
+        BlockSlice middle = ball.get(1).at(64);
+        check(middle.width == 31 && ("Spawners at Y 64: 31 blocks wide, " + middle.blocks + " blocks").equals(RangeDrawer.sliceText(ball, 64)),
+                "the slice's size is wrong: " + RangeDrawer.sliceText(ball, 64));
+        check(RangeDrawer.sliceText(ball, 90).endsWith("nothing in range") && RangeDrawer.sliceText(ball.subList(0, 1), 64) == null,
+                "a slice above the range: " + RangeDrawer.sliceText(ball, 90));
+        cut.set("layers", "2", all);
+        check(count(ball, types, cut) > blocky, "no more layers above and below");
+        cut.set("layers", "0", all);
+        cut.set("slicey", "79", all);
+        cut.set("slice", "fixed", all);
+        int high = count(ball, types, cut);
+        check(high < blocky && RangeDrawer.sliceY(cut, 64) == 79 && cut.set("slicey", "513", all) != null, "the fixed slice is not at its height");
+        check("slice follow".equals(QuickMenu.action(QuickMenu.SLICE, true, cut)), "right-click on the slice button");
+        store.save(id, cut, server);
+        check(store.load(id, server).slice.equals("fixed") && store.load(id, server).sliceY == 79, "the slice did not come back");
+        store.save(id, server.playerDefaults.copy(), server);
         // Every particle type exists here.
         for (String type : PlayerPrefs.PARTICLES) {
             check(com.cosmiclogic.logiclib.paper.LogicParticles.hasType(type), "particle " + type + " not found on this server");

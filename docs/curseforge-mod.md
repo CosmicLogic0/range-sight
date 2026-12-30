@@ -55,6 +55,9 @@ Building something round, or keeping a farm 128 blocks away? Press **Numpad /** 
 ### 📐 Before you place it
 Hold a beacon, conduit, spawner, sculk block, trial spawner or vault and look at a spot: its range is drawn right there before you place it, with the pyramid levels that are already under it. A line above the hotbar says how far it will reach and what it overlaps, or how many blocks are left to the next one. **Numpad Enter** keeps that spot, so you can plan up to 8 beacons and only then start building.
 
+### 🍰 Slice view for big ranges
+A sphere of 128 blocks is hard to read as a ball of lines. The slice view cuts big round ranges at your height and draws the exact edge **block by block**, so you see which blocks are in range and which aren't. Lock it at one height to mark out a farm floor, add a grid of 4 blocks, or show more layers above and below. The HUD says how wide the range is there and how many blocks are in it. It's on the **Slice** page of the settings, and you can give it a key in Controls.
+
 ### 🎯 Just this one
 A base full of spawners and sensors gets busy. Look at one block, up to 64 blocks away and even through walls, and press **Numpad Enter** to see only its range, with its size in blocks above the hotbar. Pick more blocks to compare them, sneak and press it to hide one that's in the way, and look at nothing to get everything back.
 
@@ -62,7 +65,7 @@ A base full of spawners and sensors gets busy. Look at one block, up to 64 block
 Press **Numpad +** for one small menu with everything you switch while playing: every range with how many were found nearby, an **Only** button that shows just that one, **Go back** to what you had before, the HUD, lines or particles, and how far to look. Save up to four **sets** of ranges, like "farm" and "base", and go through them with **Numpad -**.
 
 ### ⚙️ Make it yours
-Press **Numpad .** (or click **Config** in the mod list) to open the settings. Six pages: **Ranges, Colors, Look, HUD, Behavior and Extras**. Every change shows right away, and **Preview** hides the screen for a few seconds so you can see the result in your world. Hover any button to see what it does. Works on every version, 1.12.2 to 26.4.1.
+Press **Numpad .** (or click **Config** in the mod list) to open the settings. Seven pages: **Ranges, Colors, Look, HUD, Behavior, Extras and Slice**. Every change shows right away, and **Preview** hides the screen for a few seconds so you can see the result in your world. Hover any button to see what it does. Works on every version, 1.12.2 to 26.4.1.
 
 ![The Range Sight settings screen](https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/gallery/mod-settings.jpg)
 
@@ -112,6 +115,7 @@ Every world and server remembers which ranges you had on there (you can turn tha
 | **Numpad 0** | Every range on / off |
 | **Numpad 9** | HUD panel on / off |
 | **Numpad .** | Open the settings screen |
+| *no key yet* | Slice view on / off (sneak: lock it at your height) |
 
 Change any key in Options → Controls → Key Binds. All ranges start off; the first time you join a world, a chat tip tells you which key shows them all.
 
