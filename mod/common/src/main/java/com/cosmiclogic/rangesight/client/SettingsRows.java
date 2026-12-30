@@ -42,6 +42,8 @@ public final class SettingsRows {
         public final boolean active;
         /** Added to the end of the tooltip, or null (which ranges are in a saved set). */
         String extraTip;
+        /** Text boxes only: the most letters. */
+        public int max = 7;
 
         Spec(Kind kind, int x, int row, int width, Supplier<String> label, IntSupplier color, String tip,
              Runnable press, Function<String, Boolean> edit, boolean active) {
@@ -92,6 +94,18 @@ public final class SettingsRows {
         return RangeSight.MOD_ID + (page.equals(QUICK) ? ".quick.title" : ".settings.title");
     }
 
+    /** The pages behind the last tab (1.12.0): a second row of buttons switches between them. */
+    public static final String[] TOOLS = {"slice", "slime"};
+
+    static boolean isTool(String page) {
+        for (String tool : TOOLS) {
+            if (tool.equals(page)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static boolean resetArmed;
 
     private SettingsRows() {
@@ -116,7 +130,15 @@ public final class SettingsRows {
         // tabs (row -1)
         for (int i = 0; i < PAGES.length; i++) {
             final String p = PAGES[i];
-            out.add(new Spec(Kind.BUTTON, -205 + i * 59, -1, 56, () -> (p.equals(page) ? "[" : "") + h.tr(id + ".page." + p)
+            final boolean here = p.equals(page) || isTool(p) && isTool(page);
+            final String name = id + ".page." + (isTool(p) ? "tools" : p);
+            out.add(new Spec(Kind.BUTTON, -205 + i * 59, -1, 56, () -> (here ? "[" : "") + h.tr(name) + (here ? "]" : ""), () -> -1,
+                    name + ".tip", () -> h.showPage(p), null, !here));
+        }
+        for (int i = 0; isTool(page) && i < TOOLS.length; i++) {
+            final String p = TOOLS[i];
+            int w = (410 - (TOOLS.length - 1) * 5) / TOOLS.length;
+            out.add(new Spec(Kind.BUTTON, -205 + i * (w + 5), 0, w, () -> (p.equals(page) ? "[" : "") + h.tr(id + ".page." + p)
                     + (p.equals(page) ? "]" : ""), () -> -1, id + ".page." + p + ".tip", () -> h.showPage(p), null, !p.equals(page)));
         }
         switch (page) {
@@ -141,8 +163,19 @@ public final class SettingsRows {
                 generic(out, c, RangeConfig.PAGE_EXTRAS, h);
                 break;
             case "slice":
-                generic(out, c, RangeConfig.PAGE_SLICE, h);
-                out.add(new Spec(Kind.BUTTON, -205, 5, 410, () -> h.tr(id + ".slice.key"), () -> -1, id + ".slice.key.tip", () -> { }, null, false));
+                generic(out, c, RangeConfig.PAGE_SLICE, 1, h);
+                out.add(new Spec(Kind.BUTTON, -205, 6, 410, () -> h.tr(id + ".slice.key"), () -> -1, id + ".slice.key.tip", () -> { }, null, false));
+                break;
+            case "slime":
+                generic(out, c, RangeConfig.PAGE_SLIME, 1, h); // 8 settings: 4 rows
+                colorField(out, c, RangeConfig.setting("slime.color"), 5, 0, h);
+                out.add(new Spec(Kind.BUTTON, 5, 5, 80, () -> h.tr(id + ".slime.seed"), () -> c.slimes().seedNow(c) == null ? 0xFFAA00 : -1,
+                        id + ".slime.seed.tip", () -> { }, null, false));
+                Spec seed = new Spec(Kind.FIELD, 87, 5, 118, () -> c.slimes().knowsSeed() ? String.valueOf(c.slimes().seedNow(c)) : c.seed(), () -> -1,
+                        id + ".slime.seed.tip", null, c::setSeed, true);
+                seed.max = SlimeChunks.MAX_SEED;
+                out.add(seed);
+                out.add(new Spec(Kind.BUTTON, -205, 6, 410, () -> h.tr(id + ".slice.key"), () -> -1, id + ".slime.key.tip", () -> { }, null, false));
                 break;
             default:
                 ranges(out, c, mc, h);
@@ -312,13 +345,17 @@ public final class SettingsRows {
 
     /** Every non-color setting of a page: on/off settings as one button, numbers and choices as - [value] +. */
     private static void generic(List<Spec> out, final RangeConfig c, String page, final Host h) {
+        generic(out, c, page, 0, h);
+    }
+
+    private static void generic(List<Spec> out, final RangeConfig c, String page, int firstRow, final Host h) {
         int i = 0;
         for (final RangeConfig.Setting s : RangeConfig.SETTINGS) {
             if (!s.page.equals(page) || s.kind == RangeConfig.Kind.COLOR || s.kind == RangeConfig.Kind.COLOR_AUTO) {
                 continue;
             }
             int col = i % 2 == 0 ? -205 : 5;
-            int row = i / 2;
+            int row = firstRow + i / 2;
             String tip = s.labelKey() + ".tip";
             if (s.kind == RangeConfig.Kind.BOOL) {
                 out.add(new Spec(Kind.BUTTON, col, row, 200, () -> h.tr(s.labelKey(), value(c, s, h)),

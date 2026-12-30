@@ -56,7 +56,7 @@ public final class SettingsScreen extends Screen implements SettingsRows.Host {
             AbstractWidget w;
             if (spec.kind == SettingsRows.Kind.FIELD) {
                 EditBox box = new EditBox(font, x, y, spec.width, 20, Component.literal(spec.label()));
-                box.setMaxLength(7);
+                box.setMaxLength(spec.max);
                 box.setValue(spec.label());
                 box.setResponder(text -> {
                     if (spec.edit.apply(text)) {

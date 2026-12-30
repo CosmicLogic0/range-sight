@@ -94,4 +94,6 @@ public enum RangeType {
     public static final int KEY_PICK_DEFAULT = 335; // numpad Enter
     /** Cuts big round ranges at one height (1.11.0). Every numpad key is taken, so the player picks one. */
     public static final String KEY_SLICE = "key." + RangeSight.MOD_ID + ".slice";
+    /** Shows slime chunks (1.12.0). No key at first either. */
+    public static final String KEY_SLIME = "key." + RangeSight.MOD_ID + ".slime";
 }

@@ -62,6 +62,9 @@ Hold a beacon, conduit, spawner, sculk block, trial spawner or vault and look at
 ### 🍰 Slice view for big ranges
 `/range slice` draws round ranges at your height as the exact edge **block by block** instead of a smooth circle, so you see which blocks are in range and which aren't. `/range slice here` keeps it at one height to mark out a farm floor, and it tells you how wide the range is there and how many blocks are in it. Up to 3 more layers above and below can be added in `/range settings`.
 
+### 🟢 Slime chunks (if the server owner allows it)
+`/range slime` outlines the chunks around you where slimes spawn below Y 40, and says if you're in one or which way the nearest one is. `/range slime best` finds the best place for a slime farm: the square of 3x3 chunks with the most slime chunks near you. `/range slime 4` looks for a farm of 4x4 chunks. It's off until the owner sets `slime-chunks: true` in config.yml, because slime chunks give a bit of the world's seed away. A changed `seed-slime` in spigot.yml is used too.
+
 ### 🎯 Just this one
 A base full of spawners and sensors gets busy. Look at one block, up to 64 blocks away and even through walls, and type `/range this` to see only its range. Do it on more blocks to compare them, `/range hide` one that's in the way, and `/range unhide` to get everything back.
 
@@ -97,6 +100,8 @@ Range blocks near each player are looked up every few seconds, not every tick, a
 | **/range plan clear** | Takes all planned blocks away |
 | **/range slice** | Round ranges cut at your height, exactly along the blocks in range (again: off) |
 | **/range slice here**, **/range slice 64** | Keeps the slice at your height, or at the one you type (`follow` lets it move with you again) |
+| **/range slime** | Slime chunks around you on / off, if the server allows it |
+| **/range slime best**, **/range slime 4** | The best place for a slime farm, 3x3 chunks or the size you type |
 | **/range list** | Shows every range type, its color and whether it's on |
 | **/range settings** | Your own settings, as a clickable menu in chat |
 | **/range set &lt;setting&gt; &lt;value&gt;** | Changes one of your settings (like `/range set preset colorblind`) |
@@ -104,12 +109,12 @@ Range blocks near each player are looked up every few seconds, not every tick, a
 | **/range help** | Explains every command and range type |
 | **/range reload** | Reloads `config.yml` (admins only) |
 
-Permissions: `rangesight.use` (everyone has it by default) and `rangesight.admin` for `/range reload` (operators by default). A range your Minecraft version doesn't have says so instead of drawing nothing.
+Permissions: `rangesight.use` and `rangesight.slime` (everyone has them by default) and `rangesight.admin` for `/range reload` (operators by default). A range your Minecraft version doesn't have says so instead of drawing nothing.
 
 ## 🔧 Settings for server owners
 `plugins/RangeSight/config.yml` sets how far to look for range blocks, how many outlines each player gets, how often to look again, long-distance particles on or off, and every range's color. Change it and run `/range reload`. If the file gets a typo, it's kept as `config.yml.broken-<date>` and the defaults are used, so the plugin never stops working.
 
-The `players:` section sets the limits for players' own settings: custom colors on or off, which particle types they may use, the biggest particle size, the smallest spacing, the fastest refresh, whether full shapes and sounds are allowed, and the starting settings for new players. A bad value logs a warning and uses the default, and a player's setting outside your limits is brought back inside them.
+The `players:` section sets the limits for players' own settings: custom colors on or off, which particle types they may use, the biggest particle size, the smallest spacing, the fastest refresh, whether full shapes, sounds and slime chunks are allowed (slime chunks aren't until you say so), and the starting settings for new players. A bad value logs a warning and uses the default, and a player's setting outside your limits is brought back inside them.
 
 ## 📦 Requirements
 - **Paper:** Minecraft 1.12.2, 1.16.5, 1.18.2, 1.19.2, 1.20.1, 1.21.1, 1.21.11, 26.1, 26.2, 26.3, 26.4 and 26.4.1 (one file for all of them)

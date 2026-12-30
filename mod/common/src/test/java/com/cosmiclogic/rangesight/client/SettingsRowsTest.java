@@ -20,6 +20,7 @@ class SettingsRowsTest {
     @Test
     void everyPageOpensAndEveryButtonWorks() {
         List<String> pages = new ArrayList<>(Arrays.asList(SettingsRows.PAGES));
+        pages.addAll(Arrays.asList(SettingsRows.TOOLS));
         pages.add(SettingsRows.QUICK);
         for (int[] mc : new int[][]{{1, 12, 2}, {1, 21, 1}, {26, 4, 1}}) {
             for (String page : pages) {

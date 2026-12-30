@@ -48,6 +48,7 @@ final class RangeDrawer {
     void settings(PluginSettings settings) {
         this.settings = settings;
         scans.clear();
+        slimes.clear();
     }
 
     /** Most particles per player per redraw, so big bases can't flood a player's game. */
@@ -143,6 +144,67 @@ final class RangeDrawer {
         Pen pen = new Pen(player, prefs, settings.farParticles);
         drawSources(pen, sources, EnumSet.allOf(RangeType.class), prefs, player.getLocation().getY() + 0.15);
         return pen.points;
+    }
+
+    // ---------------------------------------------------------------- slime chunks (1.12.0)
+
+    /** The color of slime chunks; the best place for a farm is darker. */
+    static final int SLIME = 0x5CFF5C;
+    private final Map<UUID, SlimeSpots.Area> slimeBest = new HashMap<>();
+    private final Map<String, SlimeSpots> slimes = new HashMap<>();
+
+    /** The slime chunks of a world, or null where the game has none (the Nether and the End). */
+    SlimeSpots slimes(World world) {
+        if (world.getEnvironment() != World.Environment.NORMAL) {
+            return null;
+        }
+        return slimes.computeIfAbsent(world.getName(), name -> new SlimeSpots(world.getSeed(), slimeSeed(
+                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(new java.io.File("spigot.yml")), name)));
+    }
+
+    /** Spigot's own setting: "seed-slime" for this world, or for all of them. */
+    static long slimeSeed(org.bukkit.configuration.ConfigurationSection spigot, String world) {
+        return spigot.getLong("world-settings." + world + ".seed-slime", spigot.getLong("world-settings.default.seed-slime", SlimeSpots.GAME));
+    }
+
+    /**
+     * The best place for a slime farm. It stays the same while the player walks there; again = look again from here.
+     */
+    SlimeSpots.Area slimeBest(Player player, SlimeSpots all, PlayerPrefs prefs, boolean again) {
+        Location at = player.getLocation();
+        SlimeSpots.Area best = slimeBest.get(player.getUniqueId());
+        if (again || best == null || best.of != all || best.size != prefs.slimeFarm
+                || best.distance(at.getX(), at.getZ()) > (SlimeSpots.SEARCH + 1) * 16 * 1.5) {
+            best = all.best(at.getX(), at.getZ(), prefs.slimeFarm);
+            slimeBest.put(player.getUniqueId(), best);
+        }
+        return best;
+    }
+
+    /** Draws the slime chunks around the player at their height. Returns how many particles were sent. */
+    int drawSlimes(Player player, SlimeSpots all, PlayerPrefs prefs) {
+        Location at = player.getLocation();
+        Pen pen = new Pen(player, prefs, settings.farParticles);
+        drawSlimes(pen, all.around(at.getX(), at.getZ(), prefs.slimeRadius), prefs.slimeBest ? slimeBest(player, all, prefs, false) : null, at.getY() + 0.15);
+        return pen.points;
+    }
+
+    static void drawSlimes(Pen pen, List<SlimeSpots.Area> chunks, SlimeSpots.Area best, double y) {
+        if (best != null) { // two lines above each other, so it doesn't look like one more chunk
+            for (int up = 0; up <= 1; up++) {
+                pen.square(best.x * 16, best.z * 16, (best.x + best.size) * 16, (best.z + best.size) * 16, y + up, darker(SLIME));
+            }
+        }
+        for (SlimeSpots.Area c : chunks) { // nearest first, in case there are more particles than allowed
+            pen.square(c.x * 16 + 0.2, c.z * 16 + 0.2, c.x * 16 + 15.8, c.z * 16 + 15.8, y, SLIME);
+        }
+    }
+
+    /** For the line above the hotbar. */
+    String slimeText(Player player, SlimeSpots all, PlayerPrefs prefs) {
+        Location at = player.getLocation();
+        String text = all.text(at.getX(), at.getY(), at.getZ());
+        return prefs.slimeBest ? text + "  " + SlimeSpots.bestText(slimeBest(player, all, prefs, false), at.getX(), at.getZ()) : text;
     }
 
     private Scan scan(Player player, Set<RangeType> types, int nearest, Picks picks) {
@@ -426,6 +488,7 @@ final class RangeDrawer {
     }
 
     void forget(UUID player) {
+        slimeBest.remove(player);
         scans.remove(player);
     }
 

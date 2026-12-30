@@ -325,6 +325,40 @@ final class PrefsSelfTest {
         store.save(id, cut, server);
         check(store.load(id, server).slice.equals("fixed") && store.load(id, server).sliceY == 79, "the slice did not come back");
         store.save(id, server.playerDefaults.copy(), server);
+        // 1.12.0: slime chunks: the same ones as the server, only if the owner allows them, the best place, and the drawing.
+        org.bukkit.World overworld = Bukkit.getWorlds().get(0);
+        SlimeSpots slimes = drawer.slimes(overworld);
+        java.lang.reflect.Method isSlimeChunk = null; // old servers can't say it
+        try {
+            isSlimeChunk = org.bukkit.Chunk.class.getMethod("isSlimeChunk");
+        } catch (NoSuchMethodException e) {
+            log.info("Range Sight settings self-test: this server can't say which chunks are slime chunks");
+        }
+        int same = 0;
+        for (org.bukkit.Chunk c : overworld.getLoadedChunks()) {
+            same++;
+            check(isSlimeChunk == null || (Boolean) isSlimeChunk.invoke(c) == slimes.slime(c.getX(), c.getZ()), "the server does not agree about chunk " + c.getX() + " " + c.getZ());
+        }
+        check(same >= 20, "only " + same + " chunks to compare slime chunks with");
+        for (org.bukkit.World w : Bukkit.getWorlds()) {
+            check((drawer.slimes(w) == null) == (w.getEnvironment() != org.bukkit.World.Environment.NORMAL), "slime chunks in " + w.getName());
+        }
+        YamlConfiguration spigot = new YamlConfiguration();
+        check(RangeDrawer.slimeSeed(spigot, "world") == SlimeSpots.GAME, "the game's slime seed is not the default");
+        spigot.set("world-settings.default.seed-slime", 5);
+        spigot.set("world-settings.other.seed-slime", 6);
+        check(RangeDrawer.slimeSeed(spigot, "world") == 5 && RangeDrawer.slimeSeed(spigot, "other") == 6, "spigot.yml's slime seed is not used");
+        PlayerPrefs slimy = new PlayerPrefs();
+        check(slimy.set("slime", "on", new PlayerPrefs.Limits()) != null && slimy.set("slime", "on", all) == null, "slime chunks without the owner's yes");
+        List<SlimeSpots.Area> near = slimes.around(8, 8, 8);
+        SlimeSpots.Area farm = slimes.best(8, 8, 3);
+        RangeDrawer.Pen slimePen = new RangeDrawer.Pen(null, slimy, false);
+        RangeDrawer.drawSlimes(slimePen, near.subList(0, 1), null, 64);
+        int oneChunk = slimePen.points;
+        RangeDrawer.drawSlimes(slimePen, near.subList(0, 1), farm, 64);
+        check(oneChunk > 100 && slimePen.points > 3 * oneChunk && farm.slimes >= 2, "slime chunks use " + oneChunk + " and " + slimePen.points + " particles");
+        check("slime".equals(QuickMenu.action(QuickMenu.SLIME, false, slimy)) && "slime best".equals(QuickMenu.action(QuickMenu.SLIME, true, slimy)), "the slime button");
+        log.info("Range Sight settings self-test: " + same + " chunks checked against the server's slime chunks");
         // Every particle type exists here.
         for (String type : PlayerPrefs.PARTICLES) {
             check(com.cosmiclogic.logiclib.paper.LogicParticles.hasType(type), "particle " + type + " not found on this server");

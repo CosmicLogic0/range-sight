@@ -149,6 +149,10 @@ final class SettingsMenu {
             case "slicey": return "Fixed slice at Y";
             case "layers": return "More slices above and below";
             case "gap": return "Blocks between those";
+            case "slime": return "Slime chunks";
+            case "slimeradius": return "Chunks around you";
+            case "slimebest": return "Best slime farm spot";
+            case "slimefarm": return "Chunks wide";
             case "remember": return "Remember after restart";
             case "nearest": return "Nearest of each";
             case "actionbar": return "Summary above hotbar";

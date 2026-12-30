@@ -74,6 +74,7 @@ public final class RangeConfig {
     public static final String PAGE_COLORS = "colors";
     public static final String PAGE_EXTRAS = "extras";
     public static final String PAGE_SLICE = "slice";
+    public static final String PAGE_SLIME = "slime";
 
     /** "Auto" for an optional color (follow the range's own color). */
     public static final int AUTO = 0;
@@ -149,7 +150,17 @@ public final class RangeConfig {
             new Setting(PAGE_SLICE, "slice.look", "sliceLook", Kind.CHOICE, 0, 0, 0, Slice.LOOKS),
             new Setting(PAGE_SLICE, "slice.layers", "sliceLayers", Kind.INT, 0, 3, 1),
             new Setting(PAGE_SLICE, "slice.gap", "sliceGap", Kind.INT, 1, 32, 1),
-            new Setting(PAGE_SLICE, "slice.text", "sliceText", Kind.BOOL, 0, 0, 0)));
+            new Setting(PAGE_SLICE, "slice.text", "sliceText", Kind.BOOL, 0, 0, 0),
+            // Slime chunks
+            new Setting(PAGE_SLIME, "slime.show", "slimeShow", Kind.BOOL, 0, 0, 0),
+            new Setting(PAGE_SLIME, "slime.look", "slimeLook", Kind.CHOICE, 0, 0, 0, SlimeChunks.LOOKS),
+            new Setting(PAGE_SLIME, "slime.height", "slimeHeight", Kind.CHOICE, 0, 0, 0, SlimeChunks.HEIGHTS),
+            new Setting(PAGE_SLIME, "slime.radius", "slimeRadius", Kind.INT, 1, 16, 1),
+            new Setting(PAGE_SLIME, "slime.best", "slimeBest", Kind.BOOL, 0, 0, 0),
+            new Setting(PAGE_SLIME, "slime.farm", "slimeFarm", Kind.INT, 1, 8, 1),
+            new Setting(PAGE_SLIME, "slime.search", "slimeSearch", Kind.INT, 8, 64, 8),
+            new Setting(PAGE_SLIME, "slime.text", "slimeText", Kind.BOOL, 0, 0, 0),
+            new Setting(PAGE_SLIME, "slime.color", "slimeColor", Kind.COLOR, 0, 0, 0)));
 
     // ---- Look (defaults = how Range Sight looked before these settings existed)
     public String style = "lines";
@@ -241,6 +252,21 @@ public final class RangeConfig {
     public int sliceGap = 8;
     /** The HUD's line with the size at this height. */
     public boolean sliceText = true;
+    // ---- Slime chunks (1.12.0)
+    public boolean slimeShow = false;
+    /** outline, grid, or box (from the bottom of the world up to Y 40). */
+    public String slimeLook = "outline";
+    /** Drawn at the player's height, or at Y 40 where slimes start to spawn. */
+    public String slimeHeight = "follow";
+    /** Slime chunks this many chunks around the player are drawn. */
+    public int slimeRadius = 6;
+    /** Marks the square of {@link #slimeFarm} x slimeFarm chunks with the most slime chunks, at most {@link #slimeSearch} chunks away. */
+    public boolean slimeBest = false;
+    public int slimeFarm = 3;
+    public int slimeSearch = 24;
+    /** The HUD's lines: in a slime chunk or not, the way to the nearest one and to the best place. */
+    public boolean slimeText = true;
+    public int slimeColor = 0xFF5CFF5C;
 
     /** Automatic test only (CI): config/rangesight-selftest.txt exists (or old "selfTest": true). Never saved. */
     public boolean selfTest;
@@ -257,6 +283,9 @@ public final class RangeConfig {
     private static Map<String, String> defaults;
     /** Most worlds and servers remembered; the ones not visited for the longest time are dropped first. */
     static final int MAX_WORLDS = 200;
+    /** The seeds the player typed for servers (1.12.0), as they typed them. */
+    private final Map<String, String> seeds = new LinkedHashMap<>();
+    private final SlimeChunks slimes = new SlimeChunks();
     /** Which ranges were on in each world, last visited at the end. */
     private final Map<String, Set<RangeType>> worlds = new LinkedHashMap<>();
     /** The spots of the mob spawning range (1.6.0) and the player's own range (1.7.0) in each world, while they are on there. */
@@ -330,6 +359,7 @@ public final class RangeConfig {
 
     public void leaveWorld() {
         preview.clear();
+        slimes.clear();
         world = null;
     }
 
@@ -366,6 +396,32 @@ public final class RangeConfig {
 
     Slice slice() {
         return slice;
+    }
+
+    SlimeChunks slimes() {
+        return slimes;
+    }
+
+    /** The seed typed for this world or server, or "". */
+    String seed() {
+        return world == null || !seeds.containsKey(world) ? "" : seeds.get(world);
+    }
+
+    /** Remembers the seed of this server; nothing forgets it. False if there is no server or it's too long. */
+    boolean setSeed(String text) {
+        String t = text == null ? "" : text.trim();
+        if (world == null || slimes.knowsSeed() || t.length() > SlimeChunks.MAX_SEED) {
+            return false;
+        }
+        seeds.remove(world); // to the end
+        if (!t.isEmpty()) {
+            seeds.put(world, t);
+        }
+        while (seeds.size() > MAX_WORLDS) {
+            seeds.remove(seeds.keySet().iterator().next());
+        }
+        save();
+        return true;
     }
 
     PlacePreview preview() {
@@ -955,6 +1011,19 @@ public final class RangeConfig {
                     }
                 }
             }
+            JsonElement typed = root.get("seeds");
+            if (typed != null && typed.isJsonObject()) {
+                for (Map.Entry<String, JsonElement> e : typed.getAsJsonObject().entrySet()) {
+                    String seed = e.getValue().isJsonPrimitive() ? e.getValue().getAsString().trim() : "";
+                    if (seed.isEmpty() || seed.length() > SlimeChunks.MAX_SEED) {
+                        bad("seeds." + e.getKey(), e.getValue().toString(), "no seed");
+                    } else {
+                        seeds.put(e.getKey(), seed);
+                    }
+                }
+            } else if (typed != null) {
+                bad("seeds", typed.toString(), "no seeds");
+            }
             JsonElement blocks = root.get("picked");
             if (blocks != null && blocks.isJsonObject()) {
                 for (Map.Entry<String, JsonElement> e : blocks.getAsJsonObject().entrySet()) {
@@ -1080,6 +1149,11 @@ public final class RangeConfig {
             }
         }
         root.add("picked", blocks);
+        JsonObject typed = new JsonObject();
+        for (Map.Entry<String, String> e : seeds.entrySet()) {
+            typed.addProperty(e.getKey(), e.getValue());
+        }
+        root.add("seeds", typed);
         for (Map.Entry<RangeType, String> key : SPOT_KEYS.entrySet()) {
             JsonObject picked = new JsonObject();
             for (Map.Entry<String, MobSpot> e : spots.get(key.getKey()).entrySet()) {

@@ -58,6 +58,7 @@ public final class RangeClient12 {
     private static KeyBinding nextSetKey;
     private static KeyBinding pickKey;
     private static KeyBinding sliceKey;
+    private static KeyBinding slimeKey;
     private static volatile RangeStats stats = RangeStats.EMPTY;
     private static int particleWait;
     /** Automatic test counters. */
@@ -103,6 +104,7 @@ public final class RangeClient12 {
         nextSetKey = new KeyBinding(RangeType.KEY_NEXT_SET, lwjgl2Key(RangeType.KEY_NEXT_SET_DEFAULT), RangeType.KEY_CATEGORY);
         pickKey = new KeyBinding(RangeType.KEY_PICK, lwjgl2Key(RangeType.KEY_PICK_DEFAULT), RangeType.KEY_CATEGORY);
         sliceKey = new KeyBinding(RangeType.KEY_SLICE, 0, RangeType.KEY_CATEGORY);
+        slimeKey = new KeyBinding(RangeType.KEY_SLIME, 0, RangeType.KEY_CATEGORY);
     }
 
     static RangeStats stats() {
@@ -139,6 +141,7 @@ public final class RangeClient12 {
         ClientRegistry.registerKeyBinding(nextSetKey);
         ClientRegistry.registerKeyBinding(pickKey);
         ClientRegistry.registerKeyBinding(sliceKey);
+        ClientRegistry.registerKeyBinding(slimeKey);
         MinecraftForge.EVENT_BUS.register(new Events());
         RangeSight.LOG.info("Range Sight client ready");
     }
@@ -237,6 +240,11 @@ public final class RangeClient12 {
                 slice(mc, mc.player.isSneaking());
             }
         }
+        while (slimeKey.isPressed()) {
+            if (mc.player != null && mc.world != null) {
+                slime(mc, mc.player.isSneaking());
+            }
+        }
         while (hudKey.isPressed()) {
             config.hudEnabled = !config.hudEnabled;
             config.save();
@@ -322,6 +330,16 @@ public final class RangeClient12 {
         }
     }
 
+    /** What the slime chunks' key does (1.12.0): show them, or the best place for a farm while sneaking. */
+    static void slime(Minecraft mc, boolean sneaking) {
+        Object[] what = config.slimes().press(config, sneaking);
+        boolean on = SlimeChunks.pressed(config, sneaking);
+        say(mc, Fx12.translate(what), on);
+        if (config.sounds) {
+            Fx12.click(mc, on, config.soundVolume);
+        }
+    }
+
     /** What a range's key does: switch it, show the message, play the click (if sounds are on). */
     static void switchType(Minecraft mc, RangeType type) {
         boolean on = !config.isEnabled(type);
@@ -369,6 +387,8 @@ public final class RangeClient12 {
             }
         };
         config.slice().player(mc.player.posY);
+        config.slimes().tick(mc.getIntegratedServer() == null ? null : (Long) mc.getIntegratedServer().getWorld(0).getSeed(),
+                dim0(mc) == 0, mc.player.posX, mc.player.posY, mc.player.posZ, 0);
         boolean rescan = config.preview().dropBuilt(world);
         if (config.previewEnabled) {
             for (net.minecraft.util.EnumHand hand : net.minecraft.util.EnumHand.values()) {
@@ -397,7 +417,8 @@ public final class RangeClient12 {
 
     /** What was found, plus the blocks that aren't placed yet; big round ranges cut at one height if the slice is on. */
     private static List<RangeShape> drawn(Minecraft mc) {
-        return config.slice().cut(config.preview().isEmpty() || mc.world == null ? shapes : config.preview().with(shapes, String.valueOf(dim0(mc))), config);
+        return config.slimes().with(config.slice().cut(config.preview().isEmpty() || mc.world == null ? shapes
+                : config.preview().with(shapes, String.valueOf(dim0(mc))), config), config);
     }
 
     private static void tickParticles(final Minecraft mc) {
@@ -859,6 +880,16 @@ public final class RangeClient12 {
         @Override
         public void pressSlice(boolean sneaking) {
             slice(mc, sneaking);
+        }
+
+        @Override
+        public void pressSlime(boolean sneaking) {
+            slime(mc, sneaking);
+        }
+
+        @Override
+        public boolean gameSaysSlime(int x, int z) { // an empty chunk: nothing is loaded or built for this
+            return new net.minecraft.world.chunk.Chunk(mc.getIntegratedServer().getWorld(0), x, z).getRandomWithSeed(987234911L).nextInt(10) == 0;
         }
 
         @Override

@@ -67,6 +67,10 @@ final class PlayerPrefs {
             new Setting("slicey", Kind.INT, -512, 512, 1, "the height of a fixed slice (the blocks your feet would be in)"),
             new Setting("layers", Kind.INT, 0, 3, 1, "more slices above and below in a darker color, this many on each side"),
             new Setting("gap", Kind.INT, 1, 32, 1, "how many blocks apart those extra slices are"),
+            new Setting("slime", Kind.BOOL, 0, 0, 0, "outlines of the slime chunks around you (if this server allows it)"),
+            new Setting("slimeradius", Kind.INT, 1, 8, 1, "how many chunks around you slime chunks are shown"),
+            new Setting("slimebest", Kind.BOOL, 0, 0, 0, "also mark the best place for a slime farm nearby"),
+            new Setting("slimefarm", Kind.INT, 1, 8, 1, "how many chunks wide and long that farm will be"),
             new Setting("remember", Kind.BOOL, 0, 0, 0, "bring your ranges back after a server restart"),
             new Setting("actionbar", Kind.BOOL, 0, 0, 0, "a summary of nearby ranges above your hotbar"),
             new Setting("compact", Kind.BOOL, 0, 0, 0, "shorter summary: only counts"),
@@ -85,6 +89,8 @@ final class PlayerPrefs {
         int maxRadius = 256;
         boolean fullShapes = true;
         boolean sounds = true;
+        /** Slime chunks give a bit of the world's seed away, so the owner has to turn them on (1.12.0). */
+        boolean slimes = false;
         /** Defaults for players who haven't changed anything (also checked against the limits). */
         final Map<String, String> defaults = new LinkedHashMap<>();
     }
@@ -113,6 +119,11 @@ final class PlayerPrefs {
     int sliceY = 64;
     int layers = 0;
     int gap = 8;
+    /** Slime chunks (1.12.0). */
+    boolean slime = false;
+    int slimeRadius = 4;
+    boolean slimeBest = false;
+    int slimeFarm = 3;
     /** Ranges that were on come back after a restart (1.4.0). */
     boolean remember = true;
     /** The ranges that were on, saved in the player's file while {@link #remember} is on. */
@@ -189,6 +200,10 @@ final class PlayerPrefs {
             case "slicey": return String.valueOf(sliceY);
             case "layers": return String.valueOf(layers);
             case "gap": return String.valueOf(gap);
+            case "slime": return String.valueOf(slime);
+            case "slimeradius": return String.valueOf(slimeRadius);
+            case "slimebest": return String.valueOf(slimeBest);
+            case "slimefarm": return String.valueOf(slimeFarm);
             case "remember": return String.valueOf(remember);
             case "actionbar": return String.valueOf(actionbar);
             case "compact": return String.valueOf(compact);
@@ -284,6 +299,10 @@ final class PlayerPrefs {
             case "slicey": sliceY = (int) Math.round((Double) value); break;
             case "layers": layers = (int) Math.round((Double) value); break;
             case "gap": gap = (int) Math.round((Double) value); break;
+            case "slime": slime = (Boolean) value; break;
+            case "slimeradius": slimeRadius = (int) Math.round((Double) value); break;
+            case "slimebest": slimeBest = (Boolean) value; break;
+            case "slimefarm": slimeFarm = (int) Math.round((Double) value); break;
             case "remember":
                 remember = (Boolean) value;
                 if (!remember) {
@@ -316,6 +335,8 @@ final class PlayerPrefs {
                 return limits.fullShapes || !"full".equals(value) ? null : "the server owner turned off full shapes";
             case "sounds":
                 return limits.sounds || !Boolean.TRUE.equals(value) ? null : "the server owner turned off sounds";
+            case "slime":
+                return limits.slimes || !Boolean.TRUE.equals(value) ? null : "this server doesn't show slime chunks";
             default:
                 return null;
         }
@@ -476,6 +497,10 @@ final class PlayerPrefs {
         sliceY = o.sliceY;
         layers = o.layers;
         gap = o.gap;
+        slime = o.slime;
+        slimeRadius = o.slimeRadius;
+        slimeBest = o.slimeBest;
+        slimeFarm = o.slimeFarm;
         remember = o.remember;
         shown.clear();
         shown.addAll(o.shown);
@@ -627,6 +652,7 @@ final class PlayerPrefs {
     static Limits allowAll() {
         Limits l = new Limits();
         l.maxSize = 4;
+        l.slimes = true;
         l.minSpacing = 0.25;
         l.minRefresh = 10;
         return l;

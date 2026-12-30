@@ -31,6 +31,7 @@ final class QuickMenu implements Listener {
     static final int EVERY_BLOCK = 41;
     static final int PREVIEW = 40;
     static final int SLICE = 38;
+    static final int SLIME = 37;
     private static final int[] RANGES = {2, 3, 4, 5, 6, 11, 12, 13, 14, 15};
     private static final int FIRST_SET = 20;
 
@@ -95,6 +96,8 @@ final class QuickMenu implements Listener {
         inv.setItem(SLICE, item(find("GLASS_PANE,THIN_GLASS"), !p.slice.equals("off"), "Slice view: " + (p.slice.equals("off") ? "OFF"
                         : p.slice.equals("fixed") ? "Y " + p.sliceY : "ON"),
                 lines("Round ranges cut at your height,", "exactly along the blocks in range", "Right-click: keep it at this height", "Also: /range slice")));
+        inv.setItem(SLIME, item(find("SLIME_BLOCK"), p.slime, "Slime chunks: " + (p.slime ? p.slimeBest ? "ON, with the best spot" : "ON" : "OFF"),
+                lines("Where slimes spawn below Y 40", "Right-click: the best place for a farm", "Only if this server allows it", "Also: /range slime")));
         inv.setItem(EVERY_BLOCK, item(find("GLASS"), false, "Every block again",
                 lines("Shown alone: " + p.picks.count(false) + ", hidden: " + p.picks.count(true))));
         inv.setItem(CLOSE, item(find("BARRIER"), false, "Close", new ArrayList<>()));
@@ -119,6 +122,7 @@ final class QuickMenu implements Listener {
             case 33: return "settings";
             case PICK: return right ? "hide" : "this";
             case SLICE: return right ? "slice " + (p.slice.equals("fixed") ? "follow" : "here") : "slice";
+            case SLIME: return right ? "slime best" : "slime";
             case PREVIEW: return right ? "plan clear" : "set preview " + (p.preview ? "off" : "on");
             case EVERY_BLOCK: return "unhide";
             case CLOSE: return "close";

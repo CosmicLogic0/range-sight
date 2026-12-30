@@ -9,11 +9,14 @@ depend: [LogicLib]
 commands:
   range:
     description: Show or hide range outlines (only you see them).
-    usage: /range [beacon|conduit|spawner|raid|sculk|spawnchunks|trial|village|mobspawn|custom|all|off|list|menu|only|back|save|use|next|this|hide|unhide|plan|slice|settings|set|reset|help]
+    usage: /range [beacon|conduit|spawner|raid|sculk|spawnchunks|trial|village|mobspawn|custom|all|off|list|menu|only|back|save|use|next|this|hide|unhide|plan|slice|slime|settings|set|reset|help]
     permission: rangesight.use
 permissions:
   rangesight.use:
     description: Use /range to see ranges.
+    default: true
+  rangesight.slime:
+    description: See slime chunks with /range slime, if slime-chunks is true in config.yml.
     default: true
   rangesight.admin:
     description: Use /range reload.

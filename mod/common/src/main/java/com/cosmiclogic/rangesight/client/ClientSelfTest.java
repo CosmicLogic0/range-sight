@@ -437,6 +437,17 @@ final class ClientSelfTest {
         }
 
         @Override
+        public void pressSlime(boolean sneaking) {
+            RangeClient.slime(mc, sneaking);
+        }
+
+        @Override
+        public boolean gameSaysSlime(int x, int z) {
+            return net.minecraft.world.level.levelgen.WorldgenRandom.seedSlimeChunk(x, z,
+                    mc.getSingleplayerServer().overworld().getSeed(), 987234911L).nextInt(10) == 0;
+        }
+
+        @Override
         public void hold(String block) {
             mc.player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, block == null ? net.minecraft.world.item.ItemStack.EMPTY
                     : new net.minecraft.world.item.ItemStack(block.equals("beacon") ? net.minecraft.world.item.Items.BEACON : net.minecraft.world.item.Items.SPAWNER));

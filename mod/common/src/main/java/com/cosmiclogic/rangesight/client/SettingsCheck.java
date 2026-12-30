@@ -68,6 +68,12 @@ public final class SettingsCheck {
         /** The slice key, sneaking or not. */
         void pressSlice(boolean sneaking);
 
+        /** The slime chunks' key, sneaking or not. */
+        void pressSlime(boolean sneaking);
+
+        /** What the game itself says about a chunk of this world. */
+        boolean gameSaysSlime(int x, int z);
+
         /** Puts a "beacon" or a "spawner" in the player's hand, or nothing (null). */
         void hold(String block);
 
@@ -715,6 +721,72 @@ public final class SettingsCheck {
             c.resetToDefaults();
             c.hintShown = true;
         });
+        // 1.12.0: slime chunks: the same ones as the game, around the player, the best place for a farm, the HUD, and the seed.
+        add(2, p -> {
+            RangeConfig c = p.config();
+            c.setAll(false);
+            check(p, p.preview(false).isEmpty(), "slime chunks are on without asking");
+            savedA = p.messages();
+            p.pressSlime(false);
+            List<RangeShape> now = p.preview(false);
+            check(p, c.slimeShow && p.messages() == savedA + 1, "the slime chunk key did nothing");
+            check(p, c.slimes().knowsSeed(), "the seed of this world is not known");
+            long seed = c.slimes().seedNow(c);
+            int slimes = 0;
+            for (int x = -30; x < 30; x++) {
+                for (int z = -30; z < 30; z++) {
+                    boolean slime = SlimeChunks.slime(seed, x * 7, z * 7);
+                    slimes += slime ? 1 : 0;
+                    check(p, slime == p.gameSaysSlime(x * 7, z * 7), "the game does not agree about chunk " + x * 7 + " " + z * 7);
+                }
+            }
+            check(p, slimes > 250 && slimes < 470, slimes + " of 3600 chunks are slime chunks");
+            c.set(set("slime.radius"), "16");
+            now = p.preview(false);
+            check(p, now.size() > 60 && now.size() < 160, now.size() + " slime chunks drawn");
+            for (RangeShape s : now) {
+                check(p, p.gameSaysSlime((int) Math.floor((s.a + s.c) / 32), (int) Math.floor((s.b + s.d) / 32)), "a chunk without slimes is drawn");
+            }
+            int lines = now.get(0).segments.length;
+            c.set(set("slime.look"), "grid");
+            check(p, p.preview(false).get(0).segments.length == lines + 36, "the grid look draws no grid");
+            c.set(set("slime.look"), "box");
+            c.set(set("slime.height"), "top");
+            now = p.preview(false);
+            check(p, now.get(0).segments.length > lines && Math.abs(now.get(0).minY - 40) < 0.1, "the box look is not below Y 40");
+            c.set(set("hud.enabled"), "true");
+            int withSlime = texts(p.hudOps());
+            int before = now.size();
+            p.pressSlime(true);
+            now = p.preview(false);
+            check(p, c.slimeBest && now.size() == before + 1 && now.get(0).c - now.get(0).a == 48, "sneaking did not mark the best 3x3 chunks");
+            check(p, texts(p.hudOps()) == withSlime + 1, "the HUD does not say where the best place is");
+            c.set(set("slime.text"), "false"); // the title, and "nothing to show" instead of the first line
+            check(p, texts(p.hudOps()) == withSlime, "the HUD's slime chunk lines can't be switched off");
+            check(p, !c.setSeed("5"), "a seed can be typed over the one of your own world");
+            p.pressSlime(true);
+            p.pressSlime(false);
+            check(p, !c.slimeShow && !c.slimeBest && p.preview(false).isEmpty(), "the slime chunk key did not switch them off");
+            RangeConfig server = new RangeConfig(p.testDir());
+            write(p.testDir(), "{\"seeds\":{\"server/a\":\"  \"}}");
+            server.load();
+            check(p, server.badValues.contains("seeds.server/a"), "an empty seed was not reported");
+            server.enterWorld("server/a");
+            check(p, server.setSeed("glacier"), "the seed of a server can't be typed");
+            RangeConfig again = new RangeConfig(p.testDir());
+            again.load();
+            again.enterWorld("server/a");
+            check(p, "glacier".equals(again.seed()) && again.slimes().seedNow(again) == "glacier".hashCode(), "the seed of a server was not saved");
+            c.resetToDefaults();
+            c.hintShown = true;
+            p.openSettings("slime");
+        });
+        add(2, p -> {
+            check(p, "slime".equals(p.settingsPage()), "the slime chunk page did not open");
+            check(p, p.pressSettingsButton("rangesight.setting.slime.show.tip") && p.config().slimeShow, "the slime chunk page has no on/off button");
+            p.config().resetToDefaults();
+            p.config().hintShown = true;
+        });
         // Every settings page opens; the Reset button (pressed twice) resets.
         for (final String page : SettingsRows.PAGES) {
             add(10, p -> p.openSettings(page));
@@ -733,7 +805,7 @@ public final class SettingsCheck {
             check(p, p.config().isAllDefault(), "the Reset button did not reset");
             p.closeScreen();
             p.log("live settings: colors, presets, opacity, ring, lines/particles, particle types, spacing, limit, HUD,"
-                    + " scan speed, outline limit, nearest of each, messages, sounds, tip, quick menu, saved sets, picked blocks, previews and plans, slices, settings pages, Reset OK");
+                    + " scan speed, outline limit, nearest of each, messages, sounds, tip, quick menu, saved sets, picked blocks, previews and plans, slices, slime chunks, settings pages, Reset OK");
         });
     }
 

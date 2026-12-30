@@ -46,6 +46,10 @@ players:
   full-shapes: true
   # Allow players to turn on the click sound.
   sounds: true
+  # Let players see slime chunks (/range slime). Off by default: slime chunks follow from the world's seed, so someone who
+  # collects enough of them could work the seed out. Uses seed-slime from spigot.yml. Also needs the permission
+  # rangesight.slime, which everyone has unless you take it away. Added in 1.12.0.
+  slime-chunks: false
   # Settings for players who haven't changed anything (same keys as /range set).
   defaults:
     preset: default
@@ -75,6 +79,12 @@ players:
     slicey: 64
     layers: 0
     gap: 8
+    # Slime chunks (only where slime-chunks above is true): how many chunks around the player, and the best place for a
+    # farm of slimefarm x slimefarm chunks. Added in 1.12.0.
+    slime: false
+    slimeradius: 4
+    slimebest: false
+    slimefarm: 3
     # The ranges a player had on come back after a server restart. Added in 1.4.0.
     remember: true
     actionbar: false

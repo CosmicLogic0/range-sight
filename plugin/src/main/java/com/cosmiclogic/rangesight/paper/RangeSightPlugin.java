@@ -27,7 +27,7 @@ import java.util.UUID;
 public final class RangeSightPlugin extends JavaPlugin implements Listener {
 
     static final String PREFIX = "&8[&bRange Sight&8]";
-    private static final String[] WORDS = {"all", "off", "list", "help", "menu", "only", "back", "save", "use", "next", "this", "hide", "unhide", "plan", "slice", "settings", "set", "reset", "reload"};
+    private static final String[] WORDS = {"all", "off", "list", "help", "menu", "only", "back", "save", "use", "next", "this", "hide", "unhide", "plan", "slice", "slime", "settings", "set", "reset", "reload"};
 
     /** Each player's chosen ranges. Kept when they log out; saved in their file for after a restart. */
     private final Map<UUID, Set<RangeType>> shown = new HashMap<>();
@@ -177,7 +177,9 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
                 continue;
             }
             PlayerPrefs p = prefs.get(player.getUniqueId(), settings);
-            if (p.picks.types(types, player.getWorld().getName()).isEmpty()) {
+            SlimeSpots slimes = p.slime && mayShowSlimes(player) ? drawer.slimes(player.getWorld()) : null;
+            boolean any = !p.picks.types(types, player.getWorld().getName()).isEmpty();
+            if (!any && slimes == null) {
                 continue;
             }
             int since = sinceDraw.getOrDefault(player.getUniqueId(), Integer.MAX_VALUE / 2) + 10;
@@ -192,9 +194,17 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
             }
             Spot spot = spots.get(player.getUniqueId());
             Spot own = ownSpot(player, p);
-            drawer.draw(player, types, p, spot, own);
+            if (any) {
+                drawer.draw(player, types, p, spot, own);
+            }
+            if (slimes != null) {
+                drawer.drawSlimes(player, slimes, p);
+            }
             if (p.actionbar && !previewing) {
-                String line = drawer.summary(player, types, p, spot, own);
+                String line = any ? drawer.summary(player, types, p, spot, own) : null;
+                if (slimes != null) {
+                    line = (line == null ? "" : line + "§7  ") + "§a" + drawer.slimeText(player, slimes, p);
+                }
                 if (line != null && !Effects.actionBar(player, line) && !warnedActionBar) {
                     warnedActionBar = true;
                     getLogger().warning("This server can't show text above the hotbar; the Range Sight summary is off here.");
@@ -393,6 +403,15 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
             }
             return true;
         }
+        if (arg.equals("slime")) {
+            String said = slime(player, mine, args.length > 1 ? args[1] : null).replace("/range", "/" + label);
+            if (said.startsWith("&c")) {
+                LogicText.send(player, PREFIX, said);
+            } else {
+                tell(player, mine, said);
+            }
+            return true;
+        }
         if (arg.equals("only") || arg.equals("back") || arg.equals("save") || arg.equals("use") || arg.equals("next")) {
             String said = quick(player, types, mine, arg, args.length > 1 ? args[1] : null);
             if (said.startsWith("&c")) {
@@ -498,6 +517,58 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
         String size = drawer.sliceText(player, types, mine, spots.get(player.getUniqueId()), ownSpot(player, mine));
         return "&7Slice view &aon&7, " + (mine.slice.equals("fixed") ? "fixed at Y &a" + mine.sliceY + "&7. &f/range slice follow &7lets it follow you"
                 : "at your height. &f/range slice here &7keeps it at this one") + "." + (size == null ? "" : " &a" + size + "&7.");
+    }
+
+    private boolean mayShowSlimes(Player player) {
+        return settings.limits.slimes && player.hasPermission("rangesight.slime");
+    }
+
+    /**
+     * /range slime (1.12.0): slime chunks on or off; "best" = also the best place for a farm, a number = how many chunks
+     * wide that farm is. Returns what to tell the player; "&c..." if it didn't work.
+     */
+    String slime(Player player, PlayerPrefs mine, String how) {
+        if (!settings.limits.slimes) {
+            return "&cThis server doesn't show slime chunks."
+                    + (player.hasPermission("rangesight.admin") ? " Set &fslime-chunks: true &cunder players in config.yml, then &f/range reload&c." : "");
+        }
+        if (!mayShowSlimes(player)) {
+            return "&cYou need the permission &frangesight.slime &cto see slime chunks.";
+        }
+        SlimeSpots all = drawer.slimes(player.getWorld());
+        boolean best = how != null;
+        if (how != null && !how.equalsIgnoreCase("best") && !how.equalsIgnoreCase("off")) {
+            if (mine.set("slimefarm", how, settings.limits) != null) {
+                return "&cUse &f/range slime&c, &f/range slime best &cor the size of your farm in chunks, like &f/range slime 4&c.";
+            }
+            mine.slimeBest = false; // switched on below
+        }
+        if (how != null && how.equalsIgnoreCase("off")) {
+            mine.slime = false;
+        } else if (best) {
+            mine.slimeBest = !(mine.slime && mine.slimeBest);
+            mine.slime = true;
+        } else {
+            mine.slime = !mine.slime;
+        }
+        prefs.save(player.getUniqueId(), mine, settings);
+        sinceDraw.remove(player.getUniqueId());
+        boolean on = mine.slime && (!best || mine.slimeBest);
+        Effects.click(player, on, mine);
+        if (!mine.slime) {
+            return "&7Slime chunks &coff&7.";
+        }
+        if (all == null) {
+            return "&7Slime chunks &aon&7, but only the Overworld has them.";
+        }
+        org.bukkit.Location at = player.getLocation();
+        if (!mine.slimeBest || !best) {
+            return "&7Slime chunks &aon&7. &a" + all.text(at.getX(), at.getY(), at.getZ()) + "&7. &f/range slime best &7"
+                    + (mine.slimeBest ? "hides the best spot." : "finds the best place for a farm.");
+        }
+        SlimeSpots.Area area = drawer.slimeBest(player, all, mine, true);
+        return "&7Best place for a " + area.size + "x" + area.size + " slime farm: &a" + area.slimes + " slime chunks &7around X &a"
+                + (int) area.middleX() + "&7, Z &a" + (int) area.middleZ() + "&7. &a" + SlimeSpots.bestText(area, at.getX(), at.getZ()) + "&7.";
     }
 
     /** The commands that change several ranges at once (1.8.0). Returns what to tell the player; "&c..." if it didn't work. */
@@ -672,6 +743,11 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
             }
         } else if (words[0].equals("slice")) {
             slice(player, types, mine, words.length > 1 ? words[1] : null);
+        } else if (words[0].equals("slime")) {
+            String said = slime(player, mine, words.length > 1 ? words[1] : null);
+            if (said.startsWith("&c") || words.length > 1 && mine.slimeBest) { // where it is doesn't fit in the menu
+                LogicText.send(player, PREFIX, said);
+            }
         } else if (words[0].equals("set")) {
             mine.set(words[1], words[2], settings.limits);
             prefs.save(player.getUniqueId(), mine, settings);
@@ -751,6 +827,10 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
                 + " plan &7- keep it there to compare spots, &f/" + label + " plan clear &7- take them away");
         LogicText.send(sender, " &f/" + label + " slice &7- round ranges cut at your height, exactly along the blocks in range, &f/" + label
                 + " slice here &7or &f/" + label + " slice 64 &7- keep it at one height");
+        if (settings.limits.slimes) {
+            LogicText.send(sender, " &f/" + label + " slime &7- slime chunks around you, &f/" + label + " slime best &7- the best place for a slime farm, &f/"
+                    + label + " slime 4 &7- for a farm of 4x4 chunks");
+        }
         LogicText.send(sender, " &f/" + label + " list &7- what you have on");
         LogicText.send(sender, " &f/" + label + " settings &7- your own colors, particles, summary and sounds (clickable)");
         LogicText.send(sender, " &f/" + label + " set <setting> <value> &7- e.g. &f/" + label + " set color.beacon #FF8800&7, &f/"
@@ -809,6 +889,14 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
             }
             return out;
         }
+        if (args.length == 2 && args[0].equalsIgnoreCase("slime")) {
+            for (String option : new String[]{"best", "2", "3", "4", "off"}) {
+                if (option.startsWith(args[1].toLowerCase())) {
+                    out.add(option);
+                }
+            }
+            return out;
+        }
         if (args.length == 2 && args[0].equalsIgnoreCase("only")) {
             for (RangeType type : RangeType.values()) {
                 if (type.id.startsWith(args[1].toLowerCase())) {
@@ -854,7 +942,7 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
                 all.add(type.id);
             }
             for (String word : WORDS) {
-                if (!word.equals("reload") || sender.hasPermission("rangesight.admin")) {
+                if ((!word.equals("reload") || sender.hasPermission("rangesight.admin")) && (!word.equals("slime") || settings.limits.slimes)) {
                     all.add(word);
                 }
             }

@@ -161,6 +161,14 @@ public final class HudLayout {
             lines.add(translate.apply(slice));
             colors.add(text);
         }
+        for (Object[] slime : c.slimes().text(c)) {
+            Object last = slime[slime.length - 1];
+            if (slime.length > 1 && last instanceof String) { // the direction is a word too
+                slime[slime.length - 1] = translate.apply(new Object[]{last});
+            }
+            lines.add(SQUARE + " " + translate.apply(slime));
+            colors.add(withAlpha(c.slimeColor, alpha));
+        }
         if (lines.isEmpty() || lines.size() == 1 && c.hudTitle) {
             lines.add(translate.apply(new Object[]{"rangesight.hud.none"}));
             colors.add(dim);

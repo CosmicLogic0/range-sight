@@ -71,7 +71,7 @@ final class KeyNames {
     static String check(Minecraft mc, List<KeyMapping> keys) {
         for (KeyMapping mapping : keys) {
             String now = mapping.getDefaultKey().getName();
-            String right = mapping.getName().equals(RangeType.KEY_SLICE) ? NONE : name(expected(mapping.getName()));
+            String right = mapping.getName().equals(RangeType.KEY_SLICE) || mapping.getName().equals(RangeType.KEY_SLIME) ? NONE : name(expected(mapping.getName()));
             if (!right.equals(now)) {
                 return mapping.getName() + " is " + now + ", expected " + right;
             }

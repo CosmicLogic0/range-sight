@@ -47,7 +47,7 @@ public final class SettingsScreen12 extends GuiScreen implements SettingsRows.Ho
             int y = top + spec.row * SettingsRows.ROW;
             if (spec.kind == SettingsRows.Kind.FIELD) {
                 GuiTextField f = new GuiTextField(fields.size(), fontRenderer, x + 1, y + 1, spec.width - 2, 18);
-                f.setMaxStringLength(7);
+                f.setMaxStringLength(spec.max);
                 f.setText(spec.label());
                 fields.add(f);
                 fieldSpecs.add(spec);

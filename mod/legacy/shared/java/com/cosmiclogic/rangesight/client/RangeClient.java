@@ -29,6 +29,7 @@ public final class RangeClient {
     private static KeyMapping nextSetKey;
     private static KeyMapping pickKey;
     private static KeyMapping sliceKey;
+    private static KeyMapping slimeKey;
     /** Scans, switch messages and first-join tips shown (automatic test). */
     static int scans;
     static int messages;
@@ -58,6 +59,7 @@ public final class RangeClient {
         nextSetKey = Mc.newKey(RangeType.KEY_NEXT_SET, RangeType.KEY_NEXT_SET_DEFAULT);
         pickKey = Mc.newKey(RangeType.KEY_PICK, RangeType.KEY_PICK_DEFAULT);
         sliceKey = Mc.newKey(RangeType.KEY_SLICE, com.mojang.blaze3d.platform.InputConstants.UNKNOWN.getValue());
+        slimeKey = Mc.newKey(RangeType.KEY_SLIME, com.mojang.blaze3d.platform.InputConstants.UNKNOWN.getValue());
         int on = 0;
         for (RangeType type : RangeType.values()) {
             if (config.isEnabled(type)) {
@@ -77,6 +79,7 @@ public final class RangeClient {
         list.add(nextSetKey);
         list.add(pickKey);
         list.add(sliceKey);
+        list.add(slimeKey);
         return list;
     }
 
@@ -126,6 +129,11 @@ public final class RangeClient {
         while (sliceKey.consumeClick()) {
             if (mc.player != null && mc.level != null) {
                 slice(mc, mc.player.isShiftKeyDown());
+            }
+        }
+        while (slimeKey.consumeClick()) {
+            if (mc.player != null && mc.level != null) {
+                slime(mc, mc.player.isShiftKeyDown());
             }
         }
         while (hudKey.consumeClick()) {
@@ -265,6 +273,14 @@ public final class RangeClient {
         Object[] what = config.slice().press(config, sneaking);
         say(mc, HudDraw.translate(what), Slice.on(config));
         Features.switched(mc, config, Slice.on(config));
+    }
+
+    /** What the slime chunks' key does (1.12.0): show them, or the best place for a farm while sneaking. */
+    static void slime(Minecraft mc, boolean sneaking) {
+        Object[] what = config.slimes().press(config, sneaking);
+        boolean on = SlimeChunks.pressed(config, sneaking);
+        say(mc, HudDraw.translate(what), on);
+        Features.switched(mc, config, on);
     }
 
     /** What a range's key does: switch it, show the message, play the click (if sounds are on). */
