@@ -32,7 +32,7 @@ public final class SettingsScreen extends Screen implements SettingsRows.Host {
     }
 
     public SettingsScreen(Screen parent, String page) {
-        super(Component.literal(I18n.get("rangesight.settings.title")));
+        super(Component.literal(I18n.get(SettingsRows.titleKey(page))));
         this.parent = parent;
         this.page = page;
     }
@@ -132,6 +132,19 @@ public final class SettingsScreen extends Screen implements SettingsRows.Host {
     public void preview() {
         SettingsRows.startPreview(this, 60);
         Screens.open(minecraft, null);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (page.equals(SettingsRows.QUICK)) {
+            refresh(false); // the numbers found nearby
+        }
+    }
+
+    @Override
+    public RangeStats stats() {
+        return RangeClient.stats();
     }
 
     @Override

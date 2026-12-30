@@ -59,6 +59,9 @@ public final class SettingsCheck {
         /** Switches a range like its key does (message + sound). */
         void pressKey(RangeType type);
 
+        /** Switches to the next saved set like its key does. */
+        void pressNextSet();
+
         /** Opens the settings screen on a page. */
         void openSettings(String page);
 
@@ -511,6 +514,42 @@ public final class SettingsCheck {
             p.config().hintShown = true;
             p.config().resetToDefaults();
         });
+        // 1.8.0: the quick menu: only this range, go back, saved sets and their key, and it opens the full settings.
+        add(10, p -> {
+            for (int i = 0; i < RangeConfig.SETS; i++) { // whatever was saved before
+                p.config().setAll(false);
+                p.config().saveSet(i);
+            }
+            p.config().setAll(true);
+            p.openSettings(SettingsRows.QUICK);
+        });
+        add(2, p -> {
+            check(p, SettingsRows.QUICK.equals(p.settingsPage()), "the quick menu did not open");
+            check(p, p.pressSettingsButton("rangesight.quick.only.tip"), "the quick menu has no Only button");
+            check(p, p.config().isEnabled(RangeType.BEACON) && !p.config().isEnabled(RangeType.SPAWNER), "Only did not leave just the beacon range on");
+            check(p, p.pressSettingsButton("rangesight.quick.save.tip"), "the quick menu has no Save button");
+        });
+        add(3, p -> {
+            check(p, SettingsRows.QUICK.equals(p.settingsPage()), "the quick menu closed after Save");
+            check(p, p.config().savedSet(0) != null && p.config().savedSet(0).size() == 1, "set 1 was not saved");
+            check(p, p.pressSettingsButton("rangesight.quick.back.tip"), "the quick menu has no Go back button");
+            check(p, p.config().isEnabled(RangeType.SPAWNER), "Go back did not bring the other ranges back");
+            check(p, p.pressSettingsButton("rangesight.quick.set.tip"), "the quick menu has no button for set 1");
+            check(p, !p.config().isEnabled(RangeType.SPAWNER), "set 1 did not switch the other ranges off");
+            p.config().setAll(true);
+            p.config().saveSet(2);
+            savedA = p.messages();
+            p.pressNextSet();
+        });
+        add(3, p -> {
+            check(p, !p.config().isEnabled(RangeType.SPAWNER) && p.config().isEnabled(RangeType.BEACON), "the next set key did not go to set 1");
+            check(p, p.messages() == savedA + 1, "no message for the next set key");
+            p.pressNextSet();
+            check(p, p.config().isEnabled(RangeType.SPAWNER), "the next set key did not skip empty set 2 and go to set 3");
+            check(p, spawners(p.rescan()) == 0 || p.stats().count(RangeType.SPAWNER) > 0, "the quick menu's numbers are wrong");
+            check(p, p.pressSettingsButton("rangesight.quick.settings.tip"), "the quick menu has no Settings button");
+        });
+        add(3, p -> check(p, "ranges".equals(p.settingsPage()), "the quick menu did not open the settings"));
         // Every settings page opens; the Reset button (pressed twice) resets.
         for (final String page : SettingsRows.PAGES) {
             add(10, p -> p.openSettings(page));
@@ -529,7 +568,7 @@ public final class SettingsCheck {
             check(p, p.config().isAllDefault(), "the Reset button did not reset");
             p.closeScreen();
             p.log("live settings: colors, presets, opacity, ring, lines/particles, particle types, spacing, limit, HUD,"
-                    + " scan speed, outline limit, nearest of each, messages, sounds, tip, settings pages, Reset OK");
+                    + " scan speed, outline limit, nearest of each, messages, sounds, tip, quick menu, saved sets, settings pages, Reset OK");
         });
     }
 

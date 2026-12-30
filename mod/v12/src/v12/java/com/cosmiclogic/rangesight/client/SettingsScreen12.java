@@ -131,12 +131,15 @@ public final class SettingsScreen12 extends GuiScreen implements SettingsRows.Ho
         for (GuiTextField f : fields) {
             f.updateCursorCounter();
         }
+        if (page.equals(SettingsRows.QUICK)) {
+            refresh(false); // the numbers found nearby
+        }
     }
 
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         drawDefaultBackground();
-        drawCenteredString(fontRenderer, I18n.format("rangesight.settings.title"), width / 2, top - SettingsRows.ROW - 16, 0xFFFFFF);
+        drawCenteredString(fontRenderer, I18n.format(SettingsRows.titleKey(page)), width / 2, top - SettingsRows.ROW - 16, 0xFFFFFF);
         super.drawScreen(mouseX, mouseY, partialTicks);
         for (GuiTextField f : fields) {
             f.drawTextBox();
@@ -173,6 +176,11 @@ public final class SettingsScreen12 extends GuiScreen implements SettingsRows.Ho
     @Override
     public void close() {
         mc.displayGuiScreen(parent);
+    }
+
+    @Override
+    public RangeStats stats() {
+        return RangeClient12.stats();
     }
 
     @Override

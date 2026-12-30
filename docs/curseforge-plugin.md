@@ -53,6 +53,9 @@ Outlines use long-distance particles of every type and size, so a 50-block beaco
 
 ![Every range, its own color](https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/ranges-plugin.png)
 
+### 🧭 Quick menu and saved sets
+`/range menu` opens a chest menu with a button for every range: click to switch it, right-click to show **only** that one. Save up to four sets of ranges, like one for your farm and one for your base, and switch between them with a click or `/range next`. `/range back` brings back what you had on before.
+
 ### 🎨 Every player picks their own look
 `/range settings` opens a clickable menu in chat. Each player can pick a color preset (**Default**, **Color-blind friendly** or **High contrast**) or their own color for each range, the particle type (dust, end rod, flame, happy villager or crit), its size, the spacing, how often outlines refresh, ring or full shapes, how many of each range to show (like only the nearest spawner), and an action-bar summary. Messages, compact mode and click sounds can be switched on or off. Choices are saved per player, and the ranges they had on come back after a restart.
 
@@ -73,6 +76,11 @@ Range blocks near each player are looked up every few seconds, not every tick, a
 | **/range custom 40** | Your own range around the block you stand on: any size from 1 to 256, add `circle`, `blocks`, `cylinder` or `cube` for another shape |
 | **/range all** | Every range on |
 | **/range off** | Every range off |
+| **/range menu** | A menu with every range and your saved sets |
+| **/range only beacon** | Just that range, every other one off |
+| **/range back** | The ranges you had on before |
+| **/range save 1**, **/range use 1** | Saves the ranges that are on as a set (1 to 4), or shows that set |
+| **/range next** | The next saved set |
 | **/range list** | Shows every range type, its color and whether it's on |
 | **/range settings** | Your own settings, as a clickable menu in chat |
 | **/range set &lt;setting&gt; &lt;value&gt;** | Changes one of your settings (like `/range set preset colorblind`) |

@@ -421,6 +421,11 @@ final class ClientSelfTest {
         }
 
         @Override
+        public void pressNextSet() {
+            RangeClient.nextSet(mc);
+        }
+
+        @Override
         public void openSettings(String page) {
             Screens.open(mc, new SettingsScreen(null, page));
         }

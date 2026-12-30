@@ -103,6 +103,10 @@ final class PlayerPrefs {
     Spot spot;
     /** The spot of the player's own range, saved the same way (1.7.0). */
     Spot customSpot;
+    /** How many sets of ranges a player can save (1.8.0). */
+    static final int SETS = 4;
+    /** The player's saved sets of ranges; an empty one has nothing saved. */
+    final List<java.util.Set<RangeType>> sets = new ArrayList<>();
     boolean actionbar = false;
     boolean compact = false;
     boolean messages = true;
@@ -112,6 +116,9 @@ final class PlayerPrefs {
     final int[] colors = new int[RangeType.values().length];
 
     PlayerPrefs() {
+        for (int i = 0; i < SETS; i++) {
+            sets.add(java.util.EnumSet.noneOf(RangeType.class));
+        }
         presetColors("default", colors);
     }
 
@@ -342,10 +349,46 @@ final class PlayerPrefs {
         on.addAll(shown);
         Spot at = spot;
         Spot own = customSpot;
+        List<java.util.Set<RangeType>> kept = new ArrayList<>(sets);
         copyFrom(serverDefaults);
+        for (int i = 0; i < SETS; i++) {
+            saveSet(i, kept.get(i));
+        }
         spot = at;
         customSpot = own;
         remember(on);
+    }
+
+    /** Saves these ranges as a set (0 to 3). Nothing in it = an empty set. */
+    void saveSet(int i, java.util.Set<RangeType> on) {
+        java.util.Set<RangeType> copy = java.util.EnumSet.noneOf(RangeType.class);
+        copy.addAll(on);
+        sets.set(i, copy);
+    }
+
+    /** The next saved set after the one that is on now (the first saved one if none is), or -1 if nothing is saved. */
+    int nextSet(java.util.Set<RangeType> on) {
+        int now = on.isEmpty() ? -1 : sets.indexOf(on);
+        for (int step = 1; step <= SETS; step++) {
+            int i = Math.floorMod(now + step, SETS);
+            if (!sets.get(i).isEmpty()) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** "1" to "4" as 0 to 3, or -1. */
+    static int setNumber(String text) {
+        return text != null && text.matches("[1-" + SETS + "]") ? text.charAt(0) - '1' : -1;
+    }
+
+    private static String ids(java.util.Set<RangeType> types) {
+        StringBuilder out = new StringBuilder();
+        for (RangeType t : types) {
+            out.append(out.length() == 0 ? "" : ",").append(t.id);
+        }
+        return out.toString();
     }
 
     /** Which ranges are on now, to bring them back after a restart (nothing if the player turned that off). */
@@ -359,7 +402,7 @@ final class PlayerPrefs {
     }
 
     boolean sameAs(PlayerPrefs other) {
-        if (!Arrays.equals(colors, other.colors) || !shown.equals(other.shown)) {
+        if (!Arrays.equals(colors, other.colors) || !shown.equals(other.shown) || !sets.equals(other.sets)) {
             return false;
         }
         for (Setting s : SETTINGS) {
@@ -392,6 +435,9 @@ final class PlayerPrefs {
         remember = o.remember;
         shown.clear();
         shown.addAll(o.shown);
+        for (int i = 0; i < SETS; i++) {
+            saveSet(i, o.sets.get(i));
+        }
         spot = o.spot;
         customSpot = o.customSpot;
         actionbar = o.actionbar;
@@ -411,12 +457,13 @@ final class PlayerPrefs {
         for (RangeType t : RangeType.values()) {
             out.put("color." + t.id, hex(colors[t.ordinal()]));
         }
-        if (!shown.isEmpty()) {
-            StringBuilder on = new StringBuilder();
-            for (RangeType t : shown) {
-                on.append(on.length() == 0 ? "" : ",").append(t.id);
+        for (int i = 0; i < SETS; i++) {
+            if (!sets.get(i).isEmpty()) {
+                out.put("set-" + (i + 1), ids(sets.get(i)));
             }
-            out.put("shown", on.toString());
+        }
+        if (!shown.isEmpty()) {
+            out.put("shown", ids(shown));
             if (spot != null && shown.contains(RangeType.MOB_SPAWN)) {
                 out.put("spot", spot.toString());
             }
@@ -465,19 +512,27 @@ final class PlayerPrefs {
             problems.add("custom-spot: '" + own + "' is not a place");
         }
         shown.clear();
-        String on = saved.get("shown");
-        if (remember && on != null) {
-            for (String id : on.split("[,\\s]+")) {
-                RangeType t = RangeType.byId(id);
-                if (t != null) {
-                    shown.add(t);
-                } else if (!id.isEmpty()) {
-                    problems.add("shown: no range called '" + id + "'");
-                }
-            }
+        if (remember) {
+            shown.addAll(types("shown", saved.get("shown"), problems));
+        }
+        for (int i = 0; i < SETS; i++) {
+            saveSet(i, types("set-" + (i + 1), saved.get("set-" + (i + 1)), problems));
         }
         preset = matchingPreset();
         return problems;
+    }
+
+    private static java.util.Set<RangeType> types(String key, String text, List<String> problems) {
+        java.util.Set<RangeType> out = java.util.EnumSet.noneOf(RangeType.class);
+        for (String id : text == null ? new String[0] : text.split("[,\\s]+")) {
+            RangeType t = RangeType.byId(id);
+            if (t != null) {
+                out.add(t);
+            } else if (!id.isEmpty()) {
+                problems.add(key + ": no range called '" + id + "'");
+            }
+        }
+        return out;
     }
 
     int color(RangeType type) {

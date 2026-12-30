@@ -230,6 +230,14 @@ public final class RangeConfig {
     /** The world the player is in right now, or null. */
     private String world;
 
+    /** How many sets of ranges can be saved (1.8.0). */
+    public static final int SETS = 4;
+    /** The saved sets; null = nothing saved there. */
+    private final List<Set<RangeType>> sets = new ArrayList<>(java.util.Collections.nCopies(SETS, (Set<RangeType>) null));
+    /** What was on before the last button that changed everything at once (all, only this, a set), or null. */
+    private Set<RangeType> before;
+    private int lastSet = -1;
+
     public RangeConfig(Path configDir) {
         this.file = configDir.resolve(RangeSight.MOD_ID + ".json");
         for (RangeType type : RangeType.values()) {
@@ -312,7 +320,82 @@ public final class RangeConfig {
         save();
     }
 
+    /** The ranges saved in a set (0 to 3), or null if there is nothing in it. */
+    public Set<RangeType> savedSet(int i) {
+        return sets.get(i);
+    }
+
+    /** Saves the ranges that are on now in a set. With nothing on, the set is emptied. */
+    public void saveSet(int i) {
+        sets.set(i, enabled.isEmpty() ? null : copy(enabled));
+        lastSet = enabled.isEmpty() ? lastSet : i;
+        save();
+    }
+
+    /** Switches to a saved set: its ranges on, every other one off. False if nothing is saved there. */
+    public boolean useSet(int i) {
+        if (sets.get(i) == null) {
+            return false;
+        }
+        lastSet = i;
+        change(sets.get(i));
+        return true;
+    }
+
+    /** Switches to the next saved set and returns its number (0 to 3), or -1 if none is saved. */
+    public int nextSet() {
+        for (int step = 1; step <= SETS; step++) {
+            int i = Math.floorMod(lastSet + step, SETS);
+            if (useSet(i)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** Only this range on, every other one off. */
+    public void only(RangeType type) {
+        change(EnumSet.of(type));
+    }
+
+    /** True if there is something to go back to. */
+    public boolean canGoBack() {
+        return before != null;
+    }
+
+    /** Back to the ranges that were on before all, only this or a set. Again: forward. */
+    public void goBack() {
+        if (before != null) {
+            change(before);
+        }
+    }
+
+    private void change(Set<RangeType> to) {
+        Set<RangeType> target = copy(to);
+        if (target.equals(enabled)) {
+            return;
+        }
+        before = copy(enabled);
+        for (RangeType type : spots.keySet()) {
+            if (target.contains(type) != isEnabled(type)) {
+                spots.get(type).remove(world);
+            }
+        }
+        enabled.clear();
+        enabled.addAll(target);
+        save();
+    }
+
+    private static Set<RangeType> copy(Set<RangeType> of) {
+        Set<RangeType> out = EnumSet.noneOf(RangeType.class);
+        out.addAll(of);
+        return out;
+    }
+
     public void setAll(boolean on) {
+        if (enabled.size() != (on ? RangeType.values().length : 0)) {
+            before = copy(enabled);
+        }
         for (RangeType type : spots.keySet()) {
             if (on != isEnabled(type)) {
                 spots.get(type).remove(world);
@@ -742,6 +825,26 @@ public final class RangeConfig {
                     worlds.put(e.getKey(), on);
                 }
             }
+            JsonElement saved = root.get("sets");
+            if (saved != null && saved.isJsonArray()) {
+                for (int i = 0; i < Math.min(SETS, saved.getAsJsonArray().size()); i++) {
+                    JsonElement e = saved.getAsJsonArray().get(i);
+                    if (!e.isJsonArray()) {
+                        bad("sets", e.toString(), "an empty set");
+                        continue;
+                    }
+                    Set<RangeType> in = EnumSet.noneOf(RangeType.class);
+                    for (JsonElement id : e.getAsJsonArray()) {
+                        RangeType type = id.isJsonPrimitive() ? RangeType.byId(id.getAsString()) : null;
+                        if (type != null) {
+                            in.add(type);
+                        }
+                    }
+                    sets.set(i, in.isEmpty() ? null : in);
+                }
+            } else if (saved != null) {
+                bad("sets", saved.toString(), "empty sets");
+            }
             for (Map.Entry<RangeType, String> key : SPOT_KEYS.entrySet()) {
                 JsonElement picked = root.get(key.getValue());
                 if (picked == null || !picked.isJsonObject()) {
@@ -843,6 +946,17 @@ public final class RangeConfig {
             places.add(e.getKey(), on);
         }
         root.add("worlds", places);
+        com.google.gson.JsonArray saved = new com.google.gson.JsonArray();
+        for (Set<RangeType> set : sets) {
+            com.google.gson.JsonArray in = new com.google.gson.JsonArray();
+            if (set != null) {
+                for (RangeType type : set) {
+                    in.add(new JsonPrimitive(type.id));
+                }
+            }
+            saved.add(in);
+        }
+        root.add("sets", saved);
         for (Map.Entry<RangeType, String> key : SPOT_KEYS.entrySet()) {
             JsonObject picked = new JsonObject();
             for (Map.Entry<String, MobSpot> e : spots.get(key.getKey()).entrySet()) {

@@ -320,4 +320,42 @@ class RangeConfigTest {
         }
         return sb.toString();
     }
+
+    /** 1.8.0: saved sets, only this range, go back. */
+    @Test
+    void savedSets(@TempDir Path dir) throws Exception {
+        RangeConfig c = new RangeConfig(dir);
+        c.load();
+        c.setAll(false);
+        assertEquals(-1, c.nextSet());
+        assertFalse(c.useSet(0));
+        c.setEnabled(RangeType.BEACON, true);
+        c.setEnabled(RangeType.SCULK, true);
+        c.saveSet(1);
+        c.only(RangeType.RAID);
+        assertTrue(c.isEnabled(RangeType.RAID) && !c.isEnabled(RangeType.BEACON));
+        c.saveSet(3);
+        c.goBack();
+        assertTrue(c.isEnabled(RangeType.BEACON) && !c.isEnabled(RangeType.RAID));
+        c.goBack();
+        assertTrue(c.isEnabled(RangeType.RAID));
+        RangeConfig again = new RangeConfig(dir);
+        again.load();
+        assertEquals(null, again.savedSet(0));
+        assertEquals(2, again.savedSet(1).size());
+        assertEquals(1, again.nextSet());
+        assertEquals(3, again.nextSet());
+        assertEquals(1, again.nextSet());
+        again.resetToDefaults();
+        assertEquals(2, again.savedSet(1).size());
+        again.setAll(false);
+        again.saveSet(1);
+        assertEquals(null, again.savedSet(1));
+        Files.write(dir.resolve("rangesight.json"), "{\"sets\": [\"beacon\", [\"raid\", \"future\"], 5]}".getBytes());
+        RangeConfig bad = new RangeConfig(dir);
+        bad.load();
+        assertEquals(null, bad.savedSet(0));
+        assertEquals(1, bad.savedSet(1).size());
+        assertTrue(bad.badValues.contains("sets"));
+    }
 }

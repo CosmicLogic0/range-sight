@@ -40,6 +40,8 @@ public final class SettingsRows {
         public final Function<String, Boolean> edit;
         /** False for a button that can't be used right now. */
         public final boolean active;
+        /** Added to the end of the tooltip, or null (which ranges are in a saved set). */
+        String extraTip;
 
         Spec(Kind kind, int x, int row, int width, Supplier<String> label, IntSupplier color, String tip,
              Runnable press, Function<String, Boolean> edit, boolean active) {
@@ -77,6 +79,17 @@ public final class SettingsRows {
         boolean canPreview();
 
         void close();
+
+        /** What was found nearby by the last look around. */
+        RangeStats stats();
+    }
+
+    /** The quick menu (1.8.0): the most used buttons on one page, without the tabs. */
+    public static final String QUICK = "quick";
+
+    /** The title above a page. */
+    public static String titleKey(String page) {
+        return RangeSight.MOD_ID + (page.equals(QUICK) ? ".quick.title" : ".settings.title");
     }
 
     private static boolean resetArmed;
@@ -96,6 +109,10 @@ public final class SettingsRows {
     public static List<Spec> build(final RangeConfig c, int[] mc, final String page, final Host h) {
         List<Spec> out = new ArrayList<>();
         final String id = RangeSight.MOD_ID;
+        if (page.equals(QUICK)) {
+            quick(out, c, mc, h);
+            return out;
+        }
         // tabs (row -1)
         for (int i = 0; i < PAGES.length; i++) {
             final String p = PAGES[i];
@@ -168,6 +185,80 @@ public final class SettingsRows {
         out.add(new Spec(Kind.BUTTON, -205, row, 98, () -> h.tr(id + ".settings.all_on"), () -> -1, null, () -> c.setAll(true), null, true));
         out.add(new Spec(Kind.BUTTON, -103, row, 98, () -> h.tr(id + ".settings.all_off"), () -> -1, null, () -> c.setAll(false), null, true));
         out.add(new Spec(Kind.BUTTON, 5, row, 200, () -> h.tr(id + ".settings.keys.short"), () -> -1, id + ".settings.keys", () -> { }, null, false));
+    }
+
+    private static void quick(List<Spec> out, final RangeConfig c, final int[] mc, final Host h) {
+        final String id = RangeSight.MOD_ID;
+        final List<RangeType> types = RangeType.availableTypes(mc);
+        for (int i = 0; i < types.size(); i++) {
+            final RangeType type = types.get(i);
+            int col = i % 2 == 0 ? -205 : 5;
+            out.add(new Spec(Kind.BUTTON, col, i / 2, 160, () -> {
+                        int found = c.isEnabled(type) && counts(type) ? h.stats().count(type) : -1;
+                        return h.tr(id + (c.isEnabled(type) ? ".settings.on" : ".settings.off"), h.tr(type.labelKey()))
+                                + (found < 0 ? "" : " (" + found + ")");
+                    }, () -> c.isEnabled(type) ? c.color(type) & 0xFFFFFF : 0xA0A0A0, id + ".help." + type.id,
+                    () -> c.setEnabled(type, !c.isEnabled(type)), null, true));
+            out.add(new Spec(Kind.BUTTON, col + 162, i / 2, 38, () -> h.tr(id + ".quick.only"), () -> -1, id + ".quick.only.tip",
+                    () -> c.only(type), null, true));
+        }
+        int row = 5;
+        final RangeConfig.Setting hud = RangeConfig.setting("hud.enabled");
+        out.add(new Spec(Kind.BUTTON, -205, row, 100, () -> h.tr(id + ".settings.all_on"), () -> -1, id + ".quick.all_on.tip",
+                () -> c.setAll(true), null, true));
+        out.add(new Spec(Kind.BUTTON, -102, row, 100, () -> h.tr(id + ".settings.all_off"), () -> -1, id + ".quick.all_off.tip",
+                () -> c.setAll(false), null, true));
+        out.add(new Spec(Kind.BUTTON, 2, row, 100, () -> h.tr(id + ".quick.back"), () -> c.canGoBack() ? -1 : 0xA0A0A0,
+                id + ".quick.back.tip", c::goBack, null, true));
+        out.add(new Spec(Kind.BUTTON, 105, row, 100, () -> h.tr(hud.labelKey(), value(c, hud, h)),
+                () -> c.hudEnabled ? -1 : 0xA0A0A0, hud.labelKey() + ".tip", () -> c.step(hud, 1), null, true));
+        row++;
+        for (int i = 0; i < RangeConfig.SETS; i++) {
+            final int n = i;
+            int x = -205 + i * 103 + (i > 1 ? 1 : 0);
+            Spec use = new Spec(Kind.BUTTON, x, row, 60, () -> h.tr(id + ".quick.set", n + 1, inSet(c, n, types)),
+                    () -> c.savedSet(n) == null ? 0xA0A0A0 : -1, id + ".quick.set.tip", () -> c.useSet(n), null, true);
+            use.extraTip = setNames(c, n, types, h);
+            out.add(use);
+            out.add(new Spec(Kind.BUTTON, x + 61, row, 39, () -> h.tr(id + ".quick.save"), () -> -1, id + ".quick.save.tip", () -> {
+                c.saveSet(n);
+                h.showPage(QUICK); // the set's tooltip says what is in it now
+            }, null, true));
+        }
+        row++;
+        final RangeConfig.Setting style = RangeConfig.setting("look.style");
+        final RangeConfig.Setting distance = RangeConfig.setting("behavior.scanChunks");
+        out.add(new Spec(Kind.BUTTON, -205, row, 100, () -> value(c, style, h), () -> -1,
+                style.labelKey() + ".tip", () -> c.step(style, 1), null, true));
+        out.add(new Spec(Kind.BUTTON, -102, row, 100, () -> h.tr(id + ".quick.distance", c.scanChunks), () -> -1,
+                distance.labelKey() + ".tip", c::nextScanChunks, null, true));
+        out.add(new Spec(Kind.BUTTON, 2, row, 100, () -> h.tr(id + ".quick.settings"), () -> -1, id + ".quick.settings.tip",
+                () -> h.showPage("ranges"), null, true));
+        out.add(new Spec(Kind.BUTTON, 105, row, 100, () -> h.tr("gui.done"), () -> -1, null, h::close, null, true));
+    }
+
+    /** Ranges that belong to something in the world: how many were found is worth showing. */
+    private static boolean counts(RangeType type) {
+        return type != RangeType.SPAWN_CHUNKS && type != RangeType.MOB_SPAWN && type != RangeType.CUSTOM;
+    }
+
+    /** How many ranges of this Minecraft version are in a saved set. */
+    static int inSet(RangeConfig c, int set, List<RangeType> types) {
+        int n = 0;
+        for (RangeType type : types) {
+            n += c.savedSet(set) != null && c.savedSet(set).contains(type) ? 1 : 0;
+        }
+        return n;
+    }
+
+    private static String setNames(RangeConfig c, int set, List<RangeType> types, Host h) {
+        List<String> names = new ArrayList<>();
+        for (RangeType type : types) {
+            if (c.savedSet(set) != null && c.savedSet(set).contains(type)) {
+                names.add(h.tr(type.labelKey()));
+            }
+        }
+        return names.isEmpty() ? null : String.join(", ", names);
     }
 
     private static void colors(List<Spec> out, final RangeConfig c, int[] mc, final Host h) {
@@ -260,7 +351,7 @@ public final class SettingsRows {
 
     /** Tooltip text for a widget, or null. */
     public static String tip(Spec spec, Host h) {
-        return spec.tip == null ? null : h.tr(spec.tip);
+        return spec.tip == null ? null : h.tr(spec.tip) + (spec.extraTip == null ? "" : " " + spec.extraTip);
     }
 
     // ---------------------------------------------------------------- preview (screen hidden for a moment)

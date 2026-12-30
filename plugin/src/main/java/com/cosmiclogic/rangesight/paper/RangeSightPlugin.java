@@ -27,7 +27,7 @@ import java.util.UUID;
 public final class RangeSightPlugin extends JavaPlugin implements Listener {
 
     static final String PREFIX = "&8[&bRange Sight&8]";
-    private static final String[] WORDS = {"all", "off", "list", "help", "settings", "set", "reset", "reload"};
+    private static final String[] WORDS = {"all", "off", "list", "help", "menu", "only", "back", "save", "use", "next", "settings", "set", "reset", "reload"};
 
     /** Each player's chosen ranges. Kept when they log out; saved in their file for after a restart. */
     private final Map<UUID, Set<RangeType>> shown = new HashMap<>();
@@ -35,6 +35,9 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
     private final Map<UUID, Spot> spots = new HashMap<>();
     /** Where each player put their own range (1.7.0). */
     private final Map<UUID, Spot> ownSpots = new HashMap<>();
+    /** What each player had on before all, off, only or a set, for /range back (1.8.0). */
+    private final Map<UUID, Set<RangeType>> before = new HashMap<>();
+    private final QuickMenu menu = new QuickMenu(this);
     private RangeDrawer drawer;
     private PluginSettings settings = new PluginSettings();
     private PrefsStore prefs;
@@ -54,6 +57,7 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
         prefs = new PrefsStore(getDataFolder(), getLogger());
         loadSettings();
         getServer().getPluginManager().registerEvents(this, this);
+        getServer().getPluginManager().registerEvents(menu, this);
         for (Player player : Bukkit.getOnlinePlayers()) {
             ranges(player.getUniqueId()); // after /reload
         }
@@ -100,6 +104,12 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
         shown.clear();
         spots.clear();
         ownSpots.clear();
+        before.clear();
+        for (Player player : Bukkit.getOnlinePlayers()) { // nothing could stop items from being taken out of it anymore
+            if (player.getOpenInventory().getTopInventory().getHolder() instanceof QuickMenu.Holder) {
+                player.closeInventory();
+            }
+        }
     }
 
     /** The player's ranges; the first time since the server started, the ones they had on before. */
@@ -151,6 +161,7 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
         prefs.unload(id);
         sinceDraw.remove(id);
         resetArmed.remove(id);
+        before.remove(id);
     }
 
     private void drawAll() {
@@ -218,7 +229,7 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
             SettingsMenu.send(player, mine, settings.limits, false);
             return true;
         }
-        if (arg.equals("set") || arg.equals("next")) {
+        if (arg.equals("set") || arg.equals("next") && args.length > 1) { // "/range next" alone = the next saved set
             if (args.length < 3) {
                 LogicText.send(player, PREFIX, "&cUse &f/" + label + " set <setting> <value>&c, or &f/" + label
                         + " settings &cfor the clickable menu.");
@@ -256,6 +267,23 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
             LogicText.send(player, PREFIX, "&7Your settings are back to the server's defaults.");
             SettingsMenu.send(player, mine, settings.limits, false);
             return true;
+        }
+
+        if (arg.equals("menu") || arg.equals("gui")) {
+            menu.open(player);
+            return true;
+        }
+        if (arg.equals("only") || arg.equals("back") || arg.equals("save") || arg.equals("use") || arg.equals("next")) {
+            String said = quick(player, types, mine, arg, args.length > 1 ? args[1] : null);
+            if (said.startsWith("&c")) {
+                LogicText.send(player, PREFIX, said.replace("/range", "/" + label));
+            } else {
+                tell(player, mine, said);
+            }
+            return true;
+        }
+        if (arg.isEmpty() || arg.equals("all") || arg.equals("off")) {
+            keepBefore(player, types);
         }
 
         if (arg.isEmpty() || arg.equals("all")) {
@@ -323,6 +351,127 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
         return true;
     }
 
+    /** The commands that change several ranges at once (1.8.0). Returns what to tell the player; "&c..." if it didn't work. */
+    private String quick(Player player, Set<RangeType> types, PlayerPrefs mine, String what, String value) {
+        Set<RangeType> to;
+        String said;
+        switch (what) {
+            case "only": {
+                RangeType type = value == null ? null : RangeType.byId(value);
+                if (type == null) {
+                    return "&cUse &f/range only <type>&c, like &f/range only beacon&c.";
+                }
+                to = EnumSet.of(type);
+                said = "&7Only &a" + type.label + "&7. &f/range back &7brings the others back.";
+                break;
+            }
+            case "back":
+                to = before.get(player.getUniqueId());
+                if (to == null) {
+                    return "&cThere is nothing to go back to yet.";
+                }
+                said = "&7Back to: &a" + names(to) + "&7.";
+                break;
+            case "save": {
+                int i = PlayerPrefs.setNumber(value);
+                if (i < 0) {
+                    return "&cUse &f/range save <1-" + PlayerPrefs.SETS + ">&c: it saves the ranges that are on now.";
+                }
+                mine.saveSet(i, types);
+                prefs.save(player.getUniqueId(), mine, settings);
+                return types.isEmpty() ? "&7Set " + (i + 1) + " is empty now." : "&7Saved in set " + (i + 1) + ": &a" + names(types)
+                        + "&7. &f/range use " + (i + 1) + " &7brings them back.";
+            }
+            default: {
+                int i = what.equals("next") ? mine.nextSet(types) : PlayerPrefs.setNumber(value);
+                if (i < 0) {
+                    return what.equals("next") ? "&cNo saved sets yet. Switch some ranges on and type &f/range save 1&c."
+                            : "&cUse &f/range use <1-" + PlayerPrefs.SETS + ">&c.";
+                }
+                if (mine.sets.get(i).isEmpty()) {
+                    return "&cSet " + (i + 1) + " is empty. Switch some ranges on and type &f/range save " + (i + 1) + "&c.";
+                }
+                to = mine.sets.get(i);
+                said = "&7Set " + (i + 1) + ": &a" + names(to) + "&7.";
+            }
+        }
+        Set<RangeType> target = EnumSet.noneOf(RangeType.class);
+        target.addAll(to); // a copy: "to" can be the set kept for going back
+        keepBefore(player, types);
+        types.clear();
+        types.addAll(target);
+        rememberRanges(player, mine, types);
+        sinceDraw.remove(player.getUniqueId());
+        Effects.click(player, true, mine);
+        return said;
+    }
+
+    private void keepBefore(Player player, Set<RangeType> types) {
+        Set<RangeType> copy = EnumSet.noneOf(RangeType.class);
+        copy.addAll(types);
+        before.put(player.getUniqueId(), copy);
+    }
+
+    private static String names(Set<RangeType> types) {
+        List<String> names = new ArrayList<>();
+        for (RangeType type : types) {
+            names.add(type.label);
+        }
+        return names.isEmpty() ? "no ranges" : String.join(", ", names);
+    }
+
+    void fillMenu(org.bukkit.inventory.Inventory inv, Player player) {
+        UUID id = player.getUniqueId();
+        QuickMenu.fill(inv, prefs.get(id, settings), ranges(id), before.containsKey(id));
+    }
+
+    /** A click in /range menu: does what the same command does, without the chat messages (the menu shows it). */
+    void menuClick(Player player, org.bukkit.inventory.Inventory inv, int slot, boolean right) {
+        PlayerPrefs mine = prefs.get(player.getUniqueId(), settings);
+        String action = QuickMenu.action(slot, right, mine);
+        if (action == null) {
+            return;
+        }
+        if (action.equals("close") || action.equals("settings")) {
+            // not while the click is still being handled
+            Bukkit.getScheduler().runTask(this, () -> {
+                player.closeInventory();
+                if (action.equals("settings")) {
+                    SettingsMenu.send(player, prefs.get(player.getUniqueId(), settings), settings.limits, false);
+                }
+            });
+            return;
+        }
+        Set<RangeType> types = ranges(player.getUniqueId());
+        String[] words = action.split(" ");
+        RangeType type = RangeType.byId(words[0]);
+        if (type != null || words[0].equals("all") || words[0].equals("off")) {
+            boolean on = type != null ? !types.contains(type) : words[0].equals("all");
+            if (type != null) {
+                if (on) {
+                    types.add(type);
+                } else {
+                    types.remove(type);
+                }
+            } else {
+                keepBefore(player, types);
+                types.clear();
+                if (on) {
+                    types.addAll(EnumSet.allOf(RangeType.class));
+                }
+            }
+            rememberRanges(player, mine, types);
+            sinceDraw.remove(player.getUniqueId());
+            Effects.click(player, on, mine);
+        } else if (words[0].equals("set")) {
+            mine.set(words[1], words[2], settings.limits);
+            prefs.save(player.getUniqueId(), mine, settings);
+        } else {
+            quick(player, types, mine, words[0], words.length > 1 ? words[1] : null);
+        }
+        fillMenu(inv, player);
+    }
+
     /** The middle of the player's own range: their picked spot, or where they are now if it moves with them. */
     private Spot ownSpot(Player player, PlayerPrefs p) {
         if (!p.follow) {
@@ -383,6 +532,10 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
             LogicText.send(sender, "   &f" + type.id + " &8(" + hex + ") &7" + type.help);
         }
         LogicText.send(sender, " &f/" + label + " all &7/ &f/" + label + " off &7- everything on / off");
+        LogicText.send(sender, " &f/" + label + " menu &7- a menu with a button for every range and your saved sets");
+        LogicText.send(sender, " &f/" + label + " only <type> &7- just that one, &f/" + label + " back &7- what you had on before");
+        LogicText.send(sender, " &f/" + label + " save 1 &7/ &f/" + label + " use 1 &7/ &f/" + label + " next &7- save up to "
+                + PlayerPrefs.SETS + " sets of ranges and switch between them");
         LogicText.send(sender, " &f/" + label + " list &7- what you have on");
         LogicText.send(sender, " &f/" + label + " settings &7- your own colors, particles, summary and sounds (clickable)");
         LogicText.send(sender, " &f/" + label + " set <setting> <value> &7- e.g. &f/" + label + " set color.beacon #FF8800&7, &f/"
@@ -415,6 +568,22 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
             for (String k : keys) {
                 if (k.startsWith(args[1].toLowerCase())) {
                     out.add(k);
+                }
+            }
+            return out;
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("only")) {
+            for (RangeType type : RangeType.values()) {
+                if (type.id.startsWith(args[1].toLowerCase())) {
+                    out.add(type.id);
+                }
+            }
+            return out;
+        }
+        if (args.length == 2 && (args[0].equalsIgnoreCase("save") || args[0].equalsIgnoreCase("use"))) {
+            for (int i = 1; i <= PlayerPrefs.SETS; i++) {
+                if (String.valueOf(i).startsWith(args[1])) {
+                    out.add(String.valueOf(i));
                 }
             }
             return out;

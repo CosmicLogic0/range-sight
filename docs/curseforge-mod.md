@@ -52,6 +52,9 @@ Building something round, or keeping a farm 128 blocks away? Press **Numpad /** 
 
 ![Every range, its own color and key](https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/ranges.png)
 
+### 🧭 Quick menu and saved sets
+Press **Numpad +** for one small menu with everything you switch while playing: every range with how many were found nearby, an **Only** button that shows just that one, **Go back** to what you had before, the HUD, lines or particles, and how far to look. Save up to four **sets** of ranges, like "farm" and "base", and go through them with **Numpad -**.
+
 ### ⚙️ Make it yours
 Press **Numpad .** (or click **Config** in the mod list) to open the settings. Six pages: **Ranges, Colors, Look, HUD, Behavior and Extras**. Every change shows right away, and **Preview** hides the screen for a few seconds so you can see the result in your world. Hover any button to see what it does. Works on every version, 1.12.2 to 26.4.1.
 
@@ -97,6 +100,8 @@ Every world and server remembers which ranges you had on there (you can turn tha
 | **Numpad 8** | Village area on / off |
 | **Numpad \*** | Mob spawning distances around the spot you stand on, on / off |
 | **Numpad /** | Your own range around the spot you stand on, on / off |
+| **Numpad +** | Quick menu |
+| **Numpad -** | Next saved set of ranges |
 | **Numpad 0** | Every range on / off |
 | **Numpad 9** | HUD panel on / off |
 | **Numpad .** | Open the settings screen |

@@ -232,6 +232,42 @@ final class PrefsSelfTest {
         check(ownBack.customSpot != null && ownBack.customSpot.toString().equals(mine.toString()) && ownBack.radius == 32
                 && ownBack.area.equals("cube"), "own range did not come back: " + ownBack.customSpot);
         store.save(id, server.playerDefaults.copy(), server);
+        // 1.8.0: saved sets survive a reset and the player's file; the menu has a working button for everything here.
+        PlayerPrefs quick = server.playerDefaults.copy();
+        check(quick.nextSet(EnumSet.noneOf(RangeType.class)) == -1, "next set without any saved set");
+        quick.saveSet(1, EnumSet.of(RangeType.BEACON, RangeType.SPAWNER));
+        quick.saveSet(3, EnumSet.of(RangeType.CUSTOM));
+        check(quick.nextSet(EnumSet.of(RangeType.RAID)) == 1 && quick.nextSet(quick.sets.get(1)) == 3 && quick.nextSet(quick.sets.get(3)) == 1,
+                "next set does not go through the saved sets");
+        check(PlayerPrefs.setNumber("1") == 0 && PlayerPrefs.setNumber("4") == 3 && PlayerPrefs.setNumber("5") == -1
+                && PlayerPrefs.setNumber(null) == -1, "set numbers are wrong");
+        quick.reset(server.playerDefaults);
+        store.save(id, quick, server);
+        PlayerPrefs quickBack = store.load(id, server);
+        check(quickBack.sets.equals(quick.sets) && quickBack.sets.get(1).size() == 2, "saved sets did not come back: " + quickBack.sets);
+        store.save(id, server.playerDefaults.copy(), server);
+        org.bukkit.inventory.Inventory inv = Bukkit.createInventory(null, QuickMenu.SIZE, "Range Sight");
+        QuickMenu.fill(inv, quick, EnumSet.of(RangeType.BEACON, RangeType.SPAWNER), true);
+        int ranges = 0;
+        for (int slot = 0; slot < QuickMenu.SIZE; slot++) {
+            org.bukkit.inventory.ItemStack it = inv.getItem(slot);
+            String left = QuickMenu.action(slot, false, quick);
+            check((it == null) == (left == null), "menu slot " + slot + ": " + it + " does " + left);
+            if (it != null) {
+                check(it.getType() != org.bukkit.Material.PAPER, "menu slot " + slot + " (" + left + ") has no icon on this version");
+                RangeType t = RangeType.byId(left);
+                if (t != null) {
+                    ranges++;
+                    check(("only " + t.id).equals(QuickMenu.action(slot, true, quick)), "right-click in the menu is not Only " + t.id);
+                    boolean on = t == RangeType.BEACON || t == RangeType.SPAWNER;
+                    check(it.getItemMeta().getDisplayName().endsWith(on ? "ON" : "OFF"), "menu says " + it.getItemMeta().getDisplayName());
+                }
+            }
+        }
+        for (RangeType t : RangeType.values()) {
+            ranges -= RangeSightPlugin.notOnThisVersion(t) == null ? 1 : 0;
+        }
+        check(ranges == 0, "the menu does not have every range of this version");
         // Every particle type exists here.
         for (String type : PlayerPrefs.PARTICLES) {
             check(com.cosmiclogic.logiclib.paper.LogicParticles.hasType(type), "particle " + type + " not found on this server");

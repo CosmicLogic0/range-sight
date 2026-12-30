@@ -28,6 +28,8 @@ public final class RangeClient {
     private static KeyMapping allKey;
     private static KeyMapping settingsKey;
     private static KeyMapping hudKey;
+    private static KeyMapping quickKey;
+    private static KeyMapping nextSetKey;
     /** Scans, switch messages and first-join tips shown (automatic test). */
     static int scans;
     static int messages;
@@ -56,6 +58,8 @@ public final class RangeClient {
         allKey = new KeyMapping(RangeType.KEY_ALL, keyboard, KeyNames.code(RangeType.KEY_ALL_DEFAULT), category);
         settingsKey = new KeyMapping(RangeType.KEY_SETTINGS, keyboard, KeyNames.code(RangeType.KEY_SETTINGS_DEFAULT), category);
         hudKey = new KeyMapping(RangeType.KEY_HUD, keyboard, KeyNames.code(RangeType.KEY_HUD_DEFAULT), category);
+        quickKey = new KeyMapping(RangeType.KEY_QUICK, keyboard, KeyNames.code(RangeType.KEY_QUICK_DEFAULT), category);
+        nextSetKey = new KeyMapping(RangeType.KEY_NEXT_SET, keyboard, KeyNames.code(RangeType.KEY_NEXT_SET_DEFAULT), category);
         RangeSight.LOG.info("Range Sight client ready ({} range types on)", countEnabled());
     }
 
@@ -65,6 +69,8 @@ public final class RangeClient {
         list.add(allKey);
         list.add(settingsKey);
         list.add(hudKey);
+        list.add(quickKey);
+        list.add(nextSetKey);
         return list;
     }
 
@@ -98,6 +104,15 @@ public final class RangeClient {
             config.setAll(on);
             say(mc, Component.translatable(RangeSight.MOD_ID + ".all"), on);
             Features.switched(mc, config, on);
+            changed = true;
+        }
+        while (quickKey.consumeClick()) {
+            if (Screens.current(mc) == null) {
+                Screens.open(mc, new SettingsScreen(null, SettingsRows.QUICK));
+            }
+        }
+        while (nextSetKey.consumeClick()) {
+            nextSet(mc);
             changed = true;
         }
         while (hudKey.consumeClick()) {
@@ -168,6 +183,17 @@ public final class RangeClient {
         return shapes;
     }
 
+
+    /** What the saved sets' key does: the next set, or the quick menu if nothing is saved yet. */
+    static void nextSet(Minecraft mc) {
+        int set = config.nextSet();
+        if (set >= 0) {
+            say(mc, Component.translatable(RangeSight.MOD_ID + ".quick.set." + (set + 1)), true);
+            Features.switched(mc, config, true);
+        } else if (Screens.current(mc) == null) {
+            Screens.open(mc, new SettingsScreen(null, SettingsRows.QUICK));
+        }
+    }
 
     /** What a range's key does: switch it, show the message, play the click (if sounds are on). */
     static void switchType(Minecraft mc, RangeType type) {

@@ -83,4 +83,10 @@ public enum RangeType {
     /** Show or hide the HUD (1.2.0). */
     public static final String KEY_HUD = "key." + RangeSight.MOD_ID + ".hud";
     public static final int KEY_HUD_DEFAULT = 329; // numpad 9
+    /** Opens the quick menu (1.8.0). */
+    public static final String KEY_QUICK = "key." + RangeSight.MOD_ID + ".quick";
+    public static final int KEY_QUICK_DEFAULT = 334; // numpad +
+    /** Switches to the next saved set of ranges (1.8.0). */
+    public static final String KEY_NEXT_SET = "key." + RangeSight.MOD_ID + ".next_set";
+    public static final int KEY_NEXT_SET_DEFAULT = 333; // numpad -
 }

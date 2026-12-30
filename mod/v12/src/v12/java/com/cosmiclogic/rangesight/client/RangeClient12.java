@@ -54,6 +54,8 @@ public final class RangeClient12 {
     private static KeyBinding allKey;
     private static KeyBinding settingsKey;
     private static KeyBinding hudKey;
+    private static KeyBinding quickKey;
+    private static KeyBinding nextSetKey;
     private static volatile RangeStats stats = RangeStats.EMPTY;
     private static int particleWait;
     /** Automatic test counters. */
@@ -95,6 +97,8 @@ public final class RangeClient12 {
         allKey = new KeyBinding(RangeType.KEY_ALL, lwjgl2Key(RangeType.KEY_ALL_DEFAULT), RangeType.KEY_CATEGORY);
         settingsKey = new KeyBinding(RangeType.KEY_SETTINGS, lwjgl2Key(RangeType.KEY_SETTINGS_DEFAULT), RangeType.KEY_CATEGORY);
         hudKey = new KeyBinding(RangeType.KEY_HUD, lwjgl2Key(RangeType.KEY_HUD_DEFAULT), RangeType.KEY_CATEGORY);
+        quickKey = new KeyBinding(RangeType.KEY_QUICK, lwjgl2Key(RangeType.KEY_QUICK_DEFAULT), RangeType.KEY_CATEGORY);
+        nextSetKey = new KeyBinding(RangeType.KEY_NEXT_SET, lwjgl2Key(RangeType.KEY_NEXT_SET_DEFAULT), RangeType.KEY_CATEGORY);
     }
 
     static RangeStats stats() {
@@ -127,6 +131,8 @@ public final class RangeClient12 {
         ClientRegistry.registerKeyBinding(allKey);
         ClientRegistry.registerKeyBinding(settingsKey);
         ClientRegistry.registerKeyBinding(hudKey);
+        ClientRegistry.registerKeyBinding(quickKey);
+        ClientRegistry.registerKeyBinding(nextSetKey);
         MinecraftForge.EVENT_BUS.register(new Events());
         RangeSight.LOG.info("Range Sight client ready");
     }
@@ -147,6 +153,8 @@ public final class RangeClient12 {
             case 330: return 83;  // numpad . (decimal)
             case 331: return 181; // numpad /
             case 332: return 55;  // numpad *
+            case 333: return 74;  // numpad -
+            case 334: return 78;  // numpad +
             default: return 0;
         }
     }
@@ -200,6 +208,15 @@ public final class RangeClient12 {
             }
             changed = true;
         }
+        while (quickKey.isPressed()) {
+            if (mc.currentScreen == null) {
+                mc.displayGuiScreen(new SettingsScreen12(null, SettingsRows.QUICK));
+            }
+        }
+        while (nextSetKey.isPressed()) {
+            nextSet(mc);
+            changed = true;
+        }
         while (hudKey.isPressed()) {
             config.hudEnabled = !config.hudEnabled;
             config.save();
@@ -231,6 +248,19 @@ public final class RangeClient12 {
             }
         }
         tickParticles(mc);
+    }
+
+    /** What the saved sets' key does: the next set, or the quick menu if nothing is saved yet. */
+    static void nextSet(Minecraft mc) {
+        int set = config.nextSet();
+        if (set >= 0) {
+            say(mc, RangeSight.MOD_ID + ".quick.set." + (set + 1), true);
+            if (config.sounds) {
+                Fx12.click(mc, true, config.soundVolume);
+            }
+        } else if (mc.currentScreen == null) {
+            mc.displayGuiScreen(new SettingsScreen12(null, SettingsRows.QUICK));
+        }
     }
 
     /** What a range's key does: switch it, show the message, play the click (if sounds are on). */
@@ -698,6 +728,11 @@ public final class RangeClient12 {
         @Override
         public void pressKey(RangeType type) {
             switchType(mc, type);
+        }
+
+        @Override
+        public void pressNextSet() {
+            nextSet(mc);
         }
 
         @Override
