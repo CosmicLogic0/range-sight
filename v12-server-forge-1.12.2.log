@@ -1,0 +1,84 @@
+2026-12-29 23:53:41,703 main WARN Disabling terminal, you're running in an unsupported environment.
+[23:53:41] [main/INFO] [LaunchWrapper]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLServerTweaker
+[23:53:41] [main/INFO] [LaunchWrapper]: Using primary tweak class name net.minecraftforge.fml.common.launcher.FMLServerTweaker
+[23:53:41] [main/INFO] [LaunchWrapper]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLServerTweaker
+[23:53:41] [main/INFO] [FML]: Forge Mod Loader version 14.23.5.2864 for Minecraft 1.12.2 loading
+[23:53:41] [main/INFO] [FML]: Java is OpenJDK 64-Bit Server VM, version 1.8.0_514, running on Linux:amd64:7.0.0-1024-azure, installed at /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/8.0.514-1/x64/jre
+[23:53:41] [main/WARN] [FML]: The coremod FMLCorePlugin (net.minecraftforge.fml.relauncher.FMLCorePlugin) is not signed!
+[23:53:41] [main/WARN] [FML]: The coremod FMLForgePlugin (net.minecraftforge.classloading.FMLForgePlugin) is not signed!
+[23:53:41] [main/INFO] [FML]: Searching /home/runner/work/range-sight/range-sight/server/./mods for mods
+[23:53:41] [main/INFO] [LaunchWrapper]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[23:53:41] [main/INFO] [LaunchWrapper]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLDeobfTweaker
+[23:53:41] [main/INFO] [LaunchWrapper]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[23:53:41] [main/INFO] [LaunchWrapper]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[23:53:41] [main/INFO] [LaunchWrapper]: Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
+[23:53:42] [main/ERROR] [FML]: FML appears to be missing any signature data. This is not a good thing
+[23:53:42] [main/INFO] [LaunchWrapper]: Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
+[23:53:42] [main/INFO] [LaunchWrapper]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLDeobfTweaker
+[23:53:42] [main/INFO] [LaunchWrapper]: Loading tweak class name net.minecraftforge.fml.common.launcher.TerminalTweaker
+[23:53:42] [main/INFO] [LaunchWrapper]: Calling tweak class net.minecraftforge.fml.common.launcher.TerminalTweaker
+[23:53:43] [main/INFO] [LaunchWrapper]: Launching wrapped minecraft {net.minecraft.server.MinecraftServer}
+[23:53:44] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.12.2
+[23:53:44] [Server thread/INFO] [FML]: MinecraftForge v14.23.5.2864 Initialized
+[23:53:44] [Server thread/INFO] [FML]: Starts to replace vanilla recipe ingredients with ore ingredients.
+[23:53:44] [Server thread/INFO] [FML]: Invalid recipe found with multiple oredict ingredients in the same ingredient...
+[23:53:44] [Server thread/INFO] [FML]: Replaced 1227 ore ingredients
+[23:53:44] [Server thread/INFO] [FML]: Config directory created successfully
+[23:53:45] [Server thread/INFO] [FML]: Searching /home/runner/work/range-sight/range-sight/server/./mods for mods
+[23:53:45] [Server thread/INFO] [FML]: Forge Mod Loader has identified 5 mods to load
+[23:53:45] [Server thread/WARN] [FML]: Missing English translation for FML: assets/fml/lang/en_us.lang
+[23:53:45] [Server thread/INFO] [FML]: Attempting connection with missing mods [minecraft, mcp, FML, forge, rangesight] at CLIENT
+[23:53:45] [Server thread/INFO] [FML]: Attempting connection with missing mods [minecraft, mcp, FML, forge, rangesight] at SERVER
+[23:53:45] [Server thread/INFO] [FML]: Processing ObjectHolder annotations
+[23:53:45] [Server thread/INFO] [FML]: Found 1168 ObjectHolder annotations
+[23:53:45] [Server thread/INFO] [FML]: Identifying ItemStackHolder annotations
+[23:53:45] [Server thread/INFO] [FML]: Found 0 ItemStackHolder annotations
+[23:53:45] [Server thread/INFO] [FML]: Configured a dormant chunk cache size of 0
+[23:53:45] [Forge Version Check/INFO] [forge.VersionCheck]: [forge] Starting version check at http://files.minecraftforge.net/maven/net/minecraftforge/forge/promotions_slim.json
+[23:53:45] [Server thread/INFO] [Range Sight]: Range Sight loaded on Forge
+[23:53:45] [Server thread/INFO] [FML]: Applying holder lookups
+[23:53:45] [Server thread/INFO] [FML]: Holder lookups applied
+[23:53:45] [Server thread/INFO] [FML]: Applying holder lookups
+[23:53:45] [Server thread/INFO] [FML]: Holder lookups applied
+[23:53:45] [Server thread/INFO] [FML]: Applying holder lookups
+[23:53:45] [Server thread/INFO] [FML]: Holder lookups applied
+[23:53:45] [Server thread/INFO] [FML]: Applying holder lookups
+[23:53:45] [Server thread/INFO] [FML]: Holder lookups applied
+[23:53:45] [Server thread/INFO] [FML]: Injecting itemstacks
+[23:53:45] [Server thread/INFO] [FML]: Itemstack injection complete
+[23:53:45] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[23:53:45] [Server thread/WARN] [minecraft/PropertyManager]: server.properties does not exist
+[23:53:45] [Server thread/INFO] [minecraft/PropertyManager]: Generating new properties file
+[23:53:45] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[23:53:45] [Server thread/INFO] [minecraft/DedicatedServer]: Generating keypair
+[23:53:45] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[23:53:46] [Server thread/INFO] [minecraft/NetworkSystem]: Using epoll channel type
+[23:53:46] [Server thread/INFO] [FML]: Applying holder lookups
+[23:53:46] [Server thread/INFO] [FML]: Holder lookups applied
+[23:53:46] [Server thread/INFO] [FML]: Injecting itemstacks
+[23:53:46] [Server thread/INFO] [FML]: Itemstack injection complete
+[23:53:46] [Server thread/INFO] [FML]: Forge Mod Loader has successfully loaded 5 mods
+[23:53:46] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "world"
+[23:53:46] [Server thread/INFO] [FML]: Loading dimension 0 (world) (net.minecraft.server.dedicated.DedicatedServer@5d620ed8)
+[23:53:46] [Server thread/INFO] [minecraft/AdvancementList]: Loaded 488 advancements
+[23:53:46] [Forge Version Check/INFO] [forge.VersionCheck]: [forge] Found status: AHEAD Target: null
+[23:53:46] [Server thread/INFO] [FML]: Loading dimension -1 (world) (net.minecraft.server.dedicated.DedicatedServer@5d620ed8)
+[23:53:46] [Server thread/INFO] [FML]: Loading dimension 1 (world) (net.minecraft.server.dedicated.DedicatedServer@5d620ed8)
+[23:53:46] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for level 0
+[23:53:47] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing spawn area: 9%
+[23:53:48] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing spawn area: 21%
+[23:53:50] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing spawn area: 40%
+[23:53:51] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing spawn area: 64%
+[23:53:52] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing spawn area: 85%
+[23:53:52] [Server thread/INFO] [minecraft/DedicatedServer]: Done (6.507s)! For help, type "help" or "?"
+[23:53:52] [Server thread/INFO] [FML]: Unloading dimension -1
+[23:53:52] [Server thread/INFO] [FML]: Unloading dimension 1
+[23:53:58] [Server thread/INFO] [minecraft/DedicatedServer]: Stopping the server
+[23:53:58] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[23:53:58] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[23:53:58] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[23:53:58] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'world'/overworld
+[23:53:59] [Server thread/INFO] [FML]: Unloading dimension 0
+[23:53:59] [Server Shutdown Thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[23:53:59] [Server Shutdown Thread/INFO] [minecraft/MinecraftServer]: Saving players
+[23:53:59] [Server Shutdown Thread/INFO] [minecraft/MinecraftServer]: Saving worlds
