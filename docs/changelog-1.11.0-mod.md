@@ -12,6 +12,6 @@
 - The slice view is off until you switch it on. Everything looks the same as before without it.
 
 ## Fixed
-- On Minecraft 1.12.2 the mod list and crash reports said version 1.2.0. They show the real version now.
+- On Minecraft 1.12.2 the game log and crash reports said Range Sight 1.2.0. They show the real version now.
 
 Tested automatically in a real game on every Minecraft version and loader before release.
