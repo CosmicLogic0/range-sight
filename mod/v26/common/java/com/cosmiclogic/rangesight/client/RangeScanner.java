@@ -46,7 +46,7 @@ public final class RangeScanner {
     public static List<RangeShape> scan(Minecraft mc, RangeConfig config) {
         List<RangeShape> shapes = new ArrayList<>();
         ClientLevel level = mc.level;
-        if (level == null || mc.player == null || !config.anyEnabled()) {
+        if (level == null || mc.player == null || !config.findsAny()) {
             return shapes;
         }
         Vec3 at = mc.player.position();
@@ -87,7 +87,7 @@ public final class RangeScanner {
         double y = p.getY() + 0.5;
         double z = p.getZ() + 0.5;
 
-        if (be instanceof BeaconBlockEntity && config.isEnabled(RangeType.BEACON)) {
+        if (be instanceof BeaconBlockEntity && config.finds(RangeType.BEACON)) {
             int range = RangeMath.beaconRange(beaconLevels(level, p));
             if (range > 0) {
                 // Vanilla: from beacon - range to beacon + 1 + range, and from y - range up to the top of the world.
@@ -95,12 +95,12 @@ public final class RangeScanner {
                         p.getX() - range, p.getZ() - range, p.getX() + 1 + range, p.getZ() + 1 + range,
                         p.getY() - range, level.getMaxY()));
             }
-        } else if (be instanceof ConduitBlockEntity && config.isEnabled(RangeType.CONDUIT)) {
+        } else if (be instanceof ConduitBlockEntity && config.finds(RangeType.CONDUIT)) {
             int range = RangeMath.conduitRange(conduitFrames(level, p));
             if (range > 0) {
                 out.add(RangeShape.sphere(RangeType.CONDUIT, config.color(RangeType.CONDUIT), x, y, z, range));
             }
-        } else if (be instanceof SpawnerBlockEntity spawner && config.isEnabled(RangeType.SPAWNER)) {
+        } else if (be instanceof SpawnerBlockEntity spawner && config.finds(RangeType.SPAWNER)) {
             int playerRange = RangeMath.SPAWNER_DEFAULT_PLAYER_RANGE;
             int spawnRange = RangeMath.SPAWNER_DEFAULT_SPAWN_RANGE;
             // 26.x isn't obfuscated, so the spawner's own fields can be read by name.
@@ -110,7 +110,7 @@ public final class RangeScanner {
             out.add(RangeShape.sphere(RangeType.SPAWNER, color, x, y, z, playerRange));
             out.add(RangeShape.box(RangeType.SPAWNER, config.spawnBoxColor(), x - spawnRange, p.getY() - 1, z - spawnRange,
                     x + spawnRange, p.getY() + 2, z + spawnRange));
-        } else if (config.isEnabled(RangeType.SCULK)) {
+        } else if (config.finds(RangeType.SCULK)) {
             int color = config.color(RangeType.SCULK);
             if (be instanceof CalibratedSculkSensorBlockEntity) {
                 out.add(RangeShape.sphere(RangeType.SCULK, color, x, y, z, RangeMath.sculkSensorRange(true)));

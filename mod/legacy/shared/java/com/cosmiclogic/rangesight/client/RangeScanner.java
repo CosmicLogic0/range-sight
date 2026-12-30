@@ -39,7 +39,7 @@ public final class RangeScanner {
     public static List<RangeShape> scan(Minecraft mc, RangeConfig config) {
         List<RangeShape> shapes = new ArrayList<>();
         ClientLevel level = mc.level;
-        if (level == null || mc.player == null || !config.anyEnabled()) {
+        if (level == null || mc.player == null || !config.findsAny()) {
             return shapes;
         }
         final Vec3 at = mc.player.position();
@@ -80,7 +80,7 @@ public final class RangeScanner {
         double z = p.getZ() + 0.5;
 
         if (be instanceof BeaconBlockEntity) {
-            if (config.isEnabled(RangeType.BEACON)) {
+            if (config.finds(RangeType.BEACON)) {
                 int range = RangeMath.beaconRange(beaconLevels(level, p));
                 if (range > 0) {
                     out.add(RangeShape.column(RangeType.BEACON, config.color(RangeType.BEACON),
@@ -89,21 +89,21 @@ public final class RangeScanner {
                 }
             }
         } else if (be instanceof ConduitBlockEntity) {
-            if (config.isEnabled(RangeType.CONDUIT)) {
+            if (config.finds(RangeType.CONDUIT)) {
                 int range = RangeMath.conduitRange(conduitFrames(level, p));
                 if (range > 0) {
                     out.add(RangeShape.sphere(RangeType.CONDUIT, config.color(RangeType.CONDUIT), x, y, z, range));
                 }
             }
         } else if (be instanceof SpawnerBlockEntity) {
-            if (config.isEnabled(RangeType.SPAWNER)) {
+            if (config.finds(RangeType.SPAWNER)) {
                 int[] ranges = Mc.spawnerRanges((SpawnerBlockEntity) be);
                 int color = config.color(RangeType.SPAWNER);
                 out.add(RangeShape.sphere(RangeType.SPAWNER, color, x, y, z, ranges[0]));
                 out.add(RangeShape.box(RangeType.SPAWNER, config.spawnBoxColor(), x - ranges[1], p.getY() - 1, z - ranges[1],
                         x + ranges[1], p.getY() + 2, z + ranges[1]));
             }
-        } else if (config.isEnabled(RangeType.SCULK)) {
+        } else if (config.finds(RangeType.SCULK)) {
             // 8 = sculk sensor / shrieker listening, 16 = calibrated sensor; shriekers also warn players within 40
             int range = Mc.sculkRange(be);
             if (range != 0) {

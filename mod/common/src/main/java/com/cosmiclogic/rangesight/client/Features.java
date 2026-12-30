@@ -21,9 +21,34 @@ final class Features {
 
     /** Keeps the nearest outlines (per range and in total) and works out the HUD numbers from all of them. */
     static List<RangeShape> afterScan(List<RangeShape> all, RangeConfig c, double px, double py, double pz) {
-        stats = RangeStats.of(all, px, py, pz);
-        lastTotal = all.size();
-        return RangeStats.limit(all, c);
+        List<RangeShape> wanted = c.picks().filter(all, c, dimension(), px, py, pz);
+        stats = RangeStats.of(wanted, px, py, pz);
+        lastTotal = wanted.size();
+        return RangeStats.limit(wanted, c);
+    }
+
+    private static String dimension() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.level == null ? "" : MobSpot.name(mc.level.dimension());
+    }
+
+    /** The key for one block's range (1.9.0): looks along this line for a block and picks it. */
+    static BlockPicks.Result pick(Minecraft mc, RangeConfig c, boolean hide, net.minecraft.world.phys.Vec3 eye, net.minecraft.world.phys.Vec3 look) {
+        List<RangeShape> all;
+        c.findEverything = true;
+        try {
+            all = RangeScanner.scan(mc, c);
+        } finally {
+            c.findEverything = false;
+        }
+        BlockPicks.Result r = c.picks().press(all, dimension(), eye.x, eye.y, eye.z, look.x, look.y, look.z, c.pickDistance, hide);
+        c.save();
+        return r;
+    }
+
+    /** What to say after a pick. */
+    static String pickText(BlockPicks.Result r) {
+        return HudDraw.translate(r.message(HudDraw::translate));
     }
 
     /** Tells the config which world or server this is, once per visit, so it can bring back the ranges that were on there. */

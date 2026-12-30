@@ -89,4 +89,7 @@ public enum RangeType {
     /** Switches to the next saved set of ranges (1.8.0). */
     public static final String KEY_NEXT_SET = "key." + RangeSight.MOD_ID + ".next_set";
     public static final int KEY_NEXT_SET_DEFAULT = 333; // numpad -
+    /** Shows only the range of the block you look at, or hides it while sneaking (1.9.0). */
+    public static final String KEY_PICK = "key." + RangeSight.MOD_ID + ".pick";
+    public static final int KEY_PICK_DEFAULT = 335; // numpad Enter
 }

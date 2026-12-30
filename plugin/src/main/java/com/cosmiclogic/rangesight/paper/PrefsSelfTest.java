@@ -268,6 +268,38 @@ final class PrefsSelfTest {
             ranges -= RangeSightPlugin.notOnThisVersion(t) == null ? 1 : 0;
         }
         check(ranges == 0, "the menu does not have every range of this version");
+        // 1.9.0: picked blocks: only that one, hidden ones, kept in the file and through a reset, mistakes are skipped.
+        PlayerPrefs one = server.playerDefaults.copy();
+        List<RangeDrawer.Source> base = new ArrayList<>();
+        base.add(RangeDrawer.Source.sphere(RangeType.SPAWNER, 10.5, 64.5, 0.5, 16, null));
+        base.add(RangeDrawer.Source.box(RangeType.SPAWNER, 6.5, 63, -3.5, 14.5, 66, 4.5));
+        base.add(RangeDrawer.Source.sphere(RangeType.SPAWNER, 10.5, 64.5, 6.5, 16, null));
+        base.add(RangeDrawer.Source.square(RangeType.BEACON, -60, -53, 41, 48, 20)); // a beacon at -10 70 -3
+        base.add(RangeDrawer.Source.sphere(RangeType.RAID, 0, 64, 0, 96, null));
+        RangeDrawer.Source seen = Picks.lookedAt(base, 0.5, 65, 0.5, 1, 0, 0);
+        check(seen == base.get(0) && "spawner 10 64 0 some world".equals(Picks.key(seen, "some world")), "looked at the wrong block: " + seen);
+        check(Picks.lookedAt(base, 0.5, 65, 0.5, 0, 1, 0) == null, "looked at nothing but picked a block");
+        RangeDrawer.Source tower = Picks.lookedAt(base, 0.5, 65, 0.5, -10, 5.5, -3);
+        check(tower == base.get(3) && "beacon -10 70 -3 some world".equals(Picks.key(tower, "some world")) && Picks.range(tower) == 50,
+                "the beacon was not found where the player looks: " + tower);
+        String key = Picks.key(seen, "some world");
+        check(one.picks.toggle(key, false) && one.picks.filter(base, "some world").size() == 2, "only this block shows "
+                + one.picks.filter(base, "some world"));
+        check(one.picks.types(EnumSet.of(RangeType.RAID), "some world").equals(EnumSet.of(RangeType.SPAWNER)), "a picked block's range must not need to be on");
+        check(one.picks.filter(base, "world").size() == base.size() && one.picks.types(EnumSet.of(RangeType.RAID), "world").contains(RangeType.RAID),
+                "a pick counts in another world");
+        check(one.picks.toggle(key, true) && one.picks.filter(base, "some world").size() == 3, "the hidden block is still shown");
+        one.picks.toggle(Picks.key(tower, "some world"), true);
+        one.picks.clearOnly();
+        one.reset(server.playerDefaults);
+        store.save(id, one, server);
+        check(store.load(id, server).picks.equals(one.picks) && one.picks.count(true) == 2, "hidden blocks did not come back: "
+                + store.load(id, server).picks);
+        check(!one.picks.toggle(key, true) && one.picks.clear() && one.picks.isEmpty() && !one.picks.clear(), "picks can't be taken away");
+        List<String> wrong = new ArrayList<>();
+        one.picks.load("only beacon 1 2 3 my world|show beacon 1 2 3 world|hide village 1 2 3 world|hide beacon x 2 3 world", wrong);
+        check(one.picks.count(false) == 1 && one.picks.only("my world") && !one.picks.only("world") && wrong.size() == 3, "bad picks: " + one.picks + " " + wrong);
+        store.save(id, server.playerDefaults.copy(), server);
         // Every particle type exists here.
         for (String type : PlayerPrefs.PARTICLES) {
             check(com.cosmiclogic.logiclib.paper.LogicParticles.hasType(type), "particle " + type + " not found on this server");

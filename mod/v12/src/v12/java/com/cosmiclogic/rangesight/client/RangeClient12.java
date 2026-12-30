@@ -56,6 +56,7 @@ public final class RangeClient12 {
     private static KeyBinding hudKey;
     private static KeyBinding quickKey;
     private static KeyBinding nextSetKey;
+    private static KeyBinding pickKey;
     private static volatile RangeStats stats = RangeStats.EMPTY;
     private static int particleWait;
     /** Automatic test counters. */
@@ -99,6 +100,7 @@ public final class RangeClient12 {
         hudKey = new KeyBinding(RangeType.KEY_HUD, lwjgl2Key(RangeType.KEY_HUD_DEFAULT), RangeType.KEY_CATEGORY);
         quickKey = new KeyBinding(RangeType.KEY_QUICK, lwjgl2Key(RangeType.KEY_QUICK_DEFAULT), RangeType.KEY_CATEGORY);
         nextSetKey = new KeyBinding(RangeType.KEY_NEXT_SET, lwjgl2Key(RangeType.KEY_NEXT_SET_DEFAULT), RangeType.KEY_CATEGORY);
+        pickKey = new KeyBinding(RangeType.KEY_PICK, lwjgl2Key(RangeType.KEY_PICK_DEFAULT), RangeType.KEY_CATEGORY);
     }
 
     static RangeStats stats() {
@@ -133,6 +135,7 @@ public final class RangeClient12 {
         ClientRegistry.registerKeyBinding(hudKey);
         ClientRegistry.registerKeyBinding(quickKey);
         ClientRegistry.registerKeyBinding(nextSetKey);
+        ClientRegistry.registerKeyBinding(pickKey);
         MinecraftForge.EVENT_BUS.register(new Events());
         RangeSight.LOG.info("Range Sight client ready");
     }
@@ -155,6 +158,7 @@ public final class RangeClient12 {
             case 332: return 55;  // numpad *
             case 333: return 74;  // numpad -
             case 334: return 78;  // numpad +
+            case 335: return 156; // numpad Enter
             default: return 0;
         }
     }
@@ -217,6 +221,14 @@ public final class RangeClient12 {
             nextSet(mc);
             changed = true;
         }
+        while (pickKey.isPressed()) {
+            if (mc.player != null && mc.world != null && config.world() != null) {
+                net.minecraft.util.math.Vec3d eye = mc.player.getPositionEyes(1f);
+                net.minecraft.util.math.Vec3d look = mc.player.getLookVec();
+                pick(mc, mc.player.isSneaking(), eye.x, eye.y, eye.z, look.x, look.y, look.z);
+                changed = true;
+            }
+        }
         while (hudKey.isPressed()) {
             config.hudEnabled = !config.hudEnabled;
             config.save();
@@ -263,6 +275,28 @@ public final class RangeClient12 {
         }
     }
 
+    /** What the key for one block's range does (1.9.0): only the block the player looks at, or hide it while sneaking. */
+    static void pick(Minecraft mc, boolean hide, double ex, double ey, double ez, double lx, double ly, double lz) {
+        List<RangeShape> all;
+        config.findEverything = true;
+        try {
+            all = scan(mc);
+        } finally {
+            config.findEverything = false;
+        }
+        BlockPicks.Result r = config.picks().press(all, String.valueOf(dim0(mc)), ex, ey, ez, lx, ly, lz, config.pickDistance, hide);
+        config.save();
+        if (r.nothing()) {
+            hints++;
+            chat(mc, RangeSight.MOD_ID + ".pick.nothing", pickKey.getDisplayName(), false);
+            return;
+        }
+        say(mc, Fx12.translate(r.message(Fx12::translate)), r.on);
+        if (config.sounds) {
+            Fx12.click(mc, r.on, config.soundVolume);
+        }
+    }
+
     /** What a range's key does: switch it, show the message, play the click (if sounds are on). */
     static void switchType(Minecraft mc, RangeType type) {
         boolean on = !config.isEnabled(type);
@@ -275,12 +309,12 @@ public final class RangeClient12 {
 
     private static void scanNow(Minecraft mc) {
         scans++;
-        if (!config.anyEnabled() || mc.player == null) {
+        if (!config.findsAny() || mc.player == null) {
             shapes = Collections.emptyList();
             stats = RangeStats.EMPTY;
             return;
         }
-        List<RangeShape> all = scan(mc);
+        List<RangeShape> all = config.picks().filter(scan(mc), config, String.valueOf(dim0(mc)), mc.player.posX, mc.player.posY, mc.player.posZ);
         stats = RangeStats.of(all, mc.player.posX, mc.player.posY, mc.player.posZ);
         lastTotal = all.size();
         shapes = RangeStats.limit(all, config);
@@ -398,14 +432,14 @@ public final class RangeClient12 {
         double x = p.getX() + 0.5;
         double y = p.getY() + 0.5;
         double z = p.getZ() + 0.5;
-        if (te instanceof TileEntityBeacon && config.isEnabled(RangeType.BEACON)) {
+        if (te instanceof TileEntityBeacon && config.finds(RangeType.BEACON)) {
             int range = RangeMath.beaconRange(beaconLevels(world, p));
             if (range > 0) {
                 out.add(RangeShape.column(RangeType.BEACON, config.color(RangeType.BEACON),
                         p.getX() - range, p.getZ() - range, p.getX() + 1 + range, p.getZ() + 1 + range,
                         p.getY() - range, world.getHeight()));
             }
-        } else if (te instanceof TileEntityMobSpawner && config.isEnabled(RangeType.SPAWNER)) {
+        } else if (te instanceof TileEntityMobSpawner && config.finds(RangeType.SPAWNER)) {
             int playerRange = RangeMath.SPAWNER_DEFAULT_PLAYER_RANGE;
             int spawnRange = RangeMath.SPAWNER_DEFAULT_SPAWN_RANGE;
             try {
@@ -733,6 +767,12 @@ public final class RangeClient12 {
         @Override
         public void pressNextSet() {
             nextSet(mc);
+        }
+
+        @Override
+        public void pick(double x, double y, double z, boolean hide) {
+            net.minecraft.util.math.Vec3d eye = mc.player.getPositionEyes(1f);
+            RangeClient12.pick(mc, hide, eye.x, eye.y, eye.z, x - eye.x, y - eye.y, z - eye.z);
         }
 
         @Override

@@ -27,6 +27,8 @@ final class QuickMenu implements Listener {
 
     static final int SIZE = 45;
     static final int CLOSE = 44;
+    static final int PICK = 39;
+    static final int EVERY_BLOCK = 41;
     private static final int[] RANGES = {2, 3, 4, 5, 6, 11, 12, 13, 14, 15};
     private static final int FIRST_SET = 20;
 
@@ -84,6 +86,10 @@ final class QuickMenu implements Listener {
         inv.setItem(32, item(find("OAK_SIGN,SIGN"), p.actionbar, "Summary above hotbar: " + (p.actionbar ? "ON" : "OFF"),
                 lines("What is near you, and how far")));
         inv.setItem(33, item(find("COMPARATOR,REDSTONE_COMPARATOR"), false, "Settings", lines("Colors, particles and more, in chat")));
+        inv.setItem(PICK, item(find("ENDER_EYE,EYE_OF_ENDER"), p.picks.count(false) > 0, "Only the block you look at",
+                lines("Shows the range of one block", "Right-click: hide that block", "Also: /range this")));
+        inv.setItem(EVERY_BLOCK, item(find("GLASS"), false, "Every block again",
+                lines("Shown alone: " + p.picks.count(false) + ", hidden: " + p.picks.count(true))));
         inv.setItem(CLOSE, item(find("BARRIER"), false, "Close", new ArrayList<>()));
     }
 
@@ -104,6 +110,8 @@ final class QuickMenu implements Listener {
             case 31: return "back";
             case 32: return "set actionbar " + (p.actionbar ? "off" : "on");
             case 33: return "settings";
+            case PICK: return right ? "hide" : "this";
+            case EVERY_BLOCK: return "unhide";
             case CLOSE: return "close";
             default: return null;
         }

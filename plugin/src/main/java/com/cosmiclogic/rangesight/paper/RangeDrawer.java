@@ -58,7 +58,11 @@ final class RangeDrawer {
         Location eye = player.getLocation();
         double y = eye.getY() + 0.15;
         World world = player.getWorld();
-        Scan scan = scan(player, types, prefs.nearest);
+        if (!prefs.picks.isEmpty()) {
+            prefs.picks.forgetBroken(world);
+        }
+        types = prefs.picks.types(types, world.getName()); // only picked blocks (1.9.0): nothing else is drawn
+        Scan scan = scan(player, types, prefs.nearest, prefs.picks);
         Pen pen = new Pen(player, prefs, settings.farParticles);
         drawSources(pen, scan.sources, types, prefs, y);
         if (types.contains(RangeType.SPAWN_CHUNKS)) {
@@ -131,13 +135,14 @@ final class RangeDrawer {
         return out;
     }
 
-    private Scan scan(Player player, Set<RangeType> types, int nearest) {
+    private Scan scan(Player player, Set<RangeType> types, int nearest, Picks picks) {
         World world = player.getWorld();
         Scan scan = scans.get(player.getUniqueId());
         long now = System.currentTimeMillis();
         if (scan == null || now - scan.time > settings.rescanMs || !scan.world.equals(world.getName()) || !scan.types.equals(types)
-                || scan.nearest != nearest) {
-            scan = new Scan(world.getName(), now, findSources(world, player.getLocation(), types.contains(RangeType.RAID), types, nearest), types, nearest);
+                || scan.nearest != nearest || !scan.picks.equals(picks.toString())) {
+            scan = new Scan(world.getName(), now, findSources(world, player.getLocation(), types.contains(RangeType.RAID), types, nearest, picks),
+                    types, nearest, picks.toString());
             scans.put(player.getUniqueId(), scan);
         }
         return scan;
@@ -214,6 +219,7 @@ final class RangeDrawer {
         if (scan == null) {
             return null;
         }
+        types = prefs.picks.types(types, player.getWorld().getName());
         Location at = player.getLocation();
         StringBuilder sb = new StringBuilder();
         for (RangeType t : RangeType.values()) {
@@ -253,6 +259,11 @@ final class RangeDrawer {
                 sb.append(t.label).append(": ");
             }
             sb.append(inside ? "✔" : String.valueOf(count));
+        }
+        if (prefs.picks.only(player.getWorld().getName())) {
+            sb.append("§7  only picked blocks");
+        } else if (prefs.picks.count(true) > 0) {
+            sb.append("§7  ").append(prefs.picks.count(true)).append(" hidden");
         }
         return sb.toString();
     }
@@ -341,6 +352,11 @@ final class RangeDrawer {
 
     /** All range sources near a location for the given types, nearest first (at most {@code nearest} of each, 0 = all, and max-outlines). */
     List<Source> findSources(World world, Location at, boolean raids, Set<RangeType> types, int nearest) {
+        return findSources(world, at, raids, types, nearest, new Picks());
+    }
+
+    /** The same, without the blocks this player doesn't want to see (1.9.0). */
+    List<Source> findSources(World world, Location at, boolean raids, Set<RangeType> types, int nearest, Picks picks) {
         PluginSettings settings = this.settings;
         int pcx = at.getBlockX() >> 4;
         int pcz = at.getBlockZ() >> 4;
@@ -367,8 +383,8 @@ final class RangeDrawer {
             found.removeIf(s -> !types.contains(s.type)); // only what the player asked for counts toward the limit
         }
         found.sort((a, b) -> Double.compare(a.distanceSq(at), b.distanceSq(at)));
-        found = nearestOfEach(found, nearest);
-        int max = settings.maxOutlines;
+        found = nearestOfEach(picks.filter(found, world.getName()), nearest);
+        int max = nearest < 0 ? Integer.MAX_VALUE : settings.maxOutlines; // -1 = really all of them
         return found.size() > max ? new ArrayList<>(found.subList(0, max)) : found;
     }
 
@@ -589,9 +605,11 @@ final class RangeDrawer {
         final List<Source> sources;
         final Set<RangeType> types;
         final int nearest;
+        final String picks;
 
-        Scan(String world, long time, List<Source> sources, Set<RangeType> types, int nearest) {
+        Scan(String world, long time, List<Source> sources, Set<RangeType> types, int nearest, String picks) {
             this.nearest = nearest;
+            this.picks = picks;
             this.world = world;
             this.time = time;
             this.sources = sources;

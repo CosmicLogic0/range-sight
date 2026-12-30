@@ -30,7 +30,7 @@ final class TrialScan {
         if (!spawner && !vault) {
             return false;
         }
-        if (!config.isEnabled(RangeType.TRIAL)) {
+        if (!config.finds(RangeType.TRIAL)) {
             return true;
         }
         BlockPos p = be.getBlockPos();

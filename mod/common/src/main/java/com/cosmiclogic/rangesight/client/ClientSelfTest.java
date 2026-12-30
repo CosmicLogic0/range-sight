@@ -426,6 +426,12 @@ final class ClientSelfTest {
         }
 
         @Override
+        public void pick(double x, double y, double z, boolean hide) {
+            net.minecraft.world.phys.Vec3 eye = mc.player.getEyePosition(1f);
+            RangeClient.pick(mc, hide, eye, new net.minecraft.world.phys.Vec3(x - eye.x, y - eye.y, z - eye.z));
+        }
+
+        @Override
         public void openSettings(String page) {
             Screens.open(mc, new SettingsScreen(null, page));
         }

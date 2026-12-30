@@ -122,6 +122,13 @@ public final class HudLayout {
             lines.add(line.toString());
             colors.add(on ? withAlpha(c.color(t), alpha) : dim);
         }
+        for (boolean hidden : new boolean[]{false, true}) { // picked blocks (1.9.0): why some ranges are missing
+            int picked = c.picks().count(hidden);
+            if (picked > 0) {
+                lines.add(translate.apply(new Object[]{hidden ? "rangesight.hud.hidden" : "rangesight.hud.only", picked}));
+                colors.add(text);
+            }
+        }
         if (lines.isEmpty() || lines.size() == 1 && c.hudTitle) {
             lines.add(translate.apply(new Object[]{"rangesight.hud.none"}));
             colors.add(dim);

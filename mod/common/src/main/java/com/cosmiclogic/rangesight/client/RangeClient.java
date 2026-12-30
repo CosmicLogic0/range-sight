@@ -31,6 +31,7 @@ public final class RangeClient {
     private static KeyMapping hudKey;
     private static KeyMapping quickKey;
     private static KeyMapping nextSetKey;
+    private static KeyMapping pickKey;
     /** Scans, switch messages and first-join tips shown (automatic test). */
     static int scans;
     static int messages;
@@ -58,6 +59,7 @@ public final class RangeClient {
         hudKey = new KeyMapping(RangeType.KEY_HUD, InputConstants.Type.KEYSYM, RangeType.KEY_HUD_DEFAULT, RangeType.KEY_CATEGORY);
         quickKey = new KeyMapping(RangeType.KEY_QUICK, InputConstants.Type.KEYSYM, RangeType.KEY_QUICK_DEFAULT, RangeType.KEY_CATEGORY);
         nextSetKey = new KeyMapping(RangeType.KEY_NEXT_SET, InputConstants.Type.KEYSYM, RangeType.KEY_NEXT_SET_DEFAULT, RangeType.KEY_CATEGORY);
+        pickKey = new KeyMapping(RangeType.KEY_PICK, InputConstants.Type.KEYSYM, RangeType.KEY_PICK_DEFAULT, RangeType.KEY_CATEGORY);
         RangeSight.LOG.info("Range Sight client ready ({} range types on)", countEnabled());
     }
 
@@ -69,6 +71,7 @@ public final class RangeClient {
         list.add(hudKey);
         list.add(quickKey);
         list.add(nextSetKey);
+        list.add(pickKey);
         return list;
     }
 
@@ -108,6 +111,12 @@ public final class RangeClient {
         while (nextSetKey.consumeClick()) {
             nextSet(mc);
             changed = true;
+        }
+        while (pickKey.consumeClick()) {
+            if (mc.player != null && mc.level != null && config.world() != null) {
+                pick(mc, mc.player.isShiftKeyDown(), mc.player.getEyePosition(1f), mc.player.getLookAngle());
+                changed = true;
+            }
         }
         while (hudKey.consumeClick()) {
             config.hudEnabled = !config.hudEnabled;
@@ -154,6 +163,19 @@ public final class RangeClient {
         }
     }
 
+    /** What the key for one block's range does (1.9.0): only the block the player looks at, or hide it while sneaking. */
+    static void pick(Minecraft mc, boolean hide, Vec3 eye, Vec3 look) {
+        BlockPicks.Result r = Features.pick(mc, config, hide, eye, look);
+        if (r.nothing()) {
+            hints++;
+            mc.player.displayClientMessage(Component.translatable(RangeSight.MOD_ID + ".pick.nothing",
+                    pickKey.getTranslatedKeyMessage().copy().withStyle(ChatFormatting.YELLOW)).withStyle(ChatFormatting.GRAY), false);
+            return;
+        }
+        say(mc, Component.literal(Features.pickText(r)), r.on);
+        Features.switched(mc, config, r.on);
+    }
+
     /** What a range's key does: switch it, show the message, play the click (if sounds are on). */
     static void switchType(Minecraft mc, RangeType type) {
         boolean on = !config.isEnabled(type);
@@ -164,7 +186,7 @@ public final class RangeClient {
 
     private static void scanNow(Minecraft mc) {
         scans++;
-        if (!config.anyEnabled()) {
+        if (!config.findsAny()) {
             shapes = Collections.emptyList();
             Features.clearStats();
             return;

@@ -107,6 +107,8 @@ final class PlayerPrefs {
     static final int SETS = 4;
     /** The player's saved sets of ranges; an empty one has nothing saved. */
     final List<java.util.Set<RangeType>> sets = new ArrayList<>();
+    /** Single blocks picked by looking at them (1.9.0). */
+    final Picks picks = new Picks();
     boolean actionbar = false;
     boolean compact = false;
     boolean messages = true;
@@ -350,7 +352,10 @@ final class PlayerPrefs {
         Spot at = spot;
         Spot own = customSpot;
         List<java.util.Set<RangeType>> kept = new ArrayList<>(sets);
+        Picks picked = new Picks();
+        picked.copyFrom(picks);
         copyFrom(serverDefaults);
+        picks.copyFrom(picked);
         for (int i = 0; i < SETS; i++) {
             saveSet(i, kept.get(i));
         }
@@ -402,7 +407,7 @@ final class PlayerPrefs {
     }
 
     boolean sameAs(PlayerPrefs other) {
-        if (!Arrays.equals(colors, other.colors) || !shown.equals(other.shown) || !sets.equals(other.sets)) {
+        if (!Arrays.equals(colors, other.colors) || !shown.equals(other.shown) || !sets.equals(other.sets) || !picks.equals(other.picks)) {
             return false;
         }
         for (Setting s : SETTINGS) {
@@ -438,6 +443,7 @@ final class PlayerPrefs {
         for (int i = 0; i < SETS; i++) {
             saveSet(i, o.sets.get(i));
         }
+        picks.copyFrom(o.picks);
         spot = o.spot;
         customSpot = o.customSpot;
         actionbar = o.actionbar;
@@ -461,6 +467,9 @@ final class PlayerPrefs {
             if (!sets.get(i).isEmpty()) {
                 out.put("set-" + (i + 1), ids(sets.get(i)));
             }
+        }
+        if (!picks.isEmpty()) {
+            out.put("picked", picks.toString());
         }
         if (!shown.isEmpty()) {
             out.put("shown", ids(shown));
@@ -511,6 +520,7 @@ final class PlayerPrefs {
         if (own != null && customSpot == null) {
             problems.add("custom-spot: '" + own + "' is not a place");
         }
+        picks.load(saved.get("picked"), problems);
         shown.clear();
         if (remember) {
             shown.addAll(types("shown", saved.get("shown"), problems));

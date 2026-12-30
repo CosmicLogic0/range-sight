@@ -52,6 +52,9 @@ Building something round, or keeping a farm 128 blocks away? Press **Numpad /** 
 
 ![Every range, its own color and key](https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/ranges.png)
 
+### 🎯 Just this one
+A base full of spawners and sensors gets busy. Look at one block, up to 64 blocks away and even through walls, and press **Numpad Enter** to see only its range, with its size in blocks above the hotbar. Pick more blocks to compare them, sneak and press it to hide one that's in the way, and look at nothing to get everything back.
+
 ### 🧭 Quick menu and saved sets
 Press **Numpad +** for one small menu with everything you switch while playing: every range with how many were found nearby, an **Only** button that shows just that one, **Go back** to what you had before, the HUD, lines or particles, and how far to look. Save up to four **sets** of ranges, like "farm" and "base", and go through them with **Numpad -**.
 
@@ -102,6 +105,7 @@ Every world and server remembers which ranges you had on there (you can turn tha
 | **Numpad /** | Your own range around the spot you stand on, on / off |
 | **Numpad +** | Quick menu |
 | **Numpad -** | Next saved set of ranges |
+| **Numpad Enter** | Only the range of the block you look at (sneak: hide that one) |
 | **Numpad 0** | Every range on / off |
 | **Numpad 9** | HUD panel on / off |
 | **Numpad .** | Open the settings screen |

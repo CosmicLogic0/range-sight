@@ -407,7 +407,7 @@ tasks.register('rsSources', Sync) {
                 'com/cosmiclogic/rangesight/client/RangeShape.java', 'com/cosmiclogic/rangesight/client/RangeConfig.java',
                 'com/cosmiclogic/rangesight/client/RangeStats.java', 'com/cosmiclogic/rangesight/client/HudLayout.java',
                 'com/cosmiclogic/rangesight/client/ParticlePoints.java', 'com/cosmiclogic/rangesight/client/MobSpot.java', 'com/cosmiclogic/rangesight/client/SettingsCheck.java',
-                'com/cosmiclogic/rangesight/client/SettingsRows.java', 'com/cosmiclogic/rangesight/client/BlockCircle.java'
+                'com/cosmiclogic/rangesight/client/SettingsRows.java', 'com/cosmiclogic/rangesight/client/BlockCircle.java', 'com/cosmiclogic/rangesight/client/BlockPicks.java'
     }
     into rsGen
 }

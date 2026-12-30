@@ -27,7 +27,7 @@ import java.util.UUID;
 public final class RangeSightPlugin extends JavaPlugin implements Listener {
 
     static final String PREFIX = "&8[&bRange Sight&8]";
-    private static final String[] WORDS = {"all", "off", "list", "help", "menu", "only", "back", "save", "use", "next", "settings", "set", "reset", "reload"};
+    private static final String[] WORDS = {"all", "off", "list", "help", "menu", "only", "back", "save", "use", "next", "this", "hide", "unhide", "settings", "set", "reset", "reload"};
 
     /** Each player's chosen ranges. Kept when they log out; saved in their file for after a restart. */
     private final Map<UUID, Set<RangeType>> shown = new HashMap<>();
@@ -167,10 +167,13 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
     private void drawAll() {
         for (Player player : Bukkit.getOnlinePlayers()) {
             Set<RangeType> types = shown.get(player.getUniqueId());
-            if (types == null || types.isEmpty()) {
+            if (types == null) {
                 continue;
             }
             PlayerPrefs p = prefs.get(player.getUniqueId(), settings);
+            if (p.picks.types(types, player.getWorld().getName()).isEmpty()) {
+                continue;
+            }
             int since = sinceDraw.getOrDefault(player.getUniqueId(), Integer.MAX_VALUE / 2) + 10;
             if (since < p.refresh) {
                 sinceDraw.put(player.getUniqueId(), since);
@@ -273,6 +276,15 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
             menu.open(player);
             return true;
         }
+        if (arg.equals("this") || arg.equals("hide") || arg.equals("unhide")) {
+            String said = pick(player, mine, arg);
+            if (said.startsWith("&c")) {
+                LogicText.send(player, PREFIX, said.replace("/range", "/" + label));
+            } else {
+                tell(player, mine, said.replace("/range", "/" + label));
+            }
+            return true;
+        }
         if (arg.equals("only") || arg.equals("back") || arg.equals("save") || arg.equals("use") || arg.equals("next")) {
             String said = quick(player, types, mine, arg, args.length > 1 ? args[1] : null);
             if (said.startsWith("&c")) {
@@ -282,12 +294,13 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
             }
             return true;
         }
+        boolean anyOn = !types.isEmpty() || mine.picks.count(false) > 0;
         if (arg.isEmpty() || arg.equals("all") || arg.equals("off")) {
             keepBefore(player, types);
         }
 
         if (arg.isEmpty() || arg.equals("all")) {
-            if (!types.isEmpty() && arg.isEmpty()) {
+            if (anyOn && arg.isEmpty()) {
                 types.clear();
                 tell(player, mine, "&7Outlines &coff&7.");
                 Effects.click(player, false, mine);
@@ -332,6 +345,7 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
             types.remove(type);
             ownSpots.remove(player.getUniqueId());
         }
+        mine.picks.clearOnly(); // the player wants to see a range again, not just the picked blocks
         if (types.contains(type)) {
             types.remove(type);
             rememberRanges(player, mine, types);
@@ -406,7 +420,54 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
         return said;
     }
 
+    /**
+     * /range this, hide and unhide (1.9.0): only the range of the block the player looks at (also if that range is off),
+     * hide it, or every block again. Returns what to tell the player; "&c..." if it didn't work.
+     */
+    String pick(Player player, PlayerPrefs mine, String what) {
+        String world = player.getWorld().getName();
+        String said;
+        boolean on = true;
+        if (what.equals("unhide")) {
+            if (!mine.picks.clear()) {
+                return "&cNo blocks are picked or hidden. Look at one and type &f/range this &cor &f/range hide&c.";
+            }
+            said = "&7Every block's range is back.";
+        } else {
+            Set<RangeType> kinds = EnumSet.noneOf(RangeType.class);
+            for (RangeType t : RangeType.values()) {
+                if (Picks.isBlock(t)) {
+                    kinds.add(t);
+                }
+            }
+            org.bukkit.Location eye = player.getEyeLocation();
+            org.bukkit.util.Vector look = eye.getDirection();
+            RangeDrawer.Source s = Picks.lookedAt(drawer.findSources(player.getWorld(), eye, false, kinds, -1),
+                    eye.getX(), eye.getY(), eye.getZ(), look.getX(), look.getY(), look.getZ());
+            if (s == null) {
+                return "&cLook at a beacon, conduit, spawner, sculk or trial block (up to " + (int) Picks.REACH
+                        + " blocks away) and type &f/range " + what + "&c again.";
+            }
+            boolean hide = what.equals("hide");
+            on = mine.picks.toggle(Picks.key(s, world), hide);
+            String name = s.type.label + " (" + Picks.range(s) + " blocks)";
+            if (hide) {
+                said = on ? "&7Hidden: &a" + name + "&7. &f/range unhide &7brings it back." : "&7Shown again: &a" + name + "&7.";
+            } else if (on) {
+                int n = mine.picks.count(false);
+                said = "&7Only this block: &a" + name + (n > 1 ? "&7, " + n + " picked" : "") + "&7. &f/range unhide &7shows every block again.";
+            } else {
+                said = "&7Not picked anymore: &a" + name + "&7.";
+            }
+        }
+        prefs.save(player.getUniqueId(), mine, settings);
+        sinceDraw.remove(player.getUniqueId());
+        Effects.click(player, on, mine);
+        return said;
+    }
+
     private void keepBefore(Player player, Set<RangeType> types) {
+        prefs.get(player.getUniqueId(), settings).picks.clearOnly(); // whole ranges again, not just the picked blocks
         Set<RangeType> copy = EnumSet.noneOf(RangeType.class);
         copy.addAll(types);
         before.put(player.getUniqueId(), copy);
@@ -448,6 +509,7 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
         if (type != null || words[0].equals("all") || words[0].equals("off")) {
             boolean on = type != null ? !types.contains(type) : words[0].equals("all");
             if (type != null) {
+                mine.picks.clearOnly();
                 if (on) {
                     types.add(type);
                 } else {
@@ -463,6 +525,11 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
             rememberRanges(player, mine, types);
             sinceDraw.remove(player.getUniqueId());
             Effects.click(player, on, mine);
+        } else if (words[0].equals("this") || words[0].equals("hide") || words[0].equals("unhide")) {
+            String said = pick(player, mine, words[0]);
+            if (said.startsWith("&c")) {
+                LogicText.send(player, PREFIX, said);
+            }
         } else if (words[0].equals("set")) {
             mine.set(words[1], words[2], settings.limits);
             prefs.save(player.getUniqueId(), mine, settings);
@@ -536,6 +603,8 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
         LogicText.send(sender, " &f/" + label + " only <type> &7- just that one, &f/" + label + " back &7- what you had on before");
         LogicText.send(sender, " &f/" + label + " save 1 &7/ &f/" + label + " use 1 &7/ &f/" + label + " next &7- save up to "
                 + PlayerPrefs.SETS + " sets of ranges and switch between them");
+        LogicText.send(sender, " &f/" + label + " this &7- only the range of the block you look at, &f/" + label + " hide &7- hide that one, &f/"
+                + label + " unhide &7- every block again");
         LogicText.send(sender, " &f/" + label + " list &7- what you have on");
         LogicText.send(sender, " &f/" + label + " settings &7- your own colors, particles, summary and sounds (clickable)");
         LogicText.send(sender, " &f/" + label + " set <setting> <value> &7- e.g. &f/" + label + " set color.beacon #FF8800&7, &f/"
@@ -551,6 +620,10 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
         for (RangeType type : RangeType.values()) {
             String hex = String.format("#%06X", type.color.asRGB());
             LogicText.send(player, (types.contains(type) ? "&a" : "&8") + " - " + type.id + " &7" + type.label + " &8(" + hex + ")");
+        }
+        Picks picks = prefs.get(player.getUniqueId(), settings).picks;
+        if (!picks.isEmpty()) {
+            LogicText.send(player, "&7Picked blocks: &a" + picks.count(false) + " &7shown alone, &a" + picks.count(true) + " &7hidden.");
         }
     }
 

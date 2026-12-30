@@ -133,7 +133,9 @@ public final class RangeConfig {
             new Setting(PAGE_EXTRAS, "custom.shape", "customShape", Kind.CHOICE, 0, 0, 0, CUSTOM_SHAPES),
             new Setting(PAGE_EXTRAS, "custom.height", "customHeight", Kind.INT, 0, 384, 1),
             new Setting(PAGE_EXTRAS, "custom.middle", "customMiddle", Kind.CHOICE, 0, 0, 0, CUSTOM_MIDDLES),
-            new Setting(PAGE_EXTRAS, "custom.follow", "customFollow", Kind.BOOL, 0, 0, 0)));
+            new Setting(PAGE_EXTRAS, "custom.follow", "customFollow", Kind.BOOL, 0, 0, 0),
+            new Setting(PAGE_EXTRAS, "pick.distance", "pickDistance", Kind.INT, 8, 128, 8),
+            new Setting(PAGE_EXTRAS, "pick.box", "pickBox", Kind.BOOL, 0, 0, 0)));
 
     // ---- Look (defaults = how Range Sight looked before these settings existed)
     public String style = "lines";
@@ -199,6 +201,10 @@ public final class RangeConfig {
     public String customMiddle = "block";
     /** The range moves along with the player instead of staying on its spot. */
     public boolean customFollow = false;
+    /** How far away a block can be to pick it by looking at it, in blocks (1.9.0). */
+    public int pickDistance = 64;
+    /** Draws a box around the blocks that are shown alone, so you can see which ones they are. */
+    public boolean pickBox = true;
 
     /** Automatic test only (CI): config/rangesight-selftest.txt exists (or old "selfTest": true). Never saved. */
     public boolean selfTest;
@@ -226,6 +232,11 @@ public final class RangeConfig {
         SPOT_KEYS.put(RangeType.MOB_SPAWN, "spots");
         SPOT_KEYS.put(RangeType.CUSTOM, "customSpots");
     }
+
+    /** The blocks picked by looking at them in each world (1.9.0). */
+    private final Map<String, BlockPicks> picks = new LinkedHashMap<>();
+    /** Only while a block is being picked: look for every kind, also the ones that are switched off. */
+    boolean findEverything;
 
     /** The world the player is in right now, or null. */
     private String world;
@@ -308,7 +319,29 @@ public final class RangeConfig {
         return !enabled.isEmpty();
     }
 
+    /** The blocks picked in this world. */
+    public BlockPicks picks() {
+        return world == null ? new BlockPicks() : picks.computeIfAbsent(world, w -> new BlockPicks());
+    }
+
+    /** Has to be looked for: switched on, or one of its blocks is picked. */
+    boolean finds(RangeType type) {
+        return isEnabled(type) || findEverything && BlockPicks.isBlock(type) || picks().needs(type);
+    }
+
+    /** Anything to look for at all. */
+    boolean findsAny() {
+        return anyEnabled() || findEverything || picks().count(false) > 0;
+    }
+
+    /** Every block's range again, also the hidden ones. */
+    public void clearPicks() {
+        picks().clear();
+        save();
+    }
+
     public void setEnabled(RangeType type, boolean on) {
+        picks().clearOnly(); // the player wants to see a range again, not just the picked blocks
         if (spots.containsKey(type) && on != isEnabled(type)) {
             spots.get(type).remove(world); // switched off: forget the spot; switched on: the next look picks a new one
         }
@@ -371,6 +404,7 @@ public final class RangeConfig {
     }
 
     private void change(Set<RangeType> to) {
+        picks().clearOnly();
         Set<RangeType> target = copy(to);
         if (target.equals(enabled)) {
             return;
@@ -393,6 +427,7 @@ public final class RangeConfig {
     }
 
     public void setAll(boolean on) {
+        picks().clearOnly();
         if (enabled.size() != (on ? RangeType.values().length : 0)) {
             before = copy(enabled);
         }
@@ -859,6 +894,22 @@ public final class RangeConfig {
                     }
                 }
             }
+            JsonElement blocks = root.get("picked");
+            if (blocks != null && blocks.isJsonObject()) {
+                for (Map.Entry<String, JsonElement> e : blocks.getAsJsonObject().entrySet()) {
+                    BlockPicks in = new BlockPicks();
+                    if (!e.getValue().isJsonArray()) {
+                        bad("picked." + e.getKey(), e.getValue().toString(), "no picked blocks");
+                        continue;
+                    }
+                    for (JsonElement pick : e.getValue().getAsJsonArray()) {
+                        if (!pick.isJsonPrimitive() || !in.load(pick.getAsString())) {
+                            bad("picked." + e.getKey(), pick.toString(), "not picked");
+                        }
+                    }
+                    picks.put(e.getKey(), in);
+                }
+            }
             // A file from before presets: name the preset its colors match (or "custom").
             if (find(root, "colors.preset") == null) {
                 colorPreset = matchingPreset();
@@ -957,6 +1008,17 @@ public final class RangeConfig {
             saved.add(in);
         }
         root.add("sets", saved);
+        JsonObject blocks = new JsonObject();
+        for (Map.Entry<String, BlockPicks> e : picks.entrySet()) {
+            com.google.gson.JsonArray in = new com.google.gson.JsonArray();
+            for (String pick : e.getValue().save()) {
+                in.add(new JsonPrimitive(pick));
+            }
+            if (!e.getValue().isEmpty()) {
+                blocks.add(e.getKey(), in);
+            }
+        }
+        root.add("picked", blocks);
         for (Map.Entry<RangeType, String> key : SPOT_KEYS.entrySet()) {
             JsonObject picked = new JsonObject();
             for (Map.Entry<String, MobSpot> e : spots.get(key.getKey()).entrySet()) {

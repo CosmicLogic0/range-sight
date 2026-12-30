@@ -19,10 +19,10 @@ final class KeyNames {
     private KeyNames() {
     }
 
-    /** Minecraft's name for a numpad key given as its GLFW number (320-329 = numpad 0-9, 330 = numpad ., 331 = numpad /, 332 = numpad *, 333 = numpad -, 334 = numpad +). */
+    /** Minecraft's name for a numpad key given as its GLFW number (320-329 = numpad 0-9, 330 = numpad ., 331 = numpad /, 332 = numpad *, 333 = numpad -, 334 = numpad +, 335 = numpad Enter). */
     static String name(int glfw) {
         return KEYBOARD + "keypad." + (glfw == 330 ? "decimal" : glfw == 331 ? "divide" : glfw == 332 ? "multiply"
-                : glfw == 333 ? "subtract" : glfw == 334 ? "add" : String.valueOf(glfw - 320));
+                : glfw == 333 ? "subtract" : glfw == 334 ? "add" : glfw == 335 ? "enter" : String.valueOf(glfw - 320));
     }
 
     private static InputConstants.Key key(int glfw) {
@@ -101,6 +101,9 @@ final class KeyNames {
         }
         if (mapping.equals(RangeType.KEY_NEXT_SET)) {
             return RangeType.KEY_NEXT_SET_DEFAULT;
+        }
+        if (mapping.equals(RangeType.KEY_PICK)) {
+            return RangeType.KEY_PICK_DEFAULT;
         }
         for (RangeType type : RangeType.values()) {
             if (type.keyName().equals(mapping)) {

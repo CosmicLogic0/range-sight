@@ -220,6 +220,23 @@ final class SelfTest {
             nearestOk &= n <= 1;
         }
 
+        // 1.9.0: only the real beacon, picked by looking down at it from above; then hidden.
+        RangeDrawer.Source looked = Picks.lookedAt(drawer.findSources(world, new Location(world, x, y, z), false, null, -1),
+                x + 0.5, y + 6, z + 0.5, 0, -1, 0);
+        Picks picks = new Picks();
+        boolean pickOk = looked != null && looked.type == RangeType.BEACON && Picks.range(looked) == 50
+                && picks.toggle(Picks.key(looked, world.getName()), false)
+                && Picks.key(looked, world.getName()).startsWith("beacon " + x + " " + y + " " + z + " ")
+                && drawer.findSources(world, new Location(world, x, y, z), false, null, 0, picks).size() == 1;
+        if (pickOk) {
+            picks.toggle(Picks.key(looked, world.getName()), true);
+            picks.forgetBroken(world);
+            pickOk = !picks.isEmpty();
+            for (RangeDrawer.Source source : drawer.findSources(world, new Location(world, x, y, z), false, null, 0, picks)) {
+                pickOk &= source.type != RangeType.BEACON || source.cx != x + 0.5 || source.cz != z + 0.5;
+            }
+        }
+
         int[] chunks = RangeDrawer.spawnChunks(world);
         log.info("Self-test on Minecraft " + LogicVersion.current() + ": expected " + expected + ", found " + found
                 + ", spawn chunks " + (chunks == null ? "none" : Arrays.toString(chunks)));
@@ -232,6 +249,9 @@ final class SelfTest {
             placed.get(i).setType(Material.AIR, false);
         }
 
+        picks.forgetBroken(world); // the picked beacon is gone now
+        pickOk &= picks.isEmpty();
+
         List<String> missing = new ArrayList<>(expected);
         for (String f : found) {
             missing.remove(f);
@@ -241,13 +261,13 @@ final class SelfTest {
             extra.remove(e);
         }
         boolean spawnOk = LogicVersion.current().isAtLeast(1, 21, 9) ? chunks == null : chunks != null;
-        if (missing.isEmpty() && extra.isEmpty() && spawnOk && nearestOk) {
+        if (missing.isEmpty() && extra.isEmpty() && spawnOk && nearestOk && pickOk) {
             log.info("Range Sight self-test PASS");
             PrefsSelfTest.run(drawer, log);
             return true;
         }
         log.severe("Range Sight self-test FAIL: missing " + missing + ", unexpected " + extra + ", spawn chunks ok " + spawnOk
-                + ", nearest of each ok " + nearestOk + " " + one);
+                + ", only one block ok " + pickOk + " (" + looked + "), nearest of each ok " + nearestOk + " " + one);
         return false;
     }
 

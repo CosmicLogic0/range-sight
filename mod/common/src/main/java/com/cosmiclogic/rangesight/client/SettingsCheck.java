@@ -62,6 +62,9 @@ public final class SettingsCheck {
         /** Switches to the next saved set like its key does. */
         void pressNextSet();
 
+        /** The key for one block's range, while looking from the player's eyes at this spot. */
+        void pick(double x, double y, double z, boolean hide);
+
         /** Opens the settings screen on a page. */
         void openSettings(String page);
 
@@ -550,6 +553,68 @@ public final class SettingsCheck {
             check(p, p.pressSettingsButton("rangesight.quick.settings.tip"), "the quick menu has no Settings button");
         });
         add(3, p -> check(p, "ranges".equals(p.settingsPage()), "the quick menu did not open the settings"));
+        // 1.9.0: one block's range: only that one, also with its range off, a box around it, hide it, and all of them back.
+        add(2, p -> {
+            RangeConfig c = p.config();
+            c.resetToDefaults();
+            c.set(set("behavior.maxOutlines"), "256");
+            c.setAll(true);
+            c.clearPicks();
+            List<RangeShape> all = p.rescan();
+            int before = spawners(all);
+            RangeShape first = nearestSpawner(all);
+            check(p, first != null && before >= 3, "no spawners to pick (" + before + ")");
+            savedA = p.messages();
+            p.pick(first.a, first.b, first.c, false);
+            check(p, p.messages() == savedA + 1, "no message for a picked block");
+            List<RangeShape> one = p.rescan();
+            check(p, spawners(one) == 1 && beaconColor(one) == 0 && mobSpheres(one) == 0 && nearestSpawner(one).a == first.a
+                    && nearestSpawner(one).c == first.c, "only this block shows " + one.size() + " outlines, " + spawners(one) + " spawners");
+            int boxed = one.size();
+            c.set(set("pick.box"), "false");
+            check(p, p.rescan().size() == boxed - 1, "the box around a picked block can't be switched off");
+            c.set(set("pick.box"), "true");
+            c.set(set("hud.enabled"), "true");
+            int withPick = texts(p.hudOps());
+            RangeShape beacon = null;
+            for (RangeShape s : all) {
+                beacon = beacon == null && s.type == RangeType.BEACON ? s : beacon;
+            }
+            double[] at = BlockPicks.block(beacon);
+            p.pick(at[0], at[1], at[2], false);
+            check(p, spawners(p.rescan()) == 1 && beaconColor(p.rescan()) != 0, "a second picked block was not added");
+            p.pick(at[0], at[1], at[2], false);
+            check(p, beaconColor(p.rescan()) == 0, "picking a block again did not take it away");
+            p.pick(first.a, first.b, first.c, false);
+            check(p, spawners(p.rescan()) == before && c.picks().isEmpty(), "taking the last pick away did not bring every range back");
+            check(p, texts(p.hudOps()) == withPick - 1, "the HUD does not say that only picked blocks are shown");
+            // a block whose range is off, and too far to pick
+            c.setAll(false);
+            p.pick(first.a, first.b, first.c, false);
+            check(p, spawners(p.rescan()) == 1 && !c.isEnabled(RangeType.SPAWNER), "a block whose range is off can't be picked");
+            c.setEnabled(RangeType.BEACON, true);
+            check(p, spawners(p.rescan()) == 0 && beaconColor(p.rescan()) != 0, "switching a range on did not end the pick");
+            // hidden
+            c.setAll(true);
+            p.pick(first.a, first.b, first.c, true);
+            one = p.rescan();
+            check(p, spawners(one) == before - 1 && beaconColor(one) != 0, "the hidden block is still drawn");
+            RangeConfig again = new RangeConfig(c.dir());
+            again.load();
+            again.enterWorld(c.world());
+            check(p, again.picks().count(true) == 1 && again.picks().count(false) == 0, "a hidden block was not saved");
+            p.openSettings(SettingsRows.QUICK);
+        });
+        add(2, p -> {
+            check(p, p.pressSettingsButton("rangesight.quick.picks.tip"), "the quick menu has no button to show every block");
+            check(p, p.config().picks().isEmpty(), "the quick menu did not bring the hidden block back");
+            savedA = p.messages();
+            savedB = p.hints();
+            p.pick(0, -100000, 0, false);
+            check(p, p.messages() == savedA && p.hints() == savedB + 1, "nothing to pick: no tip");
+            p.config().resetToDefaults();
+            p.config().hintShown = true;
+        });
         // Every settings page opens; the Reset button (pressed twice) resets.
         for (final String page : SettingsRows.PAGES) {
             add(10, p -> p.openSettings(page));
@@ -568,7 +633,7 @@ public final class SettingsCheck {
             check(p, p.config().isAllDefault(), "the Reset button did not reset");
             p.closeScreen();
             p.log("live settings: colors, presets, opacity, ring, lines/particles, particle types, spacing, limit, HUD,"
-                    + " scan speed, outline limit, nearest of each, messages, sounds, tip, quick menu, saved sets, settings pages, Reset OK");
+                    + " scan speed, outline limit, nearest of each, messages, sounds, tip, quick menu, saved sets, picked blocks, settings pages, Reset OK");
         });
     }
 
@@ -644,6 +709,15 @@ public final class SettingsCheck {
             }
         }
         return n;
+    }
+
+    private static RangeShape nearestSpawner(List<RangeShape> shapes) {
+        for (RangeShape s : shapes) {
+            if (s.type == RangeType.SPAWNER && s.kind == RangeShape.Kind.SPHERE) {
+                return s;
+            }
+        }
+        return null;
     }
 
     private static int beaconColor(List<RangeShape> shapes) {

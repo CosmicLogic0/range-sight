@@ -56,6 +56,9 @@ Outlines use long-distance particles of every type and size, so a 50-block beaco
 ### 🧭 Quick menu and saved sets
 `/range menu` opens a chest menu with a button for every range: click to switch it, right-click to show **only** that one. Save up to four sets of ranges, like one for your farm and one for your base, and switch between them with a click or `/range next`. `/range back` brings back what you had on before.
 
+### 🎯 Just this one
+A base full of spawners and sensors gets busy. Look at one block, up to 64 blocks away and even through walls, and type `/range this` to see only its range. Do it on more blocks to compare them, `/range hide` one that's in the way, and `/range unhide` to get everything back.
+
 ### 🎨 Every player picks their own look
 `/range settings` opens a clickable menu in chat. Each player can pick a color preset (**Default**, **Color-blind friendly** or **High contrast**) or their own color for each range, the particle type (dust, end rod, flame, happy villager or crit), its size, the spacing, how often outlines refresh, ring or full shapes, how many of each range to show (like only the nearest spawner), and an action-bar summary. Messages, compact mode and click sounds can be switched on or off. Choices are saved per player, and the ranges they had on come back after a restart.
 
@@ -81,6 +84,9 @@ Range blocks near each player are looked up every few seconds, not every tick, a
 | **/range back** | The ranges you had on before |
 | **/range save 1**, **/range use 1** | Saves the ranges that are on as a set (1 to 4), or shows that set |
 | **/range next** | The next saved set |
+| **/range this** | Only the range of the block you look at |
+| **/range hide** | Hides the range of the block you look at |
+| **/range unhide** | Every block's range again |
 | **/range list** | Shows every range type, its color and whether it's on |
 | **/range settings** | Your own settings, as a clickable menu in chat |
 | **/range set &lt;setting&gt; &lt;value&gt;** | Changes one of your settings (like `/range set preset colorblind`) |
