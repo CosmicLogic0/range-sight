@@ -83,7 +83,7 @@ final class Features {
         c.slice().player(mc.player.getY());
         c.slimes().tick(mc.getSingleplayerServer() == null ? null : (Long) mc.getSingleplayerServer().overworld().getSeed(),
                 mc.level.dimension() == net.minecraft.world.level.Level.OVERWORLD, mc.player.getX(), mc.player.getY(), mc.player.getZ(),
-                com.cosmiclogic.rangesight.RangeMath.compare(RangeScanner.MC_VERSION, new int[]{1, 18, 0}) >= 0 ? -64 : 0);
+                com.cosmiclogic.rangesight.RangeMath.compare(RangeClient.mcVersion(), new int[]{1, 18, 0}) >= 0 ? -64 : 0);
         boolean rescan = c.preview().dropBuilt(world);
         if (c.previewEnabled) {
             for (InteractionHand hand : InteractionHand.values()) {
