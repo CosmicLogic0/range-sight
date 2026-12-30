@@ -361,7 +361,13 @@ public final class SettingsCheck {
         // Spacing and the particle limit change how many points an outline gets.
         add(1, p -> {
             RangeConfig c = p.config();
-            List<RangeShape> shapes = p.rescan();
+            // only the beacon: a village next to it can have so many outlines that both reach the limit
+            List<RangeShape> shapes = new java.util.ArrayList<RangeShape>(p.rescan());
+            for (java.util.Iterator<RangeShape> it = shapes.iterator(); it.hasNext(); ) {
+                if (it.next().type != RangeType.BEACON) {
+                    it.remove();
+                }
+            }
             c.set(set("particles.spacing"), "0.5");
             c.set(set("particles.max"), "5000");
             int dense = ParticlePoints.make(shapes, c, 64, (x, y, z, argb) -> { });
