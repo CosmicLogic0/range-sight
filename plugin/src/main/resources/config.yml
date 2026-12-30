@@ -24,6 +24,8 @@ colors:
   village: '#7CE03C'
   # Mob spawning distances. Added in 1.6.0.
   mobspawn: '#FF7AC8'
+  # Each player's own range (/range custom). Added in 1.7.0.
+  custom: '#C8FF00'
 
 # What players can change for themselves with /range settings (1.2.0). Each player's choices are saved in
 # plugins/RangeSight/players/<uuid>.yml. Values over these limits are refused (and lowered after /range reload).
@@ -38,6 +40,8 @@ players:
   min-spacing: 0.5
   # Fastest redraw, in ticks (10-100; 20 = once a second).
   min-refresh-ticks: 20
+  # Biggest range players may make with /range custom, in blocks (1-256). Added in 1.7.0.
+  max-radius: 256
   # Allow "full" shapes (whole spheres instead of the ring at the player's height). More particles.
   full-shapes: true
   # Allow players to turn on the click sound.
@@ -52,6 +56,9 @@ players:
     shape: ring
     # Only the closest this many of each range (0 = all). Added in 1.3.0.
     nearest: 0
+    # A player's own range (/range custom): blocks from the middle to the edge, and sphere, circle or cube. Added in 1.7.0.
+    radius: 16
+    area: sphere
     # The ranges a player had on come back after a server restart. Added in 1.4.0.
     remember: true
     actionbar: false

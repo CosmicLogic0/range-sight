@@ -11,7 +11,7 @@ import com.cosmiclogic.rangesight.SectionArea;
  */
 public final class RangeShape {
 
-    public enum Kind { BOX, COLUMN, SPHERE, AREA }
+    public enum Kind { BOX, COLUMN, SPHERE, AREA, CIRCLE }
 
     private static final int RING_SEGMENTS = 48;
 
@@ -88,6 +88,19 @@ public final class RangeShape {
         return new RangeShape(type, Kind.SPHERE, s.done(), color, cx, cy, cz, radius, cy - radius, cy + radius);
     }
 
+    /** A flat circle on the ground (1.7.0): a..d = the square around it. */
+    public static RangeShape circle(RangeType type, int color, double cx, double y, double cz, double radius) {
+        int n = Math.max(RING_SEGMENTS, Math.min(360, (int) Math.ceil(radius * 3)));
+        Segments s = new Segments(n);
+        ring(s, cx, y, cz, radius, n);
+        return new RangeShape(type, Kind.CIRCLE, s.done(), color, cx - radius, cz - radius, cx + radius, cz + radius, y, y);
+    }
+
+    /** How far the outline goes from its middle (0 if that doesn't matter for deciding what is too far away to draw). */
+    public double reach() {
+        return kind == Kind.SPHERE ? d : kind == Kind.CIRCLE ? (c - a) / 2 : 0;
+    }
+
     /** Squared distance from a point to the middle of the shape (for picking the nearest ones). */
     public double distanceSq(double x, double y, double z) {
         if (kind == Kind.AREA) {
@@ -139,12 +152,15 @@ public final class RangeShape {
     }
 
     static void horizontalRing(Segments s, double cx, double y, double cz, double r) {
-        if (r <= 0) {
-            return;
+        if (r > 0) {
+            ring(s, cx, y, cz, r, RING_SEGMENTS);
         }
-        for (int i = 0; i < RING_SEGMENTS; i++) {
-            double t1 = 2 * Math.PI * i / RING_SEGMENTS;
-            double t2 = 2 * Math.PI * (i + 1) / RING_SEGMENTS;
+    }
+
+    private static void ring(Segments s, double cx, double y, double cz, double r, int n) {
+        for (int i = 0; i < n; i++) {
+            double t1 = 2 * Math.PI * i / n;
+            double t2 = 2 * Math.PI * (i + 1) / n;
             s.add(cx + Math.cos(t1) * r, y, cz + Math.sin(t1) * r, cx + Math.cos(t2) * r, y, cz + Math.sin(t2) * r);
         }
     }

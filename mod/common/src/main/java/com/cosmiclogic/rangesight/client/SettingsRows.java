@@ -11,7 +11,7 @@ import java.util.function.Supplier;
 
 /**
  * What the settings screen shows, without any screen code, so every Minecraft version (each with its own button
- * classes, 1.12.2 to 26.3) builds the same screen. Five pages (Ranges, Colors, Look, HUD, Behavior) chosen with tabs
+ * classes, 1.12.2 to 26.3) builds the same screen. Six pages (Ranges, Colors, Look, HUD, Behavior, Extras) chosen with tabs
  * at the top; Preview, Reset to defaults and Done at the bottom. Coordinates are relative to the screen's center
  * and the top of the page's content.
  *
@@ -20,7 +20,7 @@ import java.util.function.Supplier;
 public final class SettingsRows {
 
     public static final int ROW = 22;
-    public static final String[] PAGES = {"ranges", "colors", "look", "hud", "behavior"};
+    public static final String[] PAGES = {"ranges", "colors", "look", "hud", "behavior", "extras"};
 
     /** Button, or a text box (for #RRGGBB colors). */
     public enum Kind { BUTTON, FIELD }
@@ -99,7 +99,7 @@ public final class SettingsRows {
         // tabs (row -1)
         for (int i = 0; i < PAGES.length; i++) {
             final String p = PAGES[i];
-            out.add(new Spec(Kind.BUTTON, -205 + i * 83, -1, 79, () -> (p.equals(page) ? "> " : "") + h.tr(id + ".page." + p)
+            out.add(new Spec(Kind.BUTTON, -205 + i * 69, -1, 65, () -> (p.equals(page) ? "> " : "") + h.tr(id + ".page." + p)
                     + (p.equals(page) ? " <" : ""), () -> -1, id + ".page." + p + ".tip", () -> h.showPage(p), null, !p.equals(page)));
         }
         switch (page) {
@@ -119,6 +119,9 @@ public final class SettingsRows {
                 colorField(out, c, RangeConfig.setting("colors.messages"), 5, 0, h);
                 colorField(out, c, RangeConfig.setting("colors.messageOn"), 5, 1, h);
                 colorField(out, c, RangeConfig.setting("colors.messageOff"), 6, 0, h);
+                break;
+            case "extras":
+                generic(out, c, RangeConfig.PAGE_EXTRAS, h);
                 break;
             default:
                 ranges(out, c, mc, h);
@@ -219,6 +222,16 @@ public final class SettingsRows {
             if (s.kind == RangeConfig.Kind.BOOL) {
                 out.add(new Spec(Kind.BUTTON, col, row, 200, () -> h.tr(s.labelKey(), value(c, s, h)),
                         () -> Boolean.parseBoolean(c.get(s)) ? -1 : 0xA0A0A0, tip, () -> c.step(s, 1), null, true));
+            } else if (s.kind == RangeConfig.Kind.INT && s.step == 1 && s.max > 100) { // many values: type it
+                out.add(new Spec(Kind.BUTTON, col, row, 150, () -> h.tr(s.labelKey(), value(c, s, h)), () -> -1, tip,
+                        () -> c.step(s, 1), null, true));
+                out.add(new Spec(Kind.FIELD, col + 152, row, 48, () -> c.get(s), () -> -1, tip, null, text -> {
+                    boolean ok = c.set(s, text);
+                    if (ok) {
+                        c.save();
+                    }
+                    return ok;
+                }, true));
             } else {
                 out.add(new Spec(Kind.BUTTON, col, row, 20, () -> "-", () -> -1, tip, () -> c.step(s, -1), null, true));
                 out.add(new Spec(Kind.BUTTON, col + 22, row, 156, () -> h.tr(s.labelKey(), value(c, s, h)), () -> -1, tip,

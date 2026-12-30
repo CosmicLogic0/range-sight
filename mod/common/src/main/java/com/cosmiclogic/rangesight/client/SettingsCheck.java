@@ -254,6 +254,36 @@ public final class SettingsCheck {
             check(p, found.isEmpty() && "a".equals(again.spot().dimension), "the mob spawning spot moved to another dimension");
             p.log("mob spawning spot OK (" + p.config().spot() + ")");
         });
+        // 1.7.0: the player's own range: around the block they stand on, in the chosen size and shape, kept after a restart.
+        add(1, p -> {
+            RangeConfig c = p.config();
+            RangeShape s = own(p.rescan());
+            check(p, s != null && s.kind == RangeShape.Kind.SPHERE && s.d == 16, "your own range is not a 16-block sphere");
+            check(p, p.stats().inside(RangeType.CUSTOM) && p.stats().count(RangeType.CUSTOM) == 1 && p.stats().nearest(RangeType.CUSTOM) < 2,
+                    "your own range is not around the player");
+            c.set(set("custom.radius"), "40");
+            c.set(set("custom.shape"), "circle");
+            s = own(p.rescan());
+            check(p, s != null && s.kind == RangeShape.Kind.CIRCLE && s.c - s.a == 80 && s.segments.length > 0 && p.stats().inside(RangeType.CUSTOM),
+                    "your own range is not a 40-block circle");
+            c.set(set("custom.shape"), "cube");
+            s = own(p.rescan());
+            check(p, s != null && s.kind == RangeShape.Kind.COLUMN && s.c - s.a == 80 && s.maxY - s.minY == 80, "your own range is not a 40-block cube");
+            p.pressKey(RangeType.CUSTOM);
+            check(p, own(p.rescan()) == null && c.spot(RangeType.CUSTOM) == null, "your own range still shown while off");
+            p.pressKey(RangeType.CUSTOM);
+            check(p, own(p.rescan()) != null, "your own range did not come back on");
+            Path dir = p.testDir();
+            write(dir, "{\"customSpots\":{\"world/A\":\"8.5 70 8.5 a\"},\"types\":{\"custom\":{\"enabled\":true}}}");
+            RangeConfig again = new RangeConfig(dir);
+            again.load();
+            again.enterWorld("world/A");
+            List<RangeShape> found = new ArrayList<>();
+            MobSpot.add(again, "a", 500, 90, 500, found);
+            check(p, found.size() == 1 && found.get(0).a == 8.5, "your own range did not stay on its spot after a restart");
+            c.resetToDefaults();
+            p.log("your own range OK (" + c.spot(RangeType.CUSTOM) + ")");
+        });
         // Colors: preset and #RRGGBB reach the outlines.
         add(1, p -> {
             p.config().applyPreset("colorblind");
@@ -521,6 +551,15 @@ public final class SettingsCheck {
             }
         }
         return true;
+    }
+
+    private static RangeShape own(List<RangeShape> shapes) {
+        for (RangeShape s : shapes) {
+            if (s.type == RangeType.CUSTOM) {
+                return s;
+            }
+        }
+        return null;
     }
 
     private static int mobSpheres(List<RangeShape> shapes) {

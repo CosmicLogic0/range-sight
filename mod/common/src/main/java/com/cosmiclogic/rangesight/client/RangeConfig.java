@@ -72,6 +72,7 @@ public final class RangeConfig {
     public static final String PAGE_HUD = "hud";
     public static final String PAGE_BEHAVIOR = "behavior";
     public static final String PAGE_COLORS = "colors";
+    public static final String PAGE_EXTRAS = "extras";
 
     /** "Auto" for an optional color (follow the range's own color). */
     public static final int AUTO = 0;
@@ -79,6 +80,7 @@ public final class RangeConfig {
     public static final String[] STYLES = {"lines", "particles", "both"};
     public static final String[] PARTICLE_TYPES = {"dust", "end_rod", "flame", "happy_villager", "crit"};
     public static final String[] CORNERS = {"top_left", "top_right", "bottom_left", "bottom_right"};
+    public static final String[] CUSTOM_SHAPES = {"sphere", "circle", "cube"};
     public static final String[] PRESETS = {"default", "colorblind", "high_contrast", "custom"};
 
     /** Every setting except the per-range on/off and colors (those live under "types"). */
@@ -124,7 +126,10 @@ public final class RangeConfig {
             new Setting(PAGE_BEHAVIOR, "behavior.messages", "messages", Kind.BOOL, 0, 0, 0),
             new Setting(PAGE_BEHAVIOR, "behavior.firstJoinTip", "tip", Kind.BOOL, 0, 0, 0),
             new Setting(PAGE_BEHAVIOR, "sound.enabled", "sounds", Kind.BOOL, 0, 0, 0),
-            new Setting(PAGE_BEHAVIOR, "sound.volume", "soundVolume", Kind.INT, 0, 100, 10)));
+            new Setting(PAGE_BEHAVIOR, "sound.volume", "soundVolume", Kind.INT, 0, 100, 10),
+            // Extras
+            new Setting(PAGE_EXTRAS, "custom.radius", "customRadius", Kind.INT, 1, 256, 1),
+            new Setting(PAGE_EXTRAS, "custom.shape", "customShape", Kind.CHOICE, 0, 0, 0, CUSTOM_SHAPES)));
 
     // ---- Look (defaults = how Range Sight looked before these settings existed)
     public String style = "lines";
@@ -180,6 +185,10 @@ public final class RangeConfig {
     public boolean tip = true;
     public boolean sounds = false;
     public int soundVolume = 100;
+    // ---- Extras
+    /** The player's own range (1.7.0): blocks from the spot to the edge, and what it looks like. */
+    public int customRadius = 16;
+    public String customShape = "sphere";
 
     /** Automatic test only (CI): config/rangesight-selftest.txt exists (or old "selfTest": true). Never saved. */
     public boolean selfTest;
@@ -198,8 +207,16 @@ public final class RangeConfig {
     static final int MAX_WORLDS = 200;
     /** Which ranges were on in each world, last visited at the end. */
     private final Map<String, Set<RangeType>> worlds = new LinkedHashMap<>();
-    /** The spot of the mob spawning range in each world, while that range is on there (1.6.0). */
-    private final Map<String, MobSpot> spots = new LinkedHashMap<>();
+    /** The spots of the mob spawning range (1.6.0) and the player's own range (1.7.0) in each world, while they are on there. */
+    private final Map<RangeType, Map<String, MobSpot>> spots = new EnumMap<>(RangeType.class);
+    /** The ranges drawn around a spot, and where their spots are in the file. */
+    private static final Map<RangeType, String> SPOT_KEYS = new EnumMap<>(RangeType.class);
+
+    static {
+        SPOT_KEYS.put(RangeType.MOB_SPAWN, "spots");
+        SPOT_KEYS.put(RangeType.CUSTOM, "customSpots");
+    }
+
     /** The world the player is in right now, or null. */
     private String world;
 
@@ -207,6 +224,9 @@ public final class RangeConfig {
         this.file = configDir.resolve(RangeSight.MOD_ID + ".json");
         for (RangeType type : RangeType.values()) {
             colors.put(type, type.defaultColor);
+        }
+        for (RangeType type : SPOT_KEYS.keySet()) {
+            spots.put(type, new LinkedHashMap<>());
         }
         if (defaults == null) {
             Map<String, String> d = new LinkedHashMap<>();
@@ -271,8 +291,8 @@ public final class RangeConfig {
     }
 
     public void setEnabled(RangeType type, boolean on) {
-        if (type == RangeType.MOB_SPAWN && on != isEnabled(type)) {
-            spots.remove(world); // switched off: forget the spot; switched on: the next look picks a new one
+        if (spots.containsKey(type) && on != isEnabled(type)) {
+            spots.get(type).remove(world); // switched off: forget the spot; switched on: the next look picks a new one
         }
         if (on) {
             enabled.add(type);
@@ -283,8 +303,10 @@ public final class RangeConfig {
     }
 
     public void setAll(boolean on) {
-        if (on != isEnabled(RangeType.MOB_SPAWN)) {
-            spots.remove(world);
+        for (RangeType type : spots.keySet()) {
+            if (on != isEnabled(type)) {
+                spots.get(type).remove(world);
+            }
         }
         enabled.clear();
         if (on) {
@@ -295,18 +317,24 @@ public final class RangeConfig {
 
     /** The spot of the mob spawning range in this world, or null if none was picked. */
     public MobSpot spot() {
-        return spots.get(world);
+        return spot(RangeType.MOB_SPAWN);
     }
 
-    /** Picks the spot of the mob spawning range in this world (kept until the range is switched off). */
-    public void setSpot(MobSpot spot) {
+    /** The spot this range is drawn around in this world, or null. */
+    public MobSpot spot(RangeType type) {
+        return spots.get(type).get(world);
+    }
+
+    /** Picks the spot this range is drawn around in this world (kept until the range is switched off). */
+    public void setSpot(RangeType type, MobSpot spot) {
         if (world == null) {
             return;
         }
-        spots.remove(world); // to the end
-        spots.put(world, spot);
-        while (spots.size() > MAX_WORLDS) {
-            spots.remove(spots.keySet().iterator().next());
+        Map<String, MobSpot> all = spots.get(type);
+        all.remove(world); // to the end
+        all.put(world, spot);
+        while (all.size() > MAX_WORLDS) {
+            all.remove(all.keySet().iterator().next());
         }
         save();
     }
@@ -346,7 +374,7 @@ public final class RangeConfig {
 
     /** Colors the settings screen steps through: every type's default, then a few extra easy-to-see ones. */
     static final int[] PALETTE = {
-            0xFF55FFFF, 0xFF3C8CFF, 0xFFFF5050, 0xFFFF9933, 0xFF1ED9C8, 0xFFFFE14D, 0xFFB06CFF, 0xFF7CE03C, 0xFFFF7AC8,
+            0xFF55FFFF, 0xFF3C8CFF, 0xFFFF5050, 0xFFFF9933, 0xFF1ED9C8, 0xFFFFE14D, 0xFFB06CFF, 0xFF7CE03C, 0xFFFF7AC8, 0xFFC8FF00,
             0xFFFFFFFF, 0xFFFF55FF, 0xFF55FF55, 0xFF8888FF, 0xFFAA0000};
 
     /** Steps the type's color to the next one in {@link #PALETTE} (a custom color goes back to the first). */
@@ -381,9 +409,9 @@ public final class RangeConfig {
             }
             case "colorblind":
                 // Okabe-Ito palette: told apart with every common kind of color blindness.
-                return new int[]{0xFF56B4E9, 0xFF0072B2, 0xFFD55E00, 0xFFE69F00, 0xFF009E73, 0xFFF0E442, 0xFFCC79A7, 0xFFDDDDDD, 0xFF999999};
+                return new int[]{0xFF56B4E9, 0xFF0072B2, 0xFFD55E00, 0xFFE69F00, 0xFF009E73, 0xFFF0E442, 0xFFCC79A7, 0xFFDDDDDD, 0xFF999999, 0xFFFFFFFF};
             case "high_contrast":
-                return new int[]{0xFF00FFFF, 0xFFFFFFFF, 0xFFFF0000, 0xFFFF8000, 0xFF00FF00, 0xFFFFFF00, 0xFFFF00FF, 0xFF4060FF, 0xFFFF9EC8};
+                return new int[]{0xFF00FFFF, 0xFFFFFFFF, 0xFFFF0000, 0xFFFF8000, 0xFF00FF00, 0xFFFFFF00, 0xFFFF00FF, 0xFF4060FF, 0xFFFF9EC8, 0xFFB0FFB0};
             default:
                 return null;
         }
@@ -704,14 +732,17 @@ public final class RangeConfig {
                     worlds.put(e.getKey(), on);
                 }
             }
-            JsonElement picked = root.get("spots");
-            if (picked != null && picked.isJsonObject()) {
+            for (Map.Entry<RangeType, String> key : SPOT_KEYS.entrySet()) {
+                JsonElement picked = root.get(key.getValue());
+                if (picked == null || !picked.isJsonObject()) {
+                    continue;
+                }
                 for (Map.Entry<String, JsonElement> e : picked.getAsJsonObject().entrySet()) {
                     MobSpot spot = e.getValue().isJsonPrimitive() ? MobSpot.parse(e.getValue().getAsString()) : null;
                     if (spot == null) {
-                        bad("spots." + e.getKey(), e.getValue().toString(), "where you stand");
+                        bad(key.getValue() + "." + e.getKey(), e.getValue().toString(), "where you stand");
                     } else {
-                        spots.put(e.getKey(), spot);
+                        spots.get(key.getKey()).put(e.getKey(), spot);
                     }
                 }
             }
@@ -802,11 +833,13 @@ public final class RangeConfig {
             places.add(e.getKey(), on);
         }
         root.add("worlds", places);
-        JsonObject picked = new JsonObject();
-        for (Map.Entry<String, MobSpot> e : spots.entrySet()) {
-            picked.addProperty(e.getKey(), e.getValue().toString());
+        for (Map.Entry<RangeType, String> key : SPOT_KEYS.entrySet()) {
+            JsonObject picked = new JsonObject();
+            for (Map.Entry<String, MobSpot> e : spots.get(key.getKey()).entrySet()) {
+                picked.addProperty(e.getKey(), e.getValue().toString());
+            }
+            root.add(key.getValue(), picked);
         }
-        root.add("spots", picked);
         try {
             Files.createDirectories(file.getParent());
             Files.write(file, GSON.toJson(root).getBytes(StandardCharsets.UTF_8));

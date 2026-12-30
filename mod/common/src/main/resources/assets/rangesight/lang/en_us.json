@@ -44,7 +44,7 @@
   "rangesight.settings.width.tip": "How thick the outlines are (1 to 5).",
   "rangesight.settings.distance": "Search distance: %s chunks",
   "rangesight.settings.distance.tip": "How far around you Range Sight looks for beacons, spawners and so on. Lower is lighter on slow computers.",
-  "rangesight.settings.keys": "Keys: numpad 0-8 and * switch ranges, numpad 9 the HUD, numpad . opens this screen. Change them in Options > Controls.",
+  "rangesight.settings.keys": "Keys: numpad 0-8, * and / switch ranges, numpad 9 the HUD, numpad . opens this screen. Change them in Options > Controls.",
   "key.rangesight.hud": "Show or hide the Range Sight HUD",
   "rangesight.bad_values": "Range Sight: some settings in config/rangesight.json had values that don't work (%s). Those use their default for now; fix them in the Range Sight settings.",
   "rangesight.hud.title": "Range Sight",
@@ -160,5 +160,17 @@
   "rangesight.choice.default": "Default",
   "rangesight.choice.colorblind": "Color-blind friendly",
   "rangesight.choice.high_contrast": "High contrast",
-  "rangesight.choice.custom": "Custom"
+  "rangesight.choice.custom": "Custom",
+  "key.rangesight.custom": "Toggle your own range around this spot",
+  "rangesight.type.custom": "Your own range",
+  "rangesight.help.custom": "A range of any size around the block you stand on when you switch this on. Pick its size and shape on the Extras page.",
+  "rangesight.page.extras": "Extras",
+  "rangesight.page.extras.tip": "Your own range: how big it is and what shape it has.",
+  "rangesight.setting.custom.radius": "Own range: %s blocks",
+  "rangesight.setting.custom.radius.tip": "Blocks from the middle to the edge of your own range (1 to 256). Type a number in the box.",
+  "rangesight.setting.custom.shape": "Own range: %s",
+  "rangesight.setting.custom.shape.tip": "A sphere, a flat circle at the height you stood at, or a cube.",
+  "rangesight.choice.sphere": "Sphere",
+  "rangesight.choice.circle": "Flat circle",
+  "rangesight.choice.cube": "Cube"
 }

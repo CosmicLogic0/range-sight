@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * Turns outlines into evenly spaced particle points (when the look is "particles" or "both").
- * Nearest outlines first (the huge mob spawning spheres last); stops at the particle budget so big bases can't lag the game.
+ * Nearest outlines first (the huge mob spawning spheres and the player's own range last); stops at the particle budget so big bases can't lag the game.
  */
 public final class ParticlePoints {
 
@@ -27,7 +27,7 @@ public final class ParticlePoints {
         List<RangeShape> order = new ArrayList<>();
         List<RangeShape> last = new ArrayList<>();
         for (RangeShape shape : shapes) {
-            (shape.type == RangeType.MOB_SPAWN ? last : order).add(shape);
+            (shape.type == RangeType.MOB_SPAWN || shape.type == RangeType.CUSTOM ? last : order).add(shape);
         }
         order.addAll(last);
         for (RangeShape shape : order) {

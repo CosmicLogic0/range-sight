@@ -173,7 +173,7 @@ final class ClientSelfTest {
             boolean beacon = has(shapes, RangeType.BEACON, 101);
             boolean noSpawnChunks = true;
             for (RangeShape s : shapes) {
-                if (s.type == RangeType.SPAWN_CHUNKS || s.type == RangeType.VILLAGE || s.type == RangeType.MOB_SPAWN) {
+                if (s.type == RangeType.SPAWN_CHUNKS || s.type == RangeType.VILLAGE || s.type == RangeType.MOB_SPAWN || s.type == RangeType.CUSTOM) {
                     noSpawnChunks = false;
                 }
             }
@@ -182,7 +182,7 @@ final class ClientSelfTest {
             }
             if (!beacon || !noSpawnChunks) {
                 fail(mc, "Nether: " + (beacon ? "" : "beacon range not found; ")
-                        + (noSpawnChunks ? "" : "spawn chunks, the village or the mob spawning spot shown outside the Overworld; ") + shapes.size() + " outlines");
+                        + (noSpawnChunks ? "" : "spawn chunks, the village or a picked spot shown outside the Overworld; ") + shapes.size() + " outlines");
                 return;
             }
             RangeSight.LOG.info("Range Sight client self-test: Nether OK ({} outlines, no spawn chunks), going back", shapes.size());

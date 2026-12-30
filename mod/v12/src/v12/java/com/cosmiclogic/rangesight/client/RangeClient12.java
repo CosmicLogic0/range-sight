@@ -145,6 +145,7 @@ public final class RangeClient12 {
             case 328: return 72;  // numpad 8
             case 329: return 73;  // numpad 9
             case 330: return 83;  // numpad . (decimal)
+            case 331: return 181; // numpad /
             case 332: return 55;  // numpad *
             default: return 0;
         }

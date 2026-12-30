@@ -33,6 +33,8 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
     private final Map<UUID, Set<RangeType>> shown = new HashMap<>();
     /** Where each player switched on the mob spawning distances (1.6.0). */
     private final Map<UUID, Spot> spots = new HashMap<>();
+    /** Where each player put their own range (1.7.0). */
+    private final Map<UUID, Spot> ownSpots = new HashMap<>();
     private RangeDrawer drawer;
     private PluginSettings settings = new PluginSettings();
     private PrefsStore prefs;
@@ -97,6 +99,7 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
     public void onDisable() {
         shown.clear();
         spots.clear();
+        ownSpots.clear();
     }
 
     /** The player's ranges; the first time since the server started, the ones they had on before. */
@@ -107,6 +110,9 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
             on.addAll(p.shown);
             if (p.spot != null) {
                 spots.put(x, p.spot);
+            }
+            if (p.customSpot != null) {
+                ownSpots.put(x, p.customSpot);
             }
             return on;
         });
@@ -122,6 +128,13 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
             spots.put(id, new Spot(player.getWorld().getName(), at.getX(), at.getY(), at.getZ()));
         }
         p.spot = spots.get(id);
+        if (!types.contains(RangeType.CUSTOM)) {
+            ownSpots.remove(id);
+        } else if (!ownSpots.containsKey(id)) {
+            org.bukkit.Location at = player.getLocation();
+            ownSpots.put(id, Spot.block(player.getWorld().getName(), at.getX(), at.getY(), at.getZ()));
+        }
+        p.customSpot = ownSpots.get(id);
         p.remember(types);
         prefs.save(id, p, settings);
     }
@@ -153,13 +166,14 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
                 continue;
             }
             sinceDraw.put(player.getUniqueId(), 0);
-            if (types.contains(RangeType.MOB_SPAWN) && !spots.containsKey(player.getUniqueId())) {
+            if (types.contains(RangeType.MOB_SPAWN) && !spots.containsKey(player.getUniqueId())
+                    || types.contains(RangeType.CUSTOM) && !ownSpots.containsKey(player.getUniqueId())) {
                 rememberRanges(player, p, types); // the saved spot was missing or bad
             }
             Spot spot = spots.get(player.getUniqueId());
-            drawer.draw(player, types, p, spot);
+            drawer.draw(player, types, p, spot, ownSpots.get(player.getUniqueId()));
             if (p.actionbar) {
-                String line = drawer.summary(player, types, p, spot);
+                String line = drawer.summary(player, types, p, spot, ownSpots.get(player.getUniqueId()));
                 if (line != null && !Effects.actionBar(player, line) && !warnedActionBar) {
                     warnedActionBar = true;
                     getLogger().warning("This server can't show text above the hotbar; the Range Sight summary is off here.");
@@ -274,6 +288,18 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
             LogicText.send(player, PREFIX, "&cUnknown range &f" + arg + "&c. Try &f/" + label + " help&c.");
             return true;
         }
+        if (type == RangeType.CUSTOM && args.length > 1) { // "/range custom 40 cube": size (and shape), around where you stand now
+            String why = mine.set("radius", args[1], settings.limits);
+            if (why == null && args.length > 2) {
+                why = mine.set("area", args[2], settings.limits);
+            }
+            if (why != null) {
+                LogicText.send(player, PREFIX, "&cYour own range: " + why + ".");
+                return true;
+            }
+            types.remove(type);
+            ownSpots.remove(player.getUniqueId());
+        }
         if (types.contains(type)) {
             types.remove(type);
             rememberRanges(player, mine, types);
@@ -376,6 +402,14 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
             for (String k : keys) {
                 if (k.startsWith(args[1].toLowerCase())) {
                     out.add(k);
+                }
+            }
+            return out;
+        }
+        if (args.length > 1 && args.length < 4 && args[0].equalsIgnoreCase(RangeType.CUSTOM.id)) {
+            for (String option : args.length == 2 ? new String[]{"8", "16", "32", "64", "128"} : PlayerPrefs.AREAS) {
+                if (option.startsWith(args[args.length - 1].toLowerCase())) {
+                    out.add(option);
                 }
             }
             return out;

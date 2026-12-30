@@ -36,7 +36,7 @@ public final class RangeRenderer {
         ringSegments = 0;
         double ringY = py + 0.05;
         for (RangeShape shape : shapes) {
-            double reach = shape.kind == RangeShape.Kind.SPHERE ? shape.d : 0;
+            double reach = shape.reach();
             if (shape.kind != RangeShape.Kind.COLUMN
                     && shape.distanceSq(px, py, pz) > (maxDistance + reach) * (maxDistance + reach)) {
                 continue;

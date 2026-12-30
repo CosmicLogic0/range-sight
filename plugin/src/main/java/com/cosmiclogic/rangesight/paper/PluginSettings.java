@@ -40,6 +40,7 @@ final class PluginSettings {
         l.maxSize = number(config, "players.max-size", 2, 0.5, 4, s.problems);
         l.minSpacing = number(config, "players.min-spacing", 0.5, 0.25, 4, s.problems);
         l.minRefresh = (int) number(config, "players.min-refresh-ticks", 20, 10, 100, s.problems);
+        l.maxRadius = (int) number(config, "players.max-radius", 256, 1, 256, s.problems);
         if (config.isList("players.particles")) {
             List<String> allowed = new ArrayList<>();
             for (String p : config.getStringList("players.particles")) {

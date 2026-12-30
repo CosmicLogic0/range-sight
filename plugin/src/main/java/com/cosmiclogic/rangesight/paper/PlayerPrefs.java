@@ -42,6 +42,7 @@ final class PlayerPrefs {
     static final String[] PRESETS = {"default", "colorblind", "high_contrast", "custom"};
     static final String[] PARTICLES = {"dust", "end_rod", "flame", "happy_villager", "crit"};
     static final String[] SHAPES = {"ring", "full"};
+    static final String[] AREAS = {"sphere", "circle", "cube"};
 
     static final List<Setting> SETTINGS = Collections.unmodifiableList(Arrays.asList(
             new Setting("preset", Kind.CHOICE, 0, 0, 0, "color set: default, colorblind (Okabe-Ito), high_contrast, custom", PRESETS),
@@ -51,6 +52,8 @@ final class PlayerPrefs {
             new Setting("refresh", Kind.INT, 10, 100, 10, "redraw every this many ticks (20 = 1 second); particles fade in about a second"),
             new Setting("shape", Kind.CHOICE, 0, 0, 0, "ring = only where the range meets your height, full = whole spheres", SHAPES),
             new Setting("nearest", Kind.INT, 0, 20, 1, "only the closest this many of each range, like 1 = the nearest beacon and the nearest spawner (0 = all)"),
+            new Setting("radius", Kind.INT, 1, 256, 1, "size of your own range (/range custom), in blocks from the middle to the edge"),
+            new Setting("area", Kind.CHOICE, 0, 0, 0, "shape of your own range: sphere, circle (flat) or cube", AREAS),
             new Setting("remember", Kind.BOOL, 0, 0, 0, "bring your ranges back after a server restart"),
             new Setting("actionbar", Kind.BOOL, 0, 0, 0, "a summary of nearby ranges above your hotbar"),
             new Setting("compact", Kind.BOOL, 0, 0, 0, "shorter summary: only counts"),
@@ -65,6 +68,8 @@ final class PlayerPrefs {
         double maxSize = 2;
         double minSpacing = 0.5;
         int minRefresh = 20;
+        /** Biggest range players may make themselves (1.7.0). */
+        int maxRadius = 256;
         boolean fullShapes = true;
         boolean sounds = true;
         /** Defaults for players who haven't changed anything (also checked against the limits). */
@@ -80,12 +85,17 @@ final class PlayerPrefs {
     String shape = "ring";
     /** Only the nearest this many of each range; 0 = all (1.3.0). */
     int nearest = 0;
+    /** The player's own range (1.7.0). */
+    int radius = 16;
+    String area = "sphere";
     /** Ranges that were on come back after a restart (1.4.0). */
     boolean remember = true;
     /** The ranges that were on, saved in the player's file while {@link #remember} is on. */
     final java.util.Set<RangeType> shown = java.util.EnumSet.noneOf(RangeType.class);
     /** The spot of the mob spawning distances, saved while they are on and {@link #remember} is on (1.6.0). */
     Spot spot;
+    /** The spot of the player's own range, saved the same way (1.7.0). */
+    Spot customSpot;
     boolean actionbar = false;
     boolean compact = false;
     boolean messages = true;
@@ -133,6 +143,8 @@ final class PlayerPrefs {
             case "refresh": return String.valueOf(refresh);
             case "shape": return shape;
             case "nearest": return String.valueOf(nearest);
+            case "radius": return String.valueOf(radius);
+            case "area": return area;
             case "remember": return String.valueOf(remember);
             case "actionbar": return String.valueOf(actionbar);
             case "compact": return String.valueOf(compact);
@@ -216,6 +228,8 @@ final class PlayerPrefs {
             case "refresh": refresh = (int) Math.round((Double) value); break;
             case "shape": shape = (String) value; break;
             case "nearest": nearest = (int) Math.round((Double) value); break;
+            case "radius": radius = (int) Math.round((Double) value); break;
+            case "area": area = (String) value; break;
             case "remember":
                 remember = (Boolean) value;
                 if (!remember) {
@@ -242,6 +256,8 @@ final class PlayerPrefs {
                 return (Double) value >= limits.minSpacing ? null : "the server owner allows at least " + trim(limits.minSpacing);
             case "refresh":
                 return (Double) value >= limits.minRefresh ? null : "the server owner allows at least " + limits.minRefresh;
+            case "radius":
+                return (Double) value <= limits.maxRadius ? null : "the server owner allows up to " + limits.maxRadius;
             case "shape":
                 return limits.fullShapes || !"full".equals(value) ? null : "the server owner turned off full shapes";
             case "sounds":
@@ -294,6 +310,9 @@ final class PlayerPrefs {
                     options.add(s.kind == Kind.INT ? String.valueOf((int) Math.round(v)) : trim(v));
                 }
         }
+        if (s.key.equals("radius")) { // 256 clicks would be too many: stop at every 8th (and at 1)
+            options.removeIf(o -> !o.equals("1") && !o.equals(now) && Integer.parseInt(o) % 8 != 0);
+        }
         int i = options.indexOf(now);
         for (int tries = 0; tries < options.size(); tries++) {
             i = Math.floorMod(i + direction, options.size());
@@ -309,8 +328,10 @@ final class PlayerPrefs {
         java.util.Set<RangeType> on = java.util.EnumSet.noneOf(RangeType.class);
         on.addAll(shown);
         Spot at = spot;
+        Spot own = customSpot;
         copyFrom(serverDefaults);
         spot = at;
+        customSpot = own;
         remember(on);
     }
 
@@ -350,10 +371,13 @@ final class PlayerPrefs {
         refresh = o.refresh;
         shape = o.shape;
         nearest = o.nearest;
+        radius = o.radius;
+        area = o.area;
         remember = o.remember;
         shown.clear();
         shown.addAll(o.shown);
         spot = o.spot;
+        customSpot = o.customSpot;
         actionbar = o.actionbar;
         compact = o.compact;
         messages = o.messages;
@@ -379,6 +403,9 @@ final class PlayerPrefs {
             out.put("shown", on.toString());
             if (spot != null && shown.contains(RangeType.MOB_SPAWN)) {
                 out.put("spot", spot.toString());
+            }
+            if (customSpot != null && shown.contains(RangeType.CUSTOM)) {
+                out.put("custom-spot", customSpot.toString());
             }
         }
         return out;
@@ -415,6 +442,11 @@ final class PlayerPrefs {
         spot = at == null ? null : Spot.parse(at);
         if (at != null && spot == null) {
             problems.add("spot: '" + at + "' is not a place");
+        }
+        String own = saved.get("custom-spot");
+        customSpot = own == null ? null : Spot.parse(own);
+        if (own != null && customSpot == null) {
+            problems.add("custom-spot: '" + own + "' is not a place");
         }
         shown.clear();
         String on = saved.get("shown");
@@ -455,10 +487,10 @@ final class PlayerPrefs {
         int[] c;
         switch (preset) {
             case "colorblind":
-                c = new int[]{0x56B4E9, 0x0072B2, 0xD55E00, 0xE69F00, 0x009E73, 0xF0E442, 0xCC79A7, 0xDDDDDD, 0x999999};
+                c = new int[]{0x56B4E9, 0x0072B2, 0xD55E00, 0xE69F00, 0x009E73, 0xF0E442, 0xCC79A7, 0xDDDDDD, 0x999999, 0xFFFFFF};
                 break;
             case "high_contrast":
-                c = new int[]{0x00FFFF, 0xFFFFFF, 0xFF0000, 0xFF8000, 0x00FF00, 0xFFFF00, 0xFF00FF, 0x4060FF, 0xFF9EC8};
+                c = new int[]{0x00FFFF, 0xFFFFFF, 0xFF0000, 0xFF8000, 0x00FF00, 0xFFFF00, 0xFF00FF, 0x4060FF, 0xFF9EC8, 0xB0FFB0};
                 break;
             case "default":
                 c = new int[RangeType.values().length];

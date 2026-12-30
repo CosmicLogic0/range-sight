@@ -4,7 +4,7 @@
 
 Is the spawner close enough to activate? Does the beacon reach your base? Will the sculk sensor hear you? Minecraft never shows you, so you guess, walk, count blocks and guess again. **Range Sight draws every invisible range right in your world.**
 
-🆕 **New since 1.2.0:** mob spawning distances around a spot you pick, village areas, a "nearest only" limit, and your ranges are remembered for every world and server.
+🆕 **New since 1.2.0:** your own range in any size, mob spawning distances around a spot you pick, village areas, a "nearest only" limit, and your ranges are remembered for every world and server.
 
 ---
 
@@ -47,10 +47,13 @@ See exactly what Minecraft counts as a village: the 16-block sections with a cla
 ### 🧟 Mob spawning distances
 Stand on a spot, like where you'll AFK, and press **Numpad \***. You see how mobs behave around you there: none spawn within 24 blocks, they may disappear past 32, and monsters always disappear past 128 (mobs with a name tag stay). The outlines stay on that spot while you walk away and build your farm.
 
+### 📏 Your own range
+Building something round, or keeping a farm 128 blocks away? Press **Numpad /** to draw a range of any size (1 to 256 blocks) around the block you stand on. Pick a sphere, a flat circle for round builds, or a cube on the **Extras** page. It stays there while you build.
+
 ![Every range, its own color and key](https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/ranges.png)
 
 ### ⚙️ Make it yours
-Press **Numpad .** (or click **Config** in the mod list) to open the settings. Five pages: **Ranges, Colors, Look, HUD and Behavior**. Every change shows right away, and **Preview** hides the screen for a few seconds so you can see the result in your world. Hover any button to see what it does. Works on every version, 1.12.2 to 26.4.1.
+Press **Numpad .** (or click **Config** in the mod list) to open the settings. Six pages: **Ranges, Colors, Look, HUD, Behavior and Extras**. Every change shows right away, and **Preview** hides the screen for a few seconds so you can see the result in your world. Hover any button to see what it does. Works on every version, 1.12.2 to 26.4.1.
 
 ![The Range Sight settings screen](https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/gallery/mod-settings.jpg)
 
@@ -93,6 +96,7 @@ Every world and server remembers which ranges you had on there (you can turn tha
 | **Numpad 7** | Trial spawner and vault ranges on / off |
 | **Numpad 8** | Village area on / off |
 | **Numpad \*** | Mob spawning distances around the spot you stand on, on / off |
+| **Numpad /** | Your own range around the spot you stand on, on / off |
 | **Numpad 0** | Every range on / off |
 | **Numpad 9** | HUD panel on / off |
 | **Numpad .** | Open the settings screen |

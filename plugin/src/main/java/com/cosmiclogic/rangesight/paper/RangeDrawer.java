@@ -54,7 +54,7 @@ final class RangeDrawer {
     static final int MAX_POINTS = 2500;
 
     /** Draws the player's chosen ranges in their own style (1.2.0). Returns how many particles were sent. */
-    int draw(Player player, Set<RangeType> types, PlayerPrefs prefs, Spot spot) {
+    int draw(Player player, Set<RangeType> types, PlayerPrefs prefs, Spot spot, Spot own) {
         Location eye = player.getLocation();
         double y = eye.getY() + 0.15;
         World world = player.getWorld();
@@ -67,6 +67,9 @@ final class RangeDrawer {
                 pen.square(chunks[0] * 16, chunks[1] * 16, (chunks[2] + 1) * 16, (chunks[3] + 1) * 16, y,
                         prefs.color(RangeType.SPAWN_CHUNKS));
             }
+        }
+        if (types.contains(RangeType.CUSTOM)) {
+            drawSources(pen, ownSource(own, prefs, world.getName()), types, prefs, y);
         }
         if (types.contains(RangeType.MOB_SPAWN)) { // last: the biggest circles must not use up the particle limit
             drawSources(pen, spotSources(spot, world.getName()), types, prefs, y);
@@ -83,6 +86,29 @@ final class RangeDrawer {
             random.dark = true;
             out.add(random);
             out.add(Source.sphere(RangeType.MOB_SPAWN, spot.x, spot.y, spot.z, RangeMath.MOB_DESPAWN_INSTANT, null));
+        }
+        return out;
+    }
+
+    /** The player's own range around their spot (1.7.0); nothing if it was picked in another world. */
+    static List<Source> ownSource(Spot spot, PlayerPrefs prefs, String world) {
+        List<Source> out = new ArrayList<>();
+        if (spot != null && spot.world.equals(world)) {
+            int r = prefs.radius;
+            Source s;
+            switch (prefs.area) {
+                case "circle":
+                    s = Source.sphere(RangeType.CUSTOM, spot.x, spot.y, spot.z, r, null);
+                    s.kind = Kind.CIRCLE;
+                    break;
+                case "cube":
+                    s = Source.square(RangeType.CUSTOM, spot.x - r, spot.z - r, spot.x + r, spot.z + r, spot.y - r);
+                    s.maxY = spot.y + r;
+                    break;
+                default:
+                    s = Source.sphere(RangeType.CUSTOM, spot.x, spot.y, spot.z, r, null);
+            }
+            out.add(s);
         }
         return out;
     }
@@ -109,12 +135,18 @@ final class RangeDrawer {
             int color = s.dark ? darker(prefs.color(s.type)) : prefs.color(s.type);
             switch (s.kind) {
                 case SQUARE:
-                    if (y >= s.minY) {
+                    if (y >= s.minY && y <= s.maxY) {
                         pen.square(s.x1, s.z1, s.x2, s.z2, y, color);
                     }
                     if (full) {
                         pen.square(s.x1, s.z1, s.x2, s.z2, s.minY, color);
+                        if (s.maxY < Double.MAX_VALUE) {
+                            pen.square(s.x1, s.z1, s.x2, s.z2, s.maxY, color);
+                        }
                     }
+                    break;
+                case CIRCLE:
+                    pen.circle(s.cx, s.cy + 0.15, s.cz, s.radius, color);
                     break;
                 case SPHERE:
                     double r = RangeMath.sliceRadius(s.radius, y - s.cy);
@@ -144,7 +176,7 @@ final class RangeDrawer {
     }
 
     /** The action-bar summary: count per type, a check mark when the player is inside one. Null before the first scan. */
-    String summary(Player player, Set<RangeType> types, PlayerPrefs prefs, Spot spot) {
+    String summary(Player player, Set<RangeType> types, PlayerPrefs prefs, Spot spot, Spot own) {
         Scan scan = scans.get(player.getUniqueId());
         if (scan == null) {
             return null;
@@ -174,6 +206,11 @@ final class RangeDrawer {
                 List<Source> spheres = spotSources(spot, player.getWorld().getName());
                 count = spheres.isEmpty() ? 0 : 1;
                 inside = !spheres.isEmpty() && spheres.get(0).contains(at);
+            }
+            if (t == RangeType.CUSTOM) {
+                List<Source> mine = ownSource(own, prefs, player.getWorld().getName());
+                count = mine.size();
+                inside = !mine.isEmpty() && mine.get(0).contains(at);
             }
             if (sb.length() > 0) {
                 sb.append("§7  ");
@@ -529,7 +566,7 @@ final class RangeDrawer {
         }
     }
 
-    enum Kind { SQUARE, SPHERE, BOX, AREA }
+    enum Kind { SQUARE, SPHERE, BOX, AREA, CIRCLE }
 
     static final class Source {
         RangeType type;
@@ -557,6 +594,7 @@ final class RangeDrawer {
             s.x2 = x2;
             s.z2 = z2;
             s.minY = minY;
+            s.maxY = Double.MAX_VALUE;
             s.cx = (x1 + x2) / 2;
             s.cy = minY;
             s.cz = (z1 + z2) / 2;
@@ -611,10 +649,11 @@ final class RangeDrawer {
                 return area.contains(at.getX(), at.getY(), at.getZ());
             }
             if (kind == Kind.SQUARE) {
-                return at.getX() >= x1 && at.getX() <= x2 && at.getZ() >= z1 && at.getZ() <= z2 && at.getY() >= minY;
+                return at.getX() >= x1 && at.getX() <= x2 && at.getZ() >= z1 && at.getZ() <= z2 && at.getY() >= minY
+                        && at.getY() <= maxY;
             }
             double dx = at.getX() - cx;
-            double dy = at.getY() - cy;
+            double dy = kind == Kind.CIRCLE ? 0 : at.getY() - cy;
             double dz = at.getZ() - cz;
             return dx * dx + dy * dy + dz * dz <= radius * radius;
         }

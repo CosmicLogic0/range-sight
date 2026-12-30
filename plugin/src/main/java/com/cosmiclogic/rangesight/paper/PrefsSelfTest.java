@@ -192,6 +192,31 @@ final class PrefsSelfTest {
         Spot back = store.load(id, server).spot;
         check(back != null && back.toString().equals(spot.toString()), "the mob spawning spot did not come back: " + back);
         store.save(id, server.playerDefaults.copy(), server);
+        // 1.7.0: the player's own range: size, shape, only in its world, the owner's limit, and it comes back from the file.
+        PlayerPrefs own = server.playerDefaults.copy();
+        Spot mine = Spot.block("some world", -10.2, 64, 5.9);
+        check(mine.toString().equals("-10.5 64.0 5.5 some world"), "own range is not on the block: " + mine);
+        own.set("radius", "40", all);
+        org.bukkit.World anywhere = Bukkit.getWorlds().get(0);
+        for (String area : PlayerPrefs.AREAS) {
+            own.set("area", area, all);
+            List<RangeDrawer.Source> one = RangeDrawer.ownSource(mine, own, "some world");
+            check(one.size() == 1 && count(one, types, own) > 100, "own range (" + area + ") is not drawn");
+            check(one.get(0).contains(new org.bukkit.Location(anywhere, 29, 64, 5)) && !one.get(0).contains(new org.bukkit.Location(anywhere, 30, 64, 5)),
+                    "own range (" + area + ") is not 40 blocks");
+            check(one.get(0).contains(new org.bukkit.Location(anywhere, -10, 110, 5)) == area.equals("circle"), "own range (" + area + ") has the wrong height");
+        }
+        check(RangeDrawer.ownSource(mine, own, "world").isEmpty() && RangeDrawer.ownSource(null, own, "world").isEmpty(), "own range shown in another world");
+        tight.maxRadius = 32;
+        check(own.set("radius", "33", tight) != null && own.set("radius", "32", tight) == null, "the owner's biggest range was not kept");
+        own.set("remember", "on", all);
+        own.remember(EnumSet.of(RangeType.CUSTOM));
+        own.customSpot = mine;
+        store.save(id, own, server);
+        PlayerPrefs ownBack = store.load(id, server);
+        check(ownBack.customSpot != null && ownBack.customSpot.toString().equals(mine.toString()) && ownBack.radius == 32
+                && ownBack.area.equals("cube"), "own range did not come back: " + ownBack.customSpot);
+        store.save(id, server.playerDefaults.copy(), server);
         // Every particle type exists here.
         for (String type : PlayerPrefs.PARTICLES) {
             check(com.cosmiclogic.logiclib.paper.LogicParticles.hasType(type), "particle " + type + " not found on this server");

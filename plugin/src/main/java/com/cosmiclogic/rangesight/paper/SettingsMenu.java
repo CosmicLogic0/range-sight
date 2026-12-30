@@ -137,6 +137,8 @@ final class SettingsMenu {
             case "spacing": return "Spacing";
             case "refresh": return "Redraw every";
             case "shape": return "Shape";
+            case "radius": return "Your own range";
+            case "area": return "Your own range is a";
             case "remember": return "Remember after restart";
             case "nearest": return "Nearest of each";
             case "actionbar": return "Summary above hotbar";
@@ -156,6 +158,7 @@ final class SettingsMenu {
             case "end_rod": return "End rod";
             case "ring": return "Ring at your height";
             case "full": return "Full shapes";
+            case "circle": return "Flat circle";
             default: return value.isEmpty() ? value : Character.toUpperCase(value.charAt(0)) + value.substring(1);
         }
     }

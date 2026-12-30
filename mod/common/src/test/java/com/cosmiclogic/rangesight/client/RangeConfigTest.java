@@ -201,7 +201,7 @@ class RangeConfigTest {
         java.util.List<RangeShape> out = new java.util.ArrayList<>();
         String nether = "ResourceKey[minecraft:dimension / minecraft:the_nether]";
         MobSpot.add(config, nether, 10.123, 64, -3, out);
-        assertEquals(3, out.size());
+        assertEquals(3, out.size()); // the own range is off
         assertEquals(24, out.get(0).d);
         assertEquals(32, out.get(1).d);
         assertEquals(128, out.get(2).d);
@@ -233,6 +233,30 @@ class RangeConfigTest {
         assertEquals(1, again.spot().x);
         again.setAll(false);
         assertEquals(null, again.spot());
+    }
+
+    @Test
+    void theOwnRangeHasItsOwnSpotSizeAndShape() {
+        RangeConfig config = load();
+        config.enterWorld("world/A");
+        config.setEnabled(RangeType.CUSTOM, true);
+        java.util.List<RangeShape> out = new java.util.ArrayList<>();
+        MobSpot.add(config, "0", -10.2, 63.99999, 5.9, out);
+        assertEquals(1, out.size());
+        assertEquals("-10.5 64.0 5.5 0", config.spot(RangeType.CUSTOM).toString());
+        assertEquals(16, out.get(0).reach());
+        config.set(RangeConfig.setting("custom.radius"), "100");
+        config.set(RangeConfig.setting("custom.shape"), "circle");
+        out.clear();
+        MobSpot.add(config, "0", 900, 64, 900, out);
+        assertEquals(100, out.get(0).reach());
+        assertEquals(300 * 6, out.get(0).segments.length);
+        assertTrue(RangeStats.of(out, 89, 200, 5.5).inside(RangeType.CUSTOM));
+        assertFalse(RangeStats.of(out, 90, 64, 5.5).inside(RangeType.CUSTOM));
+        assertEquals(0, out.get(0).playerRing(64).length);
+        assertFalse(config.set(RangeConfig.setting("custom.radius"), "257"));
+        config.setEnabled(RangeType.CUSTOM, false);
+        assertEquals(null, config.spot(RangeType.CUSTOM));
     }
 
     @Test

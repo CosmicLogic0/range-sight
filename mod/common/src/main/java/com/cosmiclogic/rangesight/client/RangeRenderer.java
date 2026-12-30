@@ -48,7 +48,7 @@ public final class RangeRenderer {
         ringSegments = 0;
 
         for (RangeShape shape : shapes) {
-            double reach = shape.kind == RangeShape.Kind.SPHERE ? shape.d : 0;
+            double reach = shape.reach();
             if (shape.distanceSq(camera.x, camera.y, camera.z) > (maxDistance + reach) * (maxDistance + reach) && shape.kind != RangeShape.Kind.COLUMN) {
                 continue;
             }

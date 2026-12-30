@@ -13,7 +13,9 @@ public enum RangeType {
     TRIAL("trial", "Trial spawners and vaults", 0xB06CFF, "how close you must be for a trial spawner or vault to wake up (1.21+)"),
     VILLAGE("village", "Villages", 0x7CE03C, "what counts as a village: a raid starts when someone with Bad Omen walks in (1.14+)"),
     MOB_SPAWN("mobspawn", "Mob spawning", 0xFF7AC8,
-            "around the spot you stand on now: no mobs spawn within 24 blocks of you there, they may disappear past 32, and always do past 128");
+            "around the spot you stand on now: no mobs spawn within 24 blocks of you there, they may disappear past 32, and always do past 128"),
+    CUSTOM("custom", "Your own range", 0xC8FF00,
+            "any size, around the block you stand on now: /range custom 40, with set area sphere, circle or cube");
 
     public final String id;
     public final String label;

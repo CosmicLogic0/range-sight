@@ -19,9 +19,9 @@ final class KeyNames {
     private KeyNames() {
     }
 
-    /** Minecraft's name for a numpad key given as its GLFW number (320-329 = numpad 0-9, 330 = numpad ., 332 = numpad *). */
+    /** Minecraft's name for a numpad key given as its GLFW number (320-329 = numpad 0-9, 330 = numpad ., 331 = numpad /, 332 = numpad *). */
     static String name(int glfw) {
-        return KEYBOARD + "keypad." + (glfw == 330 ? "decimal" : glfw == 332 ? "multiply" : String.valueOf(glfw - 320));
+        return KEYBOARD + "keypad." + (glfw == 330 ? "decimal" : glfw == 331 ? "divide" : glfw == 332 ? "multiply" : String.valueOf(glfw - 320));
     }
 
     private static InputConstants.Key key(int glfw) {
