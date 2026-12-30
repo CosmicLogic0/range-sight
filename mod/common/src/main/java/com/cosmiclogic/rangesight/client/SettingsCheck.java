@@ -257,6 +257,9 @@ public final class SettingsCheck {
         // 1.7.0: the player's own range: around the block they stand on, in the chosen size and shape, kept after a restart.
         add(1, p -> {
             RangeConfig c = p.config();
+            p.pressKey(RangeType.CUSTOM);   // off and on again: it was picked when the test began, somewhere else
+            check(p, own(p.rescan()) == null, "your own range still shown while off");
+            p.pressKey(RangeType.CUSTOM);
             RangeShape s = own(p.rescan());
             check(p, s != null && s.kind == RangeShape.Kind.SPHERE && s.d == 16, "your own range is not a 16-block sphere");
             check(p, p.stats().inside(RangeType.CUSTOM) && p.stats().count(RangeType.CUSTOM) == 1 && p.stats().nearest(RangeType.CUSTOM) < 2,
