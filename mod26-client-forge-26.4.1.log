@@ -1,0 +1,1434 @@
+[00:09:49] [main/INFO]: ModLauncher running: args [--username, Offline, --version, 26.4.1-forge-68.0.2, --gameDir, /home/runner/work/range-sight/range-sight/run, --assetsDir, /home/runner/.minecraft/assets, --assetIndex, 36, --uuid, 22689332a7fd41919600b0fe1135ee34, --accessToken, **********, --clientId, , --xuid, , --versionType, release, --quickPlayPath, /home/runner/.minecraft/quickPlay/java/1798589355245.json, --launchTarget, forge_client]
+[00:09:49] [main/INFO]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 25.0.5.1+2-LTS
+[00:09:49] [main/INFO]: ModLauncher 10.2.6 starting: java version 25.0.5.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1021-aws
+[00:09:49] [main/WARN]: Configuration file /home/runner/work/range-sight/range-sight/run/config/fml.toml is not correct. Correcting
+[00:09:49] [main/INFO]: Incorrect key [earlyWindowSkipGLVersions] was corrected from null to []
+[00:09:49] [main/INFO]: Incorrect key [earlyWindowLogHelpMessage] was corrected from null to true
+[00:09:49] [main/INFO]: Incorrect key [earlyWindowSquir] was corrected from null to false
+[00:09:49] [main/INFO]: Incorrect key [earlyWindowShowCPU] was corrected from null to false
+[00:09:49] [main/INFO]: Loading ImmediateWindowProvider fmlearlywindow
+[00:09:49] [main/INFO]: ImmediateWindowProvider fmlearlywindow does not support default, switching to dummyprovider
+[00:09:49] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=jar:file:///home/runner/.minecraft/libraries/org/spongepowered/mixin/0.8.7/mixin-0.8.7.jar!/ Service=ModLauncher Env=CLIENT
+[00:09:50] [main/INFO]: Found mod file mc-runtime-test-26.4.1-lexforge.jar of type MOD with provider {mods folder locator at /home/runner/work/range-sight/range-sight/run/mods}
+[00:09:50] [main/INFO]: Found mod file rangesight-forge-26.4.1-1.3.0.jar of type MOD with provider {mods folder locator at /home/runner/work/range-sight/range-sight/run/mods}
+[00:09:50] [main/INFO]: Found mod file forge-26.4.1-68.0.2-client.jar of type MOD with provider net.minecraftforge.fml.loading.moddiscovery.MinecraftLocator@2c5d601e
+[00:09:50] [main/INFO]: Found mod file forge-26.4.1-68.0.2-universal.jar of type MOD with provider net.minecraftforge.fml.loading.moddiscovery.ClasspathLocator@100f9bbe
+[00:09:50] [main/INFO]: Found mod file javafmllanguage-26.4.1-68.0.1.jar of type LANGPROVIDER with provider net.minecraftforge.fml.loading.moddiscovery.ClasspathLocator@100f9bbe
+[00:09:50] [main/INFO]: Found mod file lowcodelanguage-26.4.1-68.0.1.jar of type LANGPROVIDER with provider net.minecraftforge.fml.loading.moddiscovery.ClasspathLocator@100f9bbe
+[00:09:50] [main/INFO]: Found mod file fmlcore-26.4.1-68.0.1.jar of type LIBRARY with provider net.minecraftforge.fml.loading.moddiscovery.ClasspathLocator@100f9bbe
+[00:09:50] [main/INFO]: Found mod file mclanguage-26.4.1-68.0.1.jar of type LANGPROVIDER with provider net.minecraftforge.fml.loading.moddiscovery.ClasspathLocator@100f9bbe
+[00:09:50] [main/INFO]: Found 2 dependencies adding them to mods collection
+[00:09:50] [main/INFO]: Found mod file mixinextras-forge-0.5.4.jar of type GAMELIBRARY with provider net.minecraftforge.fml.loading.moddiscovery.JarInJarDependencyLocator@79b663b3
+[00:09:50] [main/INFO]: Found mod file /MixinExtras-0.5.4.jar of type GAMELIBRARY with provider net.minecraftforge.fml.loading.moddiscovery.JarInJarDependencyLocator@79b663b3
+[00:09:50] [main/INFO]: Compatibility level set to JAVA_21
+[00:09:50] [main/INFO]: Launching target 'forge_client' with arguments [--version, 26.4.1-forge-68.0.2, --gameDir, /home/runner/work/range-sight/range-sight/run, --assetsDir, /home/runner/.minecraft/assets, --uuid, 22689332a7fd41919600b0fe1135ee34, --username, Offline, --assetIndex, 36, --accessToken, **********, --clientId, , --xuid, , --versionType, release, --quickPlayPath, /home/runner/.minecraft/quickPlay/java/1798589355245.json]
+[00:09:51] [main/WARN]: Failed retrieving info for group hardware
+java.lang.IllegalStateException: No SystemInfoProvider found. Add oshi-core or oshi-core-ffm as a dependency, or use oshi-common alone if on Linux or NetBSD (native-free provider).
+	at SECURE-BOOTSTRAP/com.github.oshi.common@7.7.2/oshi.spi.SystemInfoFactory.create(SystemInfoFactory.java:66)
+	at TRANSFORMER/minecraft@26.4.1/net.minecraft.SystemReport.lambda$new$4(SystemReport.java:77)
+	at TRANSFORMER/minecraft@26.4.1/net.minecraft.SystemReport.ignoreErrors(SystemReport.java:132)
+	at TRANSFORMER/minecraft@26.4.1/net.minecraft.SystemReport.<init>(SystemReport.java:77)
+	at TRANSFORMER/minecraft@26.4.1/net.minecraft.CrashReport.<init>(CrashReport.java:32)
+	at TRANSFORMER/minecraft@26.4.1/net.minecraft.CrashReport.preload(CrashReport.java:228)
+	at TRANSFORMER/minecraft@26.4.1/net.minecraft.client.main.Main.main(Main.java:158)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at SECURE-BOOTSTRAP/net.minecraftforge.fmlloader@26.4.1-68.0.2/net.minecraftforge.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:96)
+	at SECURE-BOOTSTRAP/net.minecraftforge.fmlloader@26.4.1-68.0.2/net.minecraftforge.fml.loading.targets.CommonLaunchHandler.lambda$makeService$0(CommonLaunchHandler.java:79)
+	at SECURE-BOOTSTRAP/cpw.mods.modlauncher@10.2.6/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:84)
+	at SECURE-BOOTSTRAP/cpw.mods.modlauncher@10.2.6/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:104)
+	at SECURE-BOOTSTRAP/cpw.mods.modlauncher@10.2.6/cpw.mods.modlauncher.Launcher.run(Launcher.java:151)
+	at SECURE-BOOTSTRAP/cpw.mods.modlauncher@10.2.6/cpw.mods.modlauncher.Launcher.main(Launcher.java:110)
+	at SECURE-BOOTSTRAP/cpw.mods.modlauncher@10.2.6/cpw.mods.modlauncher.BootstrapEntry.main(BootstrapEntry.java:17)
+	at net.minecraftforge.bootstrap@2.1.7/net.minecraftforge.bootstrap.Bootstrap.moduleMain(Bootstrap.java:188)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at net.minecraftforge.bootstrap.Bootstrap.bootstrapMain(Bootstrap.java:133)
+	at net.minecraftforge.bootstrap.Bootstrap.start(Bootstrap.java:53)
+	at net.minecraftforge.bootstrap.ForgeBootstrap.main(ForgeBootstrap.java:19)
+[00:09:51] [main/WARN]: Failed retrieving info for group software
+java.lang.IllegalStateException: No SystemInfoProvider found. Add oshi-core or oshi-core-ffm as a dependency, or use oshi-common alone if on Linux or NetBSD (native-free provider).
+	at SECURE-BOOTSTRAP/com.github.oshi.common@7.7.2/oshi.spi.SystemInfoFactory.create(SystemInfoFactory.java:66)
+	at TRANSFORMER/minecraft@26.4.1/net.minecraft.SystemReport.lambda$new$5(SystemReport.java:79)
+	at TRANSFORMER/minecraft@26.4.1/net.minecraft.SystemReport.ignoreErrors(SystemReport.java:132)
+	at TRANSFORMER/minecraft@26.4.1/net.minecraft.SystemReport.<init>(SystemReport.java:79)
+	at TRANSFORMER/minecraft@26.4.1/net.minecraft.CrashReport.<init>(CrashReport.java:32)
+	at TRANSFORMER/minecraft@26.4.1/net.minecraft.CrashReport.preload(CrashReport.java:228)
+	at TRANSFORMER/minecraft@26.4.1/net.minecraft.client.main.Main.main(Main.java:158)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at SECURE-BOOTSTRAP/net.minecraftforge.fmlloader@26.4.1-68.0.2/net.minecraftforge.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:96)
+	at SECURE-BOOTSTRAP/net.minecraftforge.fmlloader@26.4.1-68.0.2/net.minecraftforge.fml.loading.targets.CommonLaunchHandler.lambda$makeService$0(CommonLaunchHandler.java:79)
+	at SECURE-BOOTSTRAP/cpw.mods.modlauncher@10.2.6/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:84)
+	at SECURE-BOOTSTRAP/cpw.mods.modlauncher@10.2.6/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:104)
+	at SECURE-BOOTSTRAP/cpw.mods.modlauncher@10.2.6/cpw.mods.modlauncher.Launcher.run(Launcher.java:151)
+	at SECURE-BOOTSTRAP/cpw.mods.modlauncher@10.2.6/cpw.mods.modlauncher.Launcher.main(Launcher.java:110)
+	at SECURE-BOOTSTRAP/cpw.mods.modlauncher@10.2.6/cpw.mods.modlauncher.BootstrapEntry.main(BootstrapEntry.java:17)
+	at net.minecraftforge.bootstrap@2.1.7/net.minecraftforge.bootstrap.Bootstrap.moduleMain(Bootstrap.java:188)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at net.minecraftforge.bootstrap.Bootstrap.bootstrapMain(Bootstrap.java:133)
+	at net.minecraftforge.bootstrap.Bootstrap.start(Bootstrap.java:53)
+	at net.minecraftforge.bootstrap.ForgeBootstrap.main(ForgeBootstrap.java:19)
+[00:09:52] [Datafixer Bootstrap #0/INFO]: 313 Datafixer optimizations took 640 milliseconds
+[00:09:55] [Render thread/INFO]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.4).
+[00:09:55] [Render thread/INFO]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[00:09:55] [Render thread/INFO]: Setting user: Offline
+[00:09:55] [Render thread/INFO]: Backend library: LWJGL version 3.4.3+4
+[00:09:55] [Render thread/INFO]: SDL [SYSTEM]: App name: Minecraft
+[00:09:55] [Render thread/INFO]: SDL [SYSTEM]: App version: 26.4.1
+[00:09:55] [Render thread/INFO]: SDL [SYSTEM]: App ID: com.mojang.minecraft
+[00:09:55] [Render thread/INFO]: SDL [SYSTEM]: SDL revision: SDL-3.4.14--128-NOTFOUND
+[00:09:56] [Download-2/ERROR]: Failed to fetch user properties
+com.mojang.authlib.exceptions.InvalidCredentialsException: Status: 401
+	at SECURE-BOOTSTRAP/authlib@13.0.85/com.mojang.authlib.exceptions.MinecraftClientHttpException.toAuthenticationException(MinecraftClientHttpException.java:67)
+	at SECURE-BOOTSTRAP/authlib@13.0.85/com.mojang.authlib.services.MinecraftServicesUserApiService.fetchProperties(MinecraftServicesUserApiService.java:165)
+	at TRANSFORMER/minecraft@26.4.1/net.minecraft.client.Minecraft.lambda$new$1(Minecraft.java:422)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+Caused by: MinecraftClientHttpException[type=HTTP_ERROR, status=401, response=ErrorResponse[path=/player/attributes, error=null, errorMessage=null, details=null]]
+	at SECURE-BOOTSTRAP/authlib@13.0.85/com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:186)
+	at SECURE-BOOTSTRAP/authlib@13.0.85/com.mojang.authlib.minecraft.client.MinecraftClient.readServiceResponse(MinecraftClient.java:163)
+	at SECURE-BOOTSTRAP/authlib@13.0.85/com.mojang.authlib.minecraft.client.MinecraftClient.getWithEtag(MinecraftClient.java:101)
+	at SECURE-BOOTSTRAP/authlib@13.0.85/com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:85)
+	at SECURE-BOOTSTRAP/authlib@13.0.85/com.mojang.authlib.services.MinecraftServicesUserApiService.fetchProperties(MinecraftServicesUserApiService.java:115)
+	... 5 more
+[00:09:56] [Render thread/INFO]: Skipping CPU device: llvmpipe (LLVM 22.1.2, 256 bits)
+[00:09:56] [Render thread/ERROR]: Failed to create backend Vulkan
+com.mojang.renderpearl.api.device.BackendCreationException: No Vulkan capable devices
+	at TRANSFORMER/minecraft@26.4.1/com.mojang.renderpearl.backend.vulkan.VulkanBackend.findPhysicalDevice(VulkanBackend.java:274)
+	at TRANSFORMER/minecraft@26.4.1/com.mojang.renderpearl.backend.vulkan.VulkanBackend.createDevice(VulkanBackend.java:146)
+	at TRANSFORMER/minecraft@26.4.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:484)
+	at TRANSFORMER/minecraft@26.4.1/net.minecraft.client.main.Main.main(Main.java:269)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at SECURE-BOOTSTRAP/net.minecraftforge.fmlloader@26.4.1-68.0.2/net.minecraftforge.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:96)
+	at SECURE-BOOTSTRAP/net.minecraftforge.fmlloader@26.4.1-68.0.2/net.minecraftforge.fml.loading.targets.CommonLaunchHandler.lambda$makeService$0(CommonLaunchHandler.java:79)
+	at SECURE-BOOTSTRAP/cpw.mods.modlauncher@10.2.6/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:84)
+	at SECURE-BOOTSTRAP/cpw.mods.modlauncher@10.2.6/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:104)
+	at SECURE-BOOTSTRAP/cpw.mods.modlauncher@10.2.6/cpw.mods.modlauncher.Launcher.run(Launcher.java:151)
+	at SECURE-BOOTSTRAP/cpw.mods.modlauncher@10.2.6/cpw.mods.modlauncher.Launcher.main(Launcher.java:110)
+	at SECURE-BOOTSTRAP/cpw.mods.modlauncher@10.2.6/cpw.mods.modlauncher.BootstrapEntry.main(BootstrapEntry.java:17)
+	at net.minecraftforge.bootstrap@2.1.7/net.minecraftforge.bootstrap.Bootstrap.moduleMain(Bootstrap.java:188)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at net.minecraftforge.bootstrap.Bootstrap.bootstrapMain(Bootstrap.java:133)
+	at net.minecraftforge.bootstrap.Bootstrap.start(Bootstrap.java:53)
+	at net.minecraftforge.bootstrap.ForgeBootstrap.main(ForgeBootstrap.java:19)
+[00:09:57] [Render thread/INFO]: Using graphics backend OpenGL, using drivers: 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+[00:09:57] [Render thread/INFO]: Using graphics device: llvmpipe (LLVM 22.1.2, 256 bits) (Mesa)
+[00:09:57] [Render thread/INFO]: Using graphics device extensions: GL_ARB_multi_draw_indirect, GL_ARB_buffer_storage, GL_ARB_shader_draw_parameters, GL_ARB_base_instance, GL_KHR_debug, GL_ARB_draw_indirect, GL_ARB_clip_control, GL_ARB_vertex_attrib_binding, GL_ARB_direct_state_access, GL_EXT_texture_filter_anisotropic
+[00:09:57] [Render thread/INFO]: Created window using SDL video driver: x11
+[00:09:57] [modloading-worker-0/INFO]: Range Sight loaded on Forge
+[00:09:57] [modloading-worker-0/INFO]: Forge mod loading, version 68.0.2, for MC 26.4.1 with MCP 20261217.124356
+[00:09:57] [modloading-worker-0/INFO]: MinecraftForge v68.0.2 Initialized
+[00:09:57] [modloading-worker-0/WARN]: Range Sight: config/rangesight.json has a mistake (java.io.EOFException: End of input at line 1 column 34 path $.types.beacon.enabled). Using the default settings; your file was kept as config/rangesight.json.broken-20261230-000957
+[00:09:57] [modloading-worker-0/INFO]: Range Sight client ready (0 range types on)
+[00:09:57] [modloading-worker-0/INFO]: Opening jdk.naming.dns/com.sun.jndi.dns to java.naming
+[00:09:58] [Download-1/INFO]: Could not authorize you against Realms server: javax.ws.rs.BadRequestException: Invalid session
+[00:09:58] [Download-1/ERROR]: Failed to fetch Realms feature flags
+com.mojang.realmsclient.exception.RealmsServiceException: Realms authentication error with message 'javax.ws.rs.BadRequestException: Invalid session'
+	at TRANSFORMER/minecraft@26.4.1/com.mojang.realmsclient.client.RealmsClient.execute(RealmsClient.java:703)
+	at TRANSFORMER/minecraft@26.4.1/com.mojang.realmsclient.client.RealmsClient.execute(RealmsClient.java:674)
+	at TRANSFORMER/minecraft@26.4.1/com.mojang.realmsclient.client.RealmsClient.fetchFeatureFlags(RealmsClient.java:222)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+[00:09:58] [Render thread/ERROR]: Error while loading the narrator
+com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
+	at SECURE-BOOTSTRAP/text2speech@1.19.12/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:82)
+	at SECURE-BOOTSTRAP/text2speech@1.19.12/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:19)
+	at SECURE-BOOTSTRAP/text2speech@1.19.12/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41)
+	at TRANSFORMER/minecraft@26.4.1/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:20)
+	at TRANSFORMER/minecraft@26.4.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:711)
+	at TRANSFORMER/minecraft@26.4.1/net.minecraft.client.main.Main.main(Main.java:269)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at SECURE-BOOTSTRAP/net.minecraftforge.fmlloader@26.4.1-68.0.2/net.minecraftforge.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:96)
+	at SECURE-BOOTSTRAP/net.minecraftforge.fmlloader@26.4.1-68.0.2/net.minecraftforge.fml.loading.targets.CommonLaunchHandler.lambda$makeService$0(CommonLaunchHandler.java:79)
+	at SECURE-BOOTSTRAP/cpw.mods.modlauncher@10.2.6/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:84)
+	at SECURE-BOOTSTRAP/cpw.mods.modlauncher@10.2.6/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:104)
+	at SECURE-BOOTSTRAP/cpw.mods.modlauncher@10.2.6/cpw.mods.modlauncher.Launcher.run(Launcher.java:151)
+	at SECURE-BOOTSTRAP/cpw.mods.modlauncher@10.2.6/cpw.mods.modlauncher.Launcher.main(Launcher.java:110)
+	at SECURE-BOOTSTRAP/cpw.mods.modlauncher@10.2.6/cpw.mods.modlauncher.BootstrapEntry.main(BootstrapEntry.java:17)
+	at net.minecraftforge.bootstrap@2.1.7/net.minecraftforge.bootstrap.Bootstrap.moduleMain(Bootstrap.java:188)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at net.minecraftforge.bootstrap.Bootstrap.bootstrapMain(Bootstrap.java:133)
+	at net.minecraftforge.bootstrap.Bootstrap.start(Bootstrap.java:53)
+	at net.minecraftforge.bootstrap.ForgeBootstrap.main(ForgeBootstrap.java:19)
+Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+libflite.so: cannot open shared object file: No such file or directory
+libflite.so: cannot open shared object file: No such file or directory
+Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/.minecraft/libraries/at/yawk/lz4/lz4-java/1.12.1-mojang/lz4-java-1.12.1-mojang.jar:/home/runner/.minecraft/libraries/com/azure/azure-json/1.4.0/azure-json-1.4.0.jar:/home/runner/.minecraft/libraries/com/github/oshi/oshi-common/7.7.2/oshi-common-7.7.2.jar:/home/runner/.minecraft/libraries/com/github/oshi/oshi-core-ffm/7.7.2/oshi-core-ffm-7.7.2.jar:/home/runner/.minecraft/libraries/com/google/code/gson/gson/2.15.0/gson-2.15.0.jar:/home/runner/.minecraft/libraries/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/home/runner/.minecraft/libraries/com/google/guava/guava/33.6.0-jre/guava-33.6.0-jre.jar:/home/runner/.minecraft/libraries/com/ibm/icu/icu4j/78.3/icu4j-78.3.jar:/home/runner/.minecraft/libraries/com/microsoft/azure/msal4j/1.24.1/msal4j-1.24.1.jar:/home/runner/.minecraft/libraries/com/mojang/authlib/13.0.85/authlib-13.0.85.jar:/home/runner/.minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:/home/runner/.minecraft/libraries/com/mojang/brigadier/1.3.11/brigadier-1.3.11.jar:/home/runner/.minecraft/libraries/com/mojang/datafixerupper/11.0.22/datafixerupper-11.0.22.jar:/home/runner/.minecraft/libraries/com/mojang/jtracy/1.14.42/jtracy-1.14.42.jar:/home/runner/.minecraft/libraries/com/mojang/jtracy/1.14.42/jtracy-1.14.42-natives-linux.jar:/home/runner/.minecraft/libraries/com/mojang/logging/1.7.12/logging-1.7.12.jar:/home/runner/.minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:/home/runner/.minecraft/libraries/com/mojang/text2speech/1.19.12/text2speech-1.19.12.jar:/home/runner/.minecraft/libraries/commons-codec/commons-codec/1.23.0/commons-codec-1.23.0.jar:/home/runner/.minecraft/libraries/commons-io/commons-io/2.22.0/commons-io-2.22.0.jar:/home/runner/.minecraft/libraries/io/netty/netty-buffer/4.2.19.Final/netty-buffer-4.2.19.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-codec-base/4.2.19.Final/netty-codec-base-4.2.19.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-codec-compression/4.2.19.Final/netty-codec-compression-4.2.19.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-codec-http/4.2.19.Final/netty-codec-http-4.2.19.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-common/4.2.19.Final/netty-common-4.2.19.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-handler/4.2.19.Final/netty-handler-4.2.19.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-resolver/4.2.19.Final/netty-resolver-4.2.19.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-transport-classes-epoll/4.2.19.Final/netty-transport-classes-epoll-4.2.19.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-transport-classes-kqueue/4.2.19.Final/netty-transport-classes-kqueue-4.2.19.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-transport-native-epoll/4.2.19.Final/netty-transport-native-epoll-4.2.19.Final-linux-aarch_64.jar:/home/runner/.minecraft/libraries/io/netty/netty-transport-native-epoll/4.2.19.Final/netty-transport-native-epoll-4.2.19.Final-linux-x86_64.jar:/home/runner/.minecraft/libraries/io/netty/netty-transport-native-unix-common/4.2.19.Final/netty-transport-native-unix-common-4.2.19.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-transport/4.2.19.Final/netty-transport-4.2.19.Final.jar:/home/runner/.minecraft/libraries/it/unimi/dsi/fastutil/8.5.19/fastutil-8.5.19.jar:/home/runner/.minecraft/libraries/net/java/dev/jna/jna-platform/5.19.1-mojang/jna-platform-5.19.1-mojang.jar:/home/runner/.minecraft/libraries/net/java/dev/jna/jna/5.19.1-mojang/jna-5.19.1-mojang.jar:/home/runner/.minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/runner/.minecraft/libraries/org/apache/commons/commons-compress/1.28.0/commons-compress-1.28.0.jar:/home/runner/.minecraft/libraries/org/apache/commons/commons-lang3/3.22.0/commons-lang3-3.22.0.jar:/home/runner/.minecraft/libraries/org/apache/logging/log4j/log4j-api/2.26.0/log4j-api-2.26.0.jar:/home/runner/.minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.26.0/log4j-slf4j2-impl-2.26.0.jar:/home/runner/.minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:/home/runner/.minecraft/libraries/org/joml/joml/1.10.9/joml-1.10.9.jar:/home/runner/.minecraft/libraries/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-freetype/3.4.3-mojang-2.15.0/lwjgl-freetype-3.4.3-mojang-2.15.0.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-freetype/3.4.3-mojang-2.15.0/lwjgl-freetype-3.4.3-mojang-2.15.0-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.4.3-mojang/lwjgl-jemalloc-3.4.3-mojang.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.4.3-mojang/lwjgl-jemalloc-3.4.3-mojang-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-openal/3.4.3-mojang/lwjgl-openal-3.4.3-mojang.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-openal/3.4.3-mojang/lwjgl-openal-3.4.3-mojang-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-opengl/3.4.3-mojang/lwjgl-opengl-3.4.3-mojang.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-opengl/3.4.3-mojang/lwjgl-opengl-3.4.3-mojang-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-sdl/3.4.3-mojang/lwjgl-sdl-3.4.3-mojang.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-sdl/3.4.3-mojang/lwjgl-sdl-3.4.3-mojang-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-shaderc/3.4.3-mojang-2026.5-rc1/lwjgl-shaderc-3.4.3-mojang-2026.5-rc1.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-shaderc/3.4.3-mojang-2026.5-rc1/lwjgl-shaderc-3.4.3-mojang-2026.5-rc1-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-spvc/3.4.3-mojang/lwjgl-spvc-3.4.3-mojang.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-spvc/3.4.3-mojang/lwjgl-spvc-3.4.3-mojang-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-stb/3.4.3-mojang/lwjgl-stb-3.4.3-mojang.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-stb/3.4.3-mojang/lwjgl-stb-3.4.3-mojang-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-vma/3.4.3-mojang/lwjgl-vma-3.4.3-mojang.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-vma/3.4.3-mojang/lwjgl-vma-3.4.3-mojang-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-vulkan/3.4.3-mojang/lwjgl-vulkan-3.4.3-mojang.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl/3.4.3-mojang/lwjgl-3.4.3-mojang.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl/3.4.3-mojang/lwjgl-3.4.3-mojang-natives-linux.jar:/home/runner/.minecraft/libraries/org/slf4j/slf4j-api/2.0.20/slf4j-api-2.0.20.jar:/home/runner/.minecraft/libraries/net/minecraftforge/forge/26.4.1-68.0.2/forge-26.4.1-68.0.2-universal.jar:/home/runner/.minecraft/libraries/net/minecraftforge/forge/26.4.1-68.0.2/forge-26.4.1-68.0.2-client.jar:/home/runner/.minecraft/libraries/net/minecraftforge/JarJarFileSystems/0.4.2/JarJarFileSystems-0.4.2.jar:/home/runner/.minecraft/libraries/net/minecraftforge/roimfs/1.0.0/roimfs-1.0.0.jar:/home/runner/.minecraft/libraries/net/minecraftforge/securemodules/2.2.24/securemodules-2.2.24.jar:/home/runner/.minecraft/libraries/net/minecraftforge/unsafe/0.9.2/unsafe-0.9.2.jar:/home/runner/.minecraft/libraries/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar:/home/runner/.minecraft/libraries/org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1.jar:/home/runner/.minecraft/libraries/org/ow2/asm/asm-util/9.10.1/asm-util-9.10.1.jar:/home/runner/.minecraft/libraries/org/ow2/asm/asm-commons/9.10.1/asm-commons-9.10.1.jar:/home/runner/.minecraft/libraries/org/ow2/asm/asm-analysis/9.10.1/asm-analysis-9.10.1.jar:/home/runner/.minecraft/libraries/net/minecraftforge/bootstrap/2.1.8/bootstrap-2.1.8.jar:/home/runner/.minecraft/libraries/net/minecraftforge/bootstrap-api/2.1.8/bootstrap-api-2.1.8.jar:/home/runner/.minecraft/libraries/net/minecraftforge/accesstransformers/8.2.17/accesstransformers-8.2.17.jar:/home/runner/.minecraft/libraries/net/minecraftforge/eventbus/7.0.6/eventbus-7.0.6.jar:/home/runner/.minecraft/libraries/net/minecraftforge/forgespi/8.0.0/forgespi-8.0.0.jar:/home/runner/.minecraft/libraries/net/minecraftforge/coremods-api/5.3.1/coremods-api-5.3.1.jar:/home/runner/.minecraft/libraries/net/minecraftforge/modlauncher/10.2.6/modlauncher-10.2.6.jar:/home/runner/.minecraft/libraries/net/minecraftforge/mergetool-api/1.0/mergetool-api-1.0.jar:/home/runner/.minecraft/libraries/com/electronwill/night-config/toml/3.7.4/toml-3.7.4.jar:/home/runner/.minecraft/libraries/com/electronwill/night-config/core/3.7.4/core-3.7.4.jar:/home/runner/.minecraft/libraries/org/apache/maven/maven-artifact/3.8.8/maven-artifact-3.8.8.jar:/home/runner/.minecraft/libraries/net/minecrell/terminalconsoleappender/1.2.0/terminalconsoleappender-1.2.0.jar:/home/runner/.minecraft/libraries/org/jline/jline-reader/3.25.1/jline-reader-3.25.1.jar:/home/runner/.minecraft/libraries/org/jline/jline-terminal/3.25.1/jline-terminal-3.25.1.jar:/home/runner/.minecraft/libraries/org/jline/jline-terminal-jna/3.25.1/jline-terminal-jna-3.25.1.jar:/home/runner/.minecraft/libraries/org/spongepowered/mixin/0.8.7/mixin-0.8.7.jar:/home/runner/.minecraft/libraries/io/github/llamalad7/mixinextras-forge/0.5.4/mixinextras-forge-0.5.4.jar:/home/runner/.minecraft/libraries/net/minecraftforge/JarJarSelector/0.4.2/JarJarSelector-0.4.2.jar:/home/runner/.minecraft/libraries/net/minecraftforge/JarJarMetadata/0.4.2/JarJarMetadata-0.4.2.jar:/home/runner/.minecraft/libraries/net/minecraftforge/fmlcore/26.4.1-68.0.1/fmlcore-26.4.1-68.0.1.jar:/home/runner/.minecraft/libraries/net/minecraftforge/fmlloader/26.4.1-68.0.2/fmlloader-26.4.1-68.0.2.jar:/home/runner/.minecraft/libraries/net/minecraftforge/fmlearlydisplay/26.4.1-68.0.1/fmlearlydisplay-26.4.1-68.0.1.jar:/home/runner/.minecraft/libraries/net/minecraftforge/javafmllanguage/26.4.1-68.0.1/javafmllanguage-26.4.1-68.0.1.jar:/home/runner/.minecraft/libraries/net/minecraftforge/lowcodelanguage/26.4.1-68.0.1/lowcodelanguage-26.4.1-68.0.1.jar:/home/runner/.minecraft/libraries/net/minecraftforge/mclanguage/26.4.1-68.0.1/mclanguage-26.4.1-68.0.1.jar:/home/runner/.minecraft/libraries/net/minecraftforge/forge-transformers/26.4.1-68.0.1/forge-transformers-26.4.1-68.0.1.jar:/home/runner/.minecraft/versions/26.4.1-forge-68.0.2/26.4.1-forge-68.0.2.jar:/home/runner/work/range-sight/range-sight/HeadlessMC/cache/patches/1/25/ea2d0c7d537e8d9c72264288806568ac7c3dc6b2266632afbd572db2043a6ee1/c27f50c96efaf88432b4c7cb30d3f9cb58799d2234fb46f3c1df96cace2ed50c/log4j/org/apache/logging/log4j/log4j-core/2.26.0/log4j-core-2.26.0.jar)
+	at SECURE-BOOTSTRAP/com.sun.jna@5.19.1-mojang/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:325)
+	at SECURE-BOOTSTRAP/com.sun.jna@5.19.1-mojang/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481)
+	at SECURE-BOOTSTRAP/com.sun.jna@5.19.1-mojang/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423)
+	at SECURE-BOOTSTRAP/text2speech@1.19.12/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:80)
+	... 20 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at SECURE-BOOTSTRAP/com.sun.jna@5.19.1-mojang/com.sun.jna.Native.open(Native Method)
+		at SECURE-BOOTSTRAP/com.sun.jna@5.19.1-mojang/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:213)
+		... 23 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at SECURE-BOOTSTRAP/com.sun.jna@5.19.1-mojang/com.sun.jna.Native.open(Native Method)
+		at SECURE-BOOTSTRAP/com.sun.jna@5.19.1-mojang/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:226)
+		... 23 more
+	Suppressed: java.io.IOException: Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/.minecraft/libraries/at/yawk/lz4/lz4-java/1.12.1-mojang/lz4-java-1.12.1-mojang.jar:/home/runner/.minecraft/libraries/com/azure/azure-json/1.4.0/azure-json-1.4.0.jar:/home/runner/.minecraft/libraries/com/github/oshi/oshi-common/7.7.2/oshi-common-7.7.2.jar:/home/runner/.minecraft/libraries/com/github/oshi/oshi-core-ffm/7.7.2/oshi-core-ffm-7.7.2.jar:/home/runner/.minecraft/libraries/com/google/code/gson/gson/2.15.0/gson-2.15.0.jar:/home/runner/.minecraft/libraries/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/home/runner/.minecraft/libraries/com/google/guava/guava/33.6.0-jre/guava-33.6.0-jre.jar:/home/runner/.minecraft/libraries/com/ibm/icu/icu4j/78.3/icu4j-78.3.jar:/home/runner/.minecraft/libraries/com/microsoft/azure/msal4j/1.24.1/msal4j-1.24.1.jar:/home/runner/.minecraft/libraries/com/mojang/authlib/13.0.85/authlib-13.0.85.jar:/home/runner/.minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:/home/runner/.minecraft/libraries/com/mojang/brigadier/1.3.11/brigadier-1.3.11.jar:/home/runner/.minecraft/libraries/com/mojang/datafixerupper/11.0.22/datafixerupper-11.0.22.jar:/home/runner/.minecraft/libraries/com/mojang/jtracy/1.14.42/jtracy-1.14.42.jar:/home/runner/.minecraft/libraries/com/mojang/jtracy/1.14.42/jtracy-1.14.42-natives-linux.jar:/home/runner/.minecraft/libraries/com/mojang/logging/1.7.12/logging-1.7.12.jar:/home/runner/.minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:/home/runner/.minecraft/libraries/com/mojang/text2speech/1.19.12/text2speech-1.19.12.jar:/home/runner/.minecraft/libraries/commons-codec/commons-codec/1.23.0/commons-codec-1.23.0.jar:/home/runner/.minecraft/libraries/commons-io/commons-io/2.22.0/commons-io-2.22.0.jar:/home/runner/.minecraft/libraries/io/netty/netty-buffer/4.2.19.Final/netty-buffer-4.2.19.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-codec-base/4.2.19.Final/netty-codec-base-4.2.19.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-codec-compression/4.2.19.Final/netty-codec-compression-4.2.19.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-codec-http/4.2.19.Final/netty-codec-http-4.2.19.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-common/4.2.19.Final/netty-common-4.2.19.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-handler/4.2.19.Final/netty-handler-4.2.19.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-resolver/4.2.19.Final/netty-resolver-4.2.19.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-transport-classes-epoll/4.2.19.Final/netty-transport-classes-epoll-4.2.19.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-transport-classes-kqueue/4.2.19.Final/netty-transport-classes-kqueue-4.2.19.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-transport-native-epoll/4.2.19.Final/netty-transport-native-epoll-4.2.19.Final-linux-aarch_64.jar:/home/runner/.minecraft/libraries/io/netty/netty-transport-native-epoll/4.2.19.Final/netty-transport-native-epoll-4.2.19.Final-linux-x86_64.jar:/home/runner/.minecraft/libraries/io/netty/netty-transport-native-unix-common/4.2.19.Final/netty-transport-native-unix-common-4.2.19.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-transport/4.2.19.Final/netty-transport-4.2.19.Final.jar:/home/runner/.minecraft/libraries/it/unimi/dsi/fastutil/8.5.19/fastutil-8.5.19.jar:/home/runner/.minecraft/libraries/net/java/dev/jna/jna-platform/5.19.1-mojang/jna-platform-5.19.1-mojang.jar:/home/runner/.minecraft/libraries/net/java/dev/jna/jna/5.19.1-mojang/jna-5.19.1-mojang.jar:/home/runner/.minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/runner/.minecraft/libraries/org/apache/commons/commons-compress/1.28.0/commons-compress-1.28.0.jar:/home/runner/.minecraft/libraries/org/apache/commons/commons-lang3/3.22.0/commons-lang3-3.22.0.jar:/home/runner/.minecraft/libraries/org/apache/logging/log4j/log4j-api/2.26.0/log4j-api-2.26.0.jar:/home/runner/.minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.26.0/log4j-slf4j2-impl-2.26.0.jar:/home/runner/.minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:/home/runner/.minecraft/libraries/org/joml/joml/1.10.9/joml-1.10.9.jar:/home/runner/.minecraft/libraries/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-freetype/3.4.3-mojang-2.15.0/lwjgl-freetype-3.4.3-mojang-2.15.0.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-freetype/3.4.3-mojang-2.15.0/lwjgl-freetype-3.4.3-mojang-2.15.0-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.4.3-mojang/lwjgl-jemalloc-3.4.3-mojang.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.4.3-mojang/lwjgl-jemalloc-3.4.3-mojang-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-openal/3.4.3-mojang/lwjgl-openal-3.4.3-mojang.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-openal/3.4.3-mojang/lwjgl-openal-3.4.3-mojang-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-opengl/3.4.3-mojang/lwjgl-opengl-3.4.3-mojang.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-opengl/3.4.3-mojang/lwjgl-opengl-3.4.3-mojang-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-sdl/3.4.3-mojang/lwjgl-sdl-3.4.3-mojang.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-sdl/3.4.3-mojang/lwjgl-sdl-3.4.3-mojang-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-shaderc/3.4.3-mojang-2026.5-rc1/lwjgl-shaderc-3.4.3-mojang-2026.5-rc1.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-shaderc/3.4.3-mojang-2026.5-rc1/lwjgl-shaderc-3.4.3-mojang-2026.5-rc1-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-spvc/3.4.3-mojang/lwjgl-spvc-3.4.3-mojang.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-spvc/3.4.3-mojang/lwjgl-spvc-3.4.3-mojang-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-stb/3.4.3-mojang/lwjgl-stb-3.4.3-mojang.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-stb/3.4.3-mojang/lwjgl-stb-3.4.3-mojang-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-vma/3.4.3-mojang/lwjgl-vma-3.4.3-mojang.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-vma/3.4.3-mojang/lwjgl-vma-3.4.3-mojang-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-vulkan/3.4.3-mojang/lwjgl-vulkan-3.4.3-mojang.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl/3.4.3-mojang/lwjgl-3.4.3-mojang.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl/3.4.3-mojang/lwjgl-3.4.3-mojang-natives-linux.jar:/home/runner/.minecraft/libraries/org/slf4j/slf4j-api/2.0.20/slf4j-api-2.0.20.jar:/home/runner/.minecraft/libraries/net/minecraftforge/forge/26.4.1-68.0.2/forge-26.4.1-68.0.2-universal.jar:/home/runner/.minecraft/libraries/net/minecraftforge/forge/26.4.1-68.0.2/forge-26.4.1-68.0.2-client.jar:/home/runner/.minecraft/libraries/net/minecraftforge/JarJarFileSystems/0.4.2/JarJarFileSystems-0.4.2.jar:/home/runner/.minecraft/libraries/net/minecraftforge/roimfs/1.0.0/roimfs-1.0.0.jar:/home/runner/.minecraft/libraries/net/minecraftforge/securemodules/2.2.24/securemodules-2.2.24.jar:/home/runner/.minecraft/libraries/net/minecraftforge/unsafe/0.9.2/unsafe-0.9.2.jar:/home/runner/.minecraft/libraries/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar:/home/runner/.minecraft/libraries/org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1.jar:/home/runner/.minecraft/libraries/org/ow2/asm/asm-util/9.10.1/asm-util-9.10.1.jar:/home/runner/.minecraft/libraries/org/ow2/asm/asm-commons/9.10.1/asm-commons-9.10.1.jar:/home/runner/.minecraft/libraries/org/ow2/asm/asm-analysis/9.10.1/asm-analysis-9.10.1.jar:/home/runner/.minecraft/libraries/net/minecraftforge/bootstrap/2.1.8/bootstrap-2.1.8.jar:/home/runner/.minecraft/libraries/net/minecraftforge/bootstrap-api/2.1.8/bootstrap-api-2.1.8.jar:/home/runner/.minecraft/libraries/net/minecraftforge/accesstransformers/8.2.17/accesstransformers-8.2.17.jar:/home/runner/.minecraft/libraries/net/minecraftforge/eventbus/7.0.6/eventbus-7.0.6.jar:/home/runner/.minecraft/libraries/net/minecraftforge/forgespi/8.0.0/forgespi-8.0.0.jar:/home/runner/.minecraft/libraries/net/minecraftforge/coremods-api/5.3.1/coremods-api-5.3.1.jar:/home/runner/.minecraft/libraries/net/minecraftforge/modlauncher/10.2.6/modlauncher-10.2.6.jar:/home/runner/.minecraft/libraries/net/minecraftforge/mergetool-api/1.0/mergetool-api-1.0.jar:/home/runner/.minecraft/libraries/com/electronwill/night-config/toml/3.7.4/toml-3.7.4.jar:/home/runner/.minecraft/libraries/com/electronwill/night-config/core/3.7.4/core-3.7.4.jar:/home/runner/.minecraft/libraries/org/apache/maven/maven-artifact/3.8.8/maven-artifact-3.8.8.jar:/home/runner/.minecraft/libraries/net/minecrell/terminalconsoleappender/1.2.0/terminalconsoleappender-1.2.0.jar:/home/runner/.minecraft/libraries/org/jline/jline-reader/3.25.1/jline-reader-3.25.1.jar:/home/runner/.minecraft/libraries/org/jline/jline-terminal/3.25.1/jline-terminal-3.25.1.jar:/home/runner/.minecraft/libraries/org/jline/jline-terminal-jna/3.25.1/jline-terminal-jna-3.25.1.jar:/home/runner/.minecraft/libraries/org/spongepowered/mixin/0.8.7/mixin-0.8.7.jar:/home/runner/.minecraft/libraries/io/github/llamalad7/mixinextras-forge/0.5.4/mixinextras-forge-0.5.4.jar:/home/runner/.minecraft/libraries/net/minecraftforge/JarJarSelector/0.4.2/JarJarSelector-0.4.2.jar:/home/runner/.minecraft/libraries/net/minecraftforge/JarJarMetadata/0.4.2/JarJarMetadata-0.4.2.jar:/home/runner/.minecraft/libraries/net/minecraftforge/fmlcore/26.4.1-68.0.1/fmlcore-26.4.1-68.0.1.jar:/home/runner/.minecraft/libraries/net/minecraftforge/fmlloader/26.4.1-68.0.2/fmlloader-26.4.1-68.0.2.jar:/home/runner/.minecraft/libraries/net/minecraftforge/fmlearlydisplay/26.4.1-68.0.1/fmlearlydisplay-26.4.1-68.0.1.jar:/home/runner/.minecraft/libraries/net/minecraftforge/javafmllanguage/26.4.1-68.0.1/javafmllanguage-26.4.1-68.0.1.jar:/home/runner/.minecraft/libraries/net/minecraftforge/lowcodelanguage/26.4.1-68.0.1/lowcodelanguage-26.4.1-68.0.1.jar:/home/runner/.minecraft/libraries/net/minecraftforge/mclanguage/26.4.1-68.0.1/mclanguage-26.4.1-68.0.1.jar:/home/runner/.minecraft/libraries/net/minecraftforge/forge-transformers/26.4.1-68.0.1/forge-transformers-26.4.1-68.0.1.jar:/home/runner/.minecraft/versions/26.4.1-forge-68.0.2/26.4.1-forge-68.0.2.jar:/home/runner/work/range-sight/range-sight/HeadlessMC/cache/patches/1/25/ea2d0c7d537e8d9c72264288806568ac7c3dc6b2266632afbd572db2043a6ee1/c27f50c96efaf88432b4c7cb30d3f9cb58799d2234fb46f3c1df96cace2ed50c/log4j/org/apache/logging/log4j/log4j-core/2.26.0/log4j-core-2.26.0.jar)
+		at SECURE-BOOTSTRAP/com.sun.jna@5.19.1-mojang/com.sun.jna.Native.extractFromResourcePath(Native.java:1212)
+		at SECURE-BOOTSTRAP/com.sun.jna@5.19.1-mojang/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:297)
+		... 23 more
+[00:09:58] [Render thread/INFO]: Reloading ResourceManager: vanilla, vanilla, mod:rangesight, mod:forge, mod:mc_runtime_test
+[00:09:58] [modloading-worker-0/WARN]: Configuration file /home/runner/work/range-sight/range-sight/run/config/forge-client.toml is not correct. Correcting
+[00:09:58] [modloading-worker-0/WARN]: Incorrect key client was corrected from null to its default, SynchronizedConfig{DataHolder:{}}. 
+[00:09:58] [modloading-worker-0/WARN]: Incorrect key client.showLoadWarnings was corrected from null to its default, true. 
+[00:09:58] [modloading-worker-0/WARN]: Incorrect key client.allowMipmapLowering was corrected from null to its default, false. 
+[00:09:58] [modloading-worker-0/WARN]: Configuration file /home/runner/work/range-sight/range-sight/run/config/forge-common.toml is not correct. Correcting
+[00:09:58] [modloading-worker-0/WARN]: Incorrect key general was corrected from null to its default, SynchronizedConfig{DataHolder:{}}. 
+[00:09:58] [modloading-worker-0/WARN]: Incorrect key general.logLegacyTagWarnings was corrected from null to its default, OFF. 
+[00:09:58] [modloading-worker-0/WARN]: Incorrect key general.channelListLimit was corrected from null to its default, 1024. 
+[00:09:58] [Forge Version Check/INFO]: [forge] Starting version check at https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json
+[00:09:58] [Worker-Main-3/INFO]: Found unifont_all_no_pua-17.0.01.hex, loading
+[00:09:58] [Worker-Main-1/INFO]: Found unifont_pua-17.0.01.hex, loading
+[00:09:59] [Forge Version Check/INFO]: [forge] Found status: BETA_OUTDATED Current: 68.0.2 Target: 68.0.4
+[00:09:59] [Worker-Main-3/INFO]: Found unifont_jp_patch-17.0.01.hex, loading
+[00:09:59] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:09:59] [Render thread/INFO]: Waiting for player to load...
+[00:09:59] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:09:59] [Render thread/INFO]: Waiting for player to load...
+[00:09:59] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:09:59] [Render thread/INFO]: Waiting for player to load...
+[00:09:59] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:09:59] [Render thread/INFO]: Waiting for player to load...
+[00:09:59] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:09:59] [Render thread/INFO]: Waiting for player to load...
+[00:09:59] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:09:59] [Render thread/INFO]: Waiting for player to load...
+[00:09:59] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:09:59] [Render thread/INFO]: Waiting for player to load...
+[00:09:59] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:09:59] [Render thread/INFO]: Waiting for player to load...
+[00:09:59] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:09:59] [Render thread/INFO]: Waiting for player to load...
+[00:09:59] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:09:59] [Render thread/INFO]: Waiting for player to load...
+[00:09:59] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:09:59] [Render thread/INFO]: Waiting for player to load...
+[00:09:59] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:09:59] [Render thread/INFO]: Waiting for player to load...
+[00:09:59] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:09:59] [Render thread/INFO]: Waiting for player to load...
+[00:09:59] [Signaling/WARN]: Signaling authentication rejected; reconnect disabled for this service
+java.util.concurrent.CompletionException: MinecraftClientHttpException[type=HTTP_ERROR, status=401, response=null]
+	at java.base/java.util.concurrent.CompletableFuture.wrapInCompletionException(CompletableFuture.java:323)
+	at java.base/java.util.concurrent.CompletableFuture.encodeThrowable(CompletableFuture.java:359)
+	at java.base/java.util.concurrent.CompletableFuture.completeThrowable(CompletableFuture.java:364)
+	at java.base/java.util.concurrent.CompletableFuture$UniApply.tryFire(CompletableFuture.java:670)
+	at java.base/java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:531)
+	at java.base/java.util.concurrent.CompletableFuture.postFire(CompletableFuture.java:635)
+	at java.base/java.util.concurrent.CompletableFuture$UniWhenComplete.tryFire(CompletableFuture.java:865)
+	at java.base/java.util.concurrent.CompletableFuture$Completion.exec(CompletableFuture.java:504)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:511)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1450)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:2019)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:187)
+Caused by: MinecraftClientHttpException[type=HTTP_ERROR, status=401, response=null]
+	at SECURE-BOOTSTRAP/authlib@13.0.85/com.mojang.authlib.services.signaling.MinecraftServicesSignalingService.lambda$fetchConfiguration$2(MinecraftServicesSignalingService.java:332)
+	at java.base/java.util.concurrent.CompletableFuture$UniApply.tryFire(CompletableFuture.java:667)
+	... 8 more
+[00:09:59] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:09:59] [Render thread/INFO]: Waiting for player to load...
+[00:09:59] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:09:59] [Render thread/INFO]: Waiting for player to load...
+[00:09:59] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:09:59] [Render thread/INFO]: Waiting for player to load...
+[00:09:59] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:09:59] [Render thread/INFO]: Waiting for player to load...
+[00:10:00] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:00] [Render thread/INFO]: Waiting for player to load...
+[00:10:00] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:00] [Render thread/INFO]: Waiting for player to load...
+[00:10:00] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:00] [Render thread/INFO]: Waiting for player to load...
+[00:10:00] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:00] [Render thread/INFO]: Waiting for player to load...
+[00:10:00] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:00] [Render thread/INFO]: Waiting for player to load...
+[00:10:00] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:00] [Render thread/INFO]: Waiting for player to load...
+[00:10:00] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:00] [Render thread/INFO]: Waiting for player to load...
+[00:10:00] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:00] [Render thread/INFO]: Waiting for player to load...
+[00:10:00] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:00] [Render thread/INFO]: Waiting for player to load...
+[00:10:00] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:00] [Render thread/INFO]: Waiting for player to load...
+[00:10:00] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:00] [Render thread/INFO]: Waiting for player to load...
+[00:10:00] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:00] [Render thread/INFO]: Waiting for player to load...
+[00:10:00] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:00] [Render thread/INFO]: Waiting for player to load...
+[00:10:00] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:00] [Render thread/INFO]: Waiting for player to load...
+[00:10:00] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:00] [Render thread/INFO]: Waiting for player to load...
+[00:10:00] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:00] [Render thread/INFO]: Waiting for player to load...
+[00:10:00] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:00] [Render thread/INFO]: Waiting for player to load...
+[00:10:00] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:00] [Render thread/INFO]: Waiting for player to load...
+[00:10:00] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:00] [Render thread/INFO]: Waiting for player to load...
+[00:10:00] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:00] [Render thread/INFO]: Waiting for player to load...
+[00:10:00] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:00] [Render thread/INFO]: Waiting for player to load...
+[00:10:00] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:00] [Render thread/INFO]: Waiting for player to load...
+[00:10:00] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:00] [Render thread/INFO]: Waiting for player to load...
+[00:10:00] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:00] [Render thread/INFO]: Waiting for player to load...
+[00:10:00] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:00] [Render thread/INFO]: Waiting for player to load...
+[00:10:00] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:00] [Render thread/INFO]: Waiting for player to load...
+[00:10:00] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:00] [Render thread/INFO]: Waiting for player to load...
+[00:10:00] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:00] [Render thread/INFO]: Waiting for player to load...
+[00:10:01] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:01] [Render thread/INFO]: Waiting for player to load...
+[00:10:01] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:01] [Render thread/INFO]: Waiting for player to load...
+[00:10:01] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:01] [Render thread/INFO]: Waiting for player to load...
+[00:10:01] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:01] [Render thread/INFO]: Waiting for player to load...
+[00:10:01] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:01] [Render thread/INFO]: Waiting for player to load...
+[00:10:01] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:01] [Render thread/INFO]: Waiting for player to load...
+[00:10:01] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:01] [Render thread/INFO]: Waiting for player to load...
+[00:10:01] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:01] [Render thread/INFO]: Waiting for player to load...
+[00:10:01] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:01] [Render thread/INFO]: Waiting for player to load...
+[00:10:01] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:01] [Render thread/INFO]: Waiting for player to load...
+[00:10:01] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:01] [Render thread/INFO]: Waiting for player to load...
+[00:10:01] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:01] [Render thread/INFO]: Waiting for player to load...
+[00:10:01] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:01] [Render thread/INFO]: Waiting for player to load...
+[00:10:01] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:01] [Render thread/INFO]: Waiting for player to load...
+[00:10:01] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:01] [Render thread/INFO]: Waiting for player to load...
+[00:10:01] [Render thread/ERROR]: Error starting SoundSystem. Turning off sounds & music
+java.lang.IllegalStateException: Failed to open OpenAL device
+	at TRANSFORMER/minecraft@26.4.1/com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:274)
+	at TRANSFORMER/minecraft@26.4.1/com.mojang.blaze3d.audio.Library.init(Library.java:149)
+	at TRANSFORMER/minecraft@26.4.1/net.minecraft.client.sounds.SoundEngine.loadLibrary(SoundEngine.java:105)
+	at TRANSFORMER/minecraft@26.4.1/net.minecraft.client.sounds.SoundEngine.reload(SoundEngine.java:96)
+	at TRANSFORMER/minecraft@26.4.1/net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:113)
+	at TRANSFORMER/minecraft@26.4.1/net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:40)
+	at TRANSFORMER/minecraft@26.4.1/net.minecraft.server.packs.resources.SimplePreparableReloadListener.lambda$reload$1(SimplePreparableReloadListener.java:15)
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:739)
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:503)
+	at TRANSFORMER/minecraft@26.4.1/net.minecraft.server.packs.resources.SimpleReloadInstance.lambda$prepareTasks$3(SimpleReloadInstance.java:59)
+	at TRANSFORMER/minecraft@26.4.1/net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:174)
+	at TRANSFORMER/minecraft@26.4.1/net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23)
+	at TRANSFORMER/minecraft@26.4.1/net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:148)
+	at TRANSFORMER/minecraft@26.4.1/net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:128)
+	at TRANSFORMER/minecraft@26.4.1/net.minecraft.client.Minecraft.runTick(Minecraft.java:1206)
+	at TRANSFORMER/minecraft@26.4.1/net.minecraft.client.Minecraft.run(Minecraft.java:939)
+	at TRANSFORMER/minecraft@26.4.1/net.minecraft.client.main.Main.main(Main.java:283)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at SECURE-BOOTSTRAP/net.minecraftforge.fmlloader@26.4.1-68.0.2/net.minecraftforge.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:96)
+	at SECURE-BOOTSTRAP/net.minecraftforge.fmlloader@26.4.1-68.0.2/net.minecraftforge.fml.loading.targets.CommonLaunchHandler.lambda$makeService$0(CommonLaunchHandler.java:79)
+	at SECURE-BOOTSTRAP/cpw.mods.modlauncher@10.2.6/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:84)
+	at SECURE-BOOTSTRAP/cpw.mods.modlauncher@10.2.6/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:104)
+	at SECURE-BOOTSTRAP/cpw.mods.modlauncher@10.2.6/cpw.mods.modlauncher.Launcher.run(Launcher.java:151)
+	at SECURE-BOOTSTRAP/cpw.mods.modlauncher@10.2.6/cpw.mods.modlauncher.Launcher.main(Launcher.java:110)
+	at SECURE-BOOTSTRAP/cpw.mods.modlauncher@10.2.6/cpw.mods.modlauncher.BootstrapEntry.main(BootstrapEntry.java:17)
+	at net.minecraftforge.bootstrap@2.1.7/net.minecraftforge.bootstrap.Bootstrap.moduleMain(Bootstrap.java:188)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at net.minecraftforge.bootstrap.Bootstrap.bootstrapMain(Bootstrap.java:133)
+	at net.minecraftforge.bootstrap.Bootstrap.start(Bootstrap.java:53)
+	at net.minecraftforge.bootstrap.ForgeBootstrap.main(ForgeBootstrap.java:19)
+[00:10:01] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[00:10:01] [Render thread/INFO]: Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[00:10:01] [Render thread/INFO]: Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[00:10:01] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[00:10:01] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[00:10:01] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[00:10:01] [Render thread/INFO]: Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[00:10:02] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/items.png-atlas
+[00:10:02] [Render thread/INFO]: Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[00:10:02] [Render thread/INFO]: Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[00:10:02] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[00:10:02] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[00:10:02] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:02] [Render thread/INFO]: Waiting for player to load...
+[00:10:02] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:02] [Render thread/INFO]: Waiting for player to load...
+[00:10:02] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:02] [Render thread/INFO]: Waiting for player to load...
+[00:10:02] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:02] [Render thread/INFO]: Waiting for player to load...
+[00:10:02] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:02] [Render thread/INFO]: Waiting for player to load...
+[00:10:02] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:02] [Render thread/INFO]: Waiting for player to load...
+[00:10:02] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:02] [Render thread/INFO]: Waiting for player to load...
+[00:10:02] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:02] [Render thread/INFO]: Waiting for player to load...
+[00:10:02] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:02] [Render thread/INFO]: Waiting for player to load...
+[00:10:02] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:02] [Render thread/INFO]: Waiting for player to load...
+[00:10:02] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:02] [Render thread/INFO]: Waiting for player to load...
+[00:10:02] [Download-1/INFO]: Could not authorize you against Realms server: javax.ws.rs.BadRequestException: Invalid session
+[00:10:02] [Download-1/ERROR]: Couldn't connect to realms
+com.mojang.realmsclient.exception.RealmsServiceException: Realms authentication error with message 'javax.ws.rs.BadRequestException: Invalid session'
+	at TRANSFORMER/minecraft@26.4.1/com.mojang.realmsclient.client.RealmsClient.execute(RealmsClient.java:703)
+	at TRANSFORMER/minecraft@26.4.1/com.mojang.realmsclient.client.RealmsClient.execute(RealmsClient.java:674)
+	at TRANSFORMER/minecraft@26.4.1/com.mojang.realmsclient.client.RealmsClient.clientCompatible(RealmsClient.java:372)
+	at TRANSFORMER/minecraft@26.4.1/com.mojang.realmsclient.RealmsAvailability.lambda$check$0(RealmsAvailability.java:48)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+[00:10:02] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:02] [Render thread/INFO]: Waiting for player to load...
+[00:10:02] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:02] [Render thread/INFO]: Waiting for player to load...
+[00:10:02] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:02] [Render thread/INFO]: Waiting for player to load...
+[00:10:02] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:02] [Render thread/INFO]: Waiting for player to load...
+[00:10:02] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:02] [Render thread/INFO]: Waiting for player to load...
+[00:10:02] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:02] [Render thread/INFO]: Waiting for player to load...
+[00:10:02] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:02] [Render thread/INFO]: Waiting for player to load...
+[00:10:02] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:02] [Render thread/INFO]: Waiting for player to load...
+[00:10:02] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:02] [Render thread/INFO]: Waiting for player to load...
+[00:10:02] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:02] [Render thread/INFO]: Waiting for player to load...
+[00:10:02] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:02] [Render thread/INFO]: Waiting for player to load...
+[00:10:02] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:02] [Render thread/INFO]: Waiting for player to load...
+[00:10:03] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:03] [Render thread/INFO]: Waiting for player to load...
+[00:10:03] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:03] [Render thread/INFO]: Waiting for player to load...
+[00:10:03] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:03] [Render thread/INFO]: Waiting for player to load...
+[00:10:03] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:03] [Render thread/INFO]: Waiting for player to load...
+[00:10:03] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:03] [Render thread/INFO]: Waiting for player to load...
+[00:10:03] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:03] [Render thread/INFO]: Waiting for player to load...
+[00:10:03] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:03] [Render thread/INFO]: Waiting for player to load...
+[00:10:03] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:03] [Render thread/INFO]: Waiting for player to load...
+[00:10:03] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:03] [Render thread/INFO]: Waiting for player to load...
+[00:10:03] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:03] [Render thread/INFO]: Waiting for player to load...
+[00:10:03] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:03] [Render thread/INFO]: Waiting for player to load...
+[00:10:03] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:03] [Render thread/INFO]: Waiting for player to load...
+[00:10:03] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:03] [Render thread/INFO]: Waiting for player to load...
+[00:10:03] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:03] [Render thread/INFO]: Waiting for player to load...
+[00:10:03] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:03] [Render thread/INFO]: Waiting for player to load...
+[00:10:03] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:03] [Render thread/INFO]: Waiting for player to load...
+[00:10:03] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:03] [Render thread/INFO]: Waiting for player to load...
+[00:10:03] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:03] [Render thread/INFO]: Waiting for player to load...
+[00:10:03] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:03] [Render thread/INFO]: Waiting for player to load...
+[00:10:03] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:03] [Render thread/INFO]: Waiting for player to load...
+[00:10:04] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:04] [Render thread/INFO]: Waiting for player to load...
+[00:10:04] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:04] [Render thread/INFO]: Waiting for player to load...
+[00:10:04] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:04] [Render thread/INFO]: Waiting for player to load...
+[00:10:04] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:04] [Render thread/INFO]: Waiting for player to load...
+[00:10:04] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:04] [Render thread/INFO]: Waiting for player to load...
+[00:10:04] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:04] [Render thread/INFO]: Waiting for player to load...
+[00:10:04] [Render thread/INFO]: Waiting for overlay to disappear...
+[00:10:04] [Render thread/INFO]: Waiting for player to load...
+[00:10:05] [Worker-Main-2/INFO]: Loaded 1919 advancements
+[00:10:05] [Render thread/INFO]: Waiting for player to load...
+[00:10:06] [Server thread/INFO]: Starting integrated minecraft server version 26.4.1
+[00:10:06] [Server thread/WARN]: Configuration file /home/runner/work/range-sight/range-sight/run/saves/New World/serverconfig/forge-server.toml is not correct. Correcting
+[00:10:06] [Server thread/WARN]: Incorrect key server was corrected from null to its default, SynchronizedConfig{DataHolder:{}}. 
+[00:10:06] [Server thread/WARN]: Incorrect key server.removeErroringBlockEntities was corrected from null to its default, false. 
+[00:10:06] [Server thread/WARN]: Incorrect key server.removeErroringEntities was corrected from null to its default, false. 
+[00:10:06] [Server thread/WARN]: Incorrect key server.fullBoundingBoxLadders was corrected from null to its default, false. 
+[00:10:06] [Server thread/WARN]: Incorrect key server.permissionHandler was corrected from null to its default, forge:default_handler. 
+[00:10:06] [Server thread/WARN]: Incorrect key server.advertiseDedicatedServerToLan was corrected from null to its default, true. 
+[00:10:06] [Server thread/INFO]: Selecting global world spawn...
+[00:10:09] [Server thread/INFO]: Loading 0 persistent chunks...
+[00:10:09] [Server thread/INFO]: Preparing spawn area: 16%
+[00:10:09] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[00:10:09] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[00:10:09] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[00:10:09] [Server thread/INFO]: Successfully initialized permission handler forge:default_handler
+[00:10:09] [Render thread/INFO]: Waiting for player to load...
+[00:10:09] [Render thread/INFO]: Waiting for player to load...
+[00:10:09] [Render thread/INFO]: Waiting for player to load...
+[00:10:09] [Render thread/INFO]: Waiting for player to load...
+[00:10:09] [Render thread/INFO]: Waiting for player to load...
+[00:10:09] [Render thread/INFO]: Waiting for player to load...
+[00:10:09] [Render thread/INFO]: Waiting for player to load...
+[00:10:09] [Render thread/INFO]: Waiting for player to load...
+[00:10:09] [Render thread/INFO]: Waiting for player to load...
+[00:10:09] [Render thread/INFO]: Waiting for player to load...
+[00:10:09] [Render thread/INFO]: Waiting for player to load...
+[00:10:09] [Render thread/INFO]: Waiting for player to load...
+[00:10:09] [Render thread/INFO]: Waiting for player to load...
+[00:10:09] [Render thread/INFO]: Waiting for player to load...
+[00:10:09] [Render thread/INFO]: Waiting for player to load...
+[00:10:09] [Render thread/INFO]: Waiting for player to load...
+[00:10:09] [Render thread/INFO]: Waiting for player to load...
+[00:10:09] [Render thread/INFO]: Waiting for player to load...
+[00:10:09] [Server thread/INFO]: Loading 47 chunks for player spawn...
+[00:10:09] [Server thread/INFO]: Preparing spawn area: 16%
+[00:10:09] [Server thread/INFO]: Preparing spawn area: 16%
+[00:10:10] [Server thread/INFO]: Preparing spawn area: 16%
+[00:10:10] [Render thread/INFO]: Waiting for player to load...
+[00:10:10] [Render thread/INFO]: Waiting for player to load...
+[00:10:10] [Server thread/INFO]: Preparing spawn area: 16%
+[00:10:10] [Server thread/INFO]: Preparing spawn area: 16%
+[00:10:10] [Render thread/INFO]: Waiting for player to load...
+[00:10:10] [Render thread/INFO]: Waiting for player to load...
+[00:10:10] [Server thread/INFO]: Preparing spawn area: 16%
+[00:10:10] [Server thread/INFO]: Preparing spawn area: 16%
+[00:10:10] [Render thread/INFO]: Waiting for player to load...
+[00:10:10] [Render thread/INFO]: Waiting for player to load...
+[00:10:10] [Render thread/INFO]: Waiting for player to load...
+[00:10:10] [Render thread/INFO]: Waiting for player to load...
+[00:10:10] [Render thread/INFO]: Waiting for player to load...
+[00:10:10] [Render thread/INFO]: Waiting for player to load...
+[00:10:10] [Server thread/INFO]: Preparing spawn area: 29%
+[00:10:10] [Render thread/INFO]: Waiting for player to load...
+[00:10:10] [Render thread/INFO]: Waiting for player to load...
+[00:10:10] [Render thread/INFO]: Waiting for player to load...
+[00:10:10] [Render thread/INFO]: Waiting for player to load...
+[00:10:10] [Render thread/INFO]: Waiting for player to load...
+[00:10:10] [Render thread/INFO]: Waiting for player to load...
+[00:10:10] [Render thread/INFO]: Waiting for player to load...
+[00:10:10] [Render thread/INFO]: Waiting for player to load...
+[00:10:10] [Render thread/INFO]: Waiting for player to load...
+[00:10:10] [Render thread/INFO]: Waiting for player to load...
+[00:10:10] [Render thread/INFO]: Waiting for player to load...
+[00:10:11] [Server thread/INFO]: Preparing spawn area: 29%
+[00:10:11] [Render thread/INFO]: Waiting for player to load...
+[00:10:11] [Render thread/INFO]: Waiting for player to load...
+[00:10:11] [Render thread/INFO]: Waiting for player to load...
+[00:10:11] [Render thread/INFO]: Waiting for player to load...
+[00:10:11] [Render thread/INFO]: Waiting for player to load...
+[00:10:11] [Render thread/INFO]: Waiting for player to load...
+[00:10:11] [Render thread/INFO]: Waiting for player to load...
+[00:10:11] [Render thread/INFO]: Waiting for player to load...
+[00:10:11] [Render thread/INFO]: Waiting for player to load...
+[00:10:11] [Server thread/INFO]: Preparing spawn area: 57%
+[00:10:11] [Render thread/INFO]: Waiting for player to load...
+[00:10:11] [Render thread/INFO]: Waiting for player to load...
+[00:10:11] [Render thread/INFO]: Waiting for player to load...
+[00:10:11] [Render thread/INFO]: Waiting for player to load...
+[00:10:11] [Render thread/INFO]: Waiting for player to load...
+[00:10:11] [Render thread/INFO]: Waiting for player to load...
+[00:10:11] [Render thread/INFO]: Waiting for player to load...
+[00:10:11] [Render thread/INFO]: Waiting for player to load...
+[00:10:11] [Render thread/INFO]: Waiting for player to load...
+[00:10:11] [Render thread/INFO]: Waiting for player to load...
+[00:10:11] [Render thread/INFO]: Waiting for player to load...
+[00:10:12] [Server thread/INFO]: Preparing spawn area: 57%
+[00:10:12] [Render thread/INFO]: Waiting for player to load...
+[00:10:12] [Render thread/INFO]: Waiting for player to load...
+[00:10:12] [Render thread/INFO]: Waiting for player to load...
+[00:10:12] [Render thread/INFO]: Waiting for player to load...
+[00:10:12] [Render thread/INFO]: Waiting for player to load...
+[00:10:12] [Render thread/INFO]: Waiting for player to load...
+[00:10:12] [Render thread/INFO]: Waiting for player to load...
+[00:10:12] [Render thread/INFO]: Waiting for player to load...
+[00:10:12] [Server thread/INFO]: Time elapsed: 5893 ms
+[00:10:12] [Render thread/INFO]: Connected to a modded server.
+[00:10:12] [Render thread/INFO]: Waiting for player to load...
+[00:10:12] [Render thread/INFO]: Waiting for player to load...
+[00:10:12] [Render thread/INFO]: Waiting for player to load...
+[00:10:12] [Render thread/INFO]: Waiting for player to load...
+[00:10:12] [Render thread/INFO]: Waiting for player to load...
+[00:10:12] [Render thread/INFO]: Waiting for player to load...
+[00:10:12] [Server thread/INFO]: Offline[local:E:189598fb] logged in with entity id 19 at (8.5, 138.0, -2.5)
+[00:10:12] [Render thread/INFO]: Waiting for player to load...
+[00:10:12] [Server thread/INFO]: System chat: Offline joined the game
+[00:10:12] [Server thread/INFO]: Changing view distance to 12, from 10
+[00:10:12] [Server thread/INFO]: Changing simulation distance to 12, from 0
+[00:10:12] [Render thread/INFO]: Loaded 2 advancements
+[00:10:12] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:12] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:13] [Render thread/WARN]: Requested post effect does not exist: minecraft:end_of_frame
+[00:10:13] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[00:10:13] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:13] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:13] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:13] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:13] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:13] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:13] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:13] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:13] [Render thread/INFO]: Range Sight: put keys saved by an older version back to the numpad
+[00:10:13] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:13] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:13] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[00:10:14] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:14] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:14] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:14] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:14] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:14] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:14] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:14] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:14] [Render thread/INFO]: Range Sight client self-test: default keys OK (9 keys)
+[00:10:14] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:14] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:14] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[00:10:14] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:14] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:14] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:14] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:14] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:14] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:14] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:14] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:14] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:14] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:14] [Render thread/INFO]: Resizing Chunk Sections Command Buffer, capacity limit of 2 reached during a single frame. New capacity will be 16.
+[00:10:14] [Render thread/INFO]: Resizing Chunk Sections Instanced, capacity limit of 2 reached during a single frame. New capacity will be 16.
+[00:10:15] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:15] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:15] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:15] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:15] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:15] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:15] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:15] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:15] [Render thread/INFO]: Range Sight client self-test: built a beacon pyramid at BlockPos{x=11, y=145, z=0} and a trial spawner + vault at BlockPos{x=-1, y=145, z=-9}
+[00:10:15] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:15] [Render thread/INFO]: [System] [CHAT] Range Sight is ready: press Keypad 0 to show every range, or the numpad keys for one type. Change keys and colors in Options > Controls or the Range Sight settings.
+[00:10:15] [Render thread/INFO]: [System] [CHAT] Range Sight: your settings file had a mistake, so the defaults are used. Your old file was kept as config/rangesight.json.broken-20261230-000957.
+[00:10:15] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:15] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:15] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:15] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:15] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:15] [Render thread/INFO]: Resizing Chunk Sections Command Buffer, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[00:10:15] [Render thread/INFO]: Resizing Chunk Sections Instanced, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[00:10:15] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:15] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:15] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:15] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:15] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@35451ba6
+[00:10:15] [Render thread/INFO]: Range Sight drawing 13 outlines
+[00:10:15] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:15] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:15] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:16] [Render thread/INFO]: Range Sight rendered its first frame of outlines
+[00:10:16] [Render thread/INFO]: Resizing Chunk Sections Command Buffer, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[00:10:16] [Render thread/INFO]: Resizing Chunk Sections Instanced, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[00:10:16] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:16] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:16] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:16] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:16] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:16] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:16] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:16] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:16] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:16] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:16] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:16] [Server thread/INFO]: System chat: Offline has reached the goal [Beaconator]
+[00:10:16] [Server thread/INFO]: System chat: Offline has made the advancement [Bring Home the Beacon]
+[00:10:16] [Render thread/INFO]: [System] [CHAT] Offline has reached the goal [Beaconator]
+[00:10:16] [Render thread/INFO]: [System] [CHAT] Offline has made the advancement [Bring Home the Beacon]
+[00:10:16] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:16] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:16] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:17] [Render thread/INFO]: Loaded 8 advancements
+[00:10:17] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:17] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:17] [Render thread/INFO]: Range Sight client self-test: Overworld OK (26 outlines, trial spawner 14 + vault 4 found), going to the Nether
+[00:10:17] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:17] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:17] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:17] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:17] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:17] [Server thread/INFO]: System chat: Offline has made the advancement [We Need to Go Deeper]
+[00:10:17] [Server thread/INFO]: System chat: Teleported Offline to 0.500000, 128.000000, 0.500000
+[00:10:17] [Render thread/INFO]: Resizing Chunk Sections Command Buffer, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[00:10:17] [Render thread/INFO]: Resizing Chunk Sections Instanced, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[00:10:17] [Render thread/INFO]: [System] [CHAT] Offline has made the advancement [We Need to Go Deeper]
+[00:10:17] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:17] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:17] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:17] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:17] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:17] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:17] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:17] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:17] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:17] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:17] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:17] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:17] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:17] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:17] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:17] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:17] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:17] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:17] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:17] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:18] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:18] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:18] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:18] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:18] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:18] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:18] [Render thread/INFO]: Loaded 32 advancements
+[00:10:18] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:18] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:18] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:18] [Render thread/INFO]: Loaded 32 advancements
+[00:10:18] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:18] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:18] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:18] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:18] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:18] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@106f2425
+[00:10:18] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:18] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:18] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:19] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:19] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:19] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:19] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:19] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:19] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:19] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:19] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:19] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:19] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:19] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:19] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:19] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:19] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:19] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:19] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:19] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:19] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:19] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:19] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:20] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:20] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:20] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:20] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:20] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:20] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:20] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:20] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:20] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:20] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:20] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:20] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:20] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:20] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:20] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:20] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:20] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:20] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:20] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:20] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:20] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:21] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:21] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:21] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:21] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:21] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:21] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:21] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:21] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:21] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:21] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:21] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:21] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:21] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:21] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:21] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:21] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:21] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:21] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:22] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:22] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:22] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:22] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:22] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:22] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:22] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:22] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:22] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:22] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:22] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:22] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:22] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:22] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:22] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:22] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:22] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:22] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:22] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:22] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:22] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:22] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:23] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:23] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:23] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:23] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:23] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:23] [Render thread/INFO]: Range Sight client self-test: Nether OK (1 outlines, no spawn chunks), going back
+[00:10:23] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:23] [Server thread/INFO]: System chat: Teleported Offline to 0.000000, 134.000000, 0.000000
+[00:10:23] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@325a781c
+[00:10:23] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@325a781c
+[00:10:23] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@325a781c
+[00:10:23] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@325a781c
+[00:10:23] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@325a781c
+[00:10:23] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@325a781c
+[00:10:23] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@325a781c
+[00:10:23] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@325a781c
+[00:10:23] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@325a781c
+[00:10:23] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@325a781c
+[00:10:23] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@325a781c
+[00:10:23] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@325a781c
+[00:10:23] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@325a781c
+[00:10:23] [Render thread/INFO]: Screen not yet null: net.minecraft.client.gui.screens.LevelLoadingScreen@325a781c
+[00:10:23] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:24] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:24] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:24] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:24] [Server thread/INFO]: Player Offline standing on air - force-sending blocks below
+[00:10:24] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:24] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:24] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:24] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:24] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:24] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:24] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:24] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:24] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:24] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:24] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:24] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:24] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:24] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:24] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:25] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:25] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:25] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:25] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:25] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:25] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:25] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:25] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:25] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:25] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:25] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:25] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:25] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:25] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:25] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:25] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:25] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:25] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:25] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:26] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:26] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:26] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:26] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:26] [Render thread/INFO]: Resizing Chunk Sections Command Buffer, capacity limit of 128 reached during a single frame. New capacity will be 256.
+[00:10:26] [Render thread/INFO]: Resizing Chunk Sections Instanced, capacity limit of 128 reached during a single frame. New capacity will be 256.
+[00:10:26] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:26] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:26] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:26] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:26] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:26] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:26] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:26] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:26] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:26] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:26] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:26] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:26] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:26] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:26] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:26] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:27] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:27] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:27] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:27] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:27] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:27] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:27] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:27] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:27] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:27] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:27] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:27] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:27] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:27] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:27] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:27] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:27] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:27] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:27] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:27] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:27] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:27] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:28] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:28] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:28] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:28] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:28] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:28] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:28] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:28] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:28] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "look.style": not-a-value. Using the default (lines) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "lineWidth": 1010. Using the default (2) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "look.lineOpacity": 1100. Using the default (100) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "look.playerRing": maybe. Using the default (true) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "particles.type": not-a-value. Using the default (dust) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "particles.size": 1004. Using the default (1) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "particles.spacing": 1008. Using the default (1.5) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "particles.lifetime": 1200. Using the default (20) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "particles.max": 6000. Using the default (1500) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "colors.preset": not-a-value. Using the default (default) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "colors.sculkDarkness": not-a-value. Using the default (auto) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "colors.spawnerBox": not-a-value. Using the default (auto) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "colors.messages": not-a-value. Using the default (#55FFFF) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "colors.messageOn": not-a-value. Using the default (#55FF55) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "colors.messageOff": not-a-value. Using the default (#FF5555) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "hud.textColor": not-a-value. Using the default (#FFFFFF) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "hud.backgroundColor": not-a-value. Using the default (#000000) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "hud.enabled": maybe. Using the default (false) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "hud.corner": not-a-value. Using the default (top_left) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "hud.offsetX": 2000. Using the default (4) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "hud.offsetY": 2000. Using the default (4) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "hud.scale": 1300. Using the default (100) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "hud.opacity": 1100. Using the default (100) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "hud.background": maybe. Using the default (true) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "hud.showTitle": maybe. Using the default (true) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "hud.showCounts": maybe. Using the default (true) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "hud.showNearest": maybe. Using the default (true) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "hud.showOff": maybe. Using the default (false) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "hud.compact": maybe. Using the default (false) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "scanChunks": 1016. Using the default (6) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "behavior.updateTicks": 1200. Using the default (20) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "behavior.maxOutlines": 1256. Using the default (48) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "behavior.nearestPerType": 1020. Using the default (0) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "behavior.messages": maybe. Using the default (true) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "behavior.firstJoinTip": maybe. Using the default (true) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "sound.enabled": maybe. Using the default (false) for that setting.
+[00:10:28] [Render thread/WARN]: Range Sight: config/rangesight.json has a bad value for "sound.volume": 1100. Using the default (100) for that setting.
+[00:10:28] [Render thread/INFO]: Range Sight client self-test: every setting: bad value -> default, good value kept, reset OK (37 settings)
+[00:10:28] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:28] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:28] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:28] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:28] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:28] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:28] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:28] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:29] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:29] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:29] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:29] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:29] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:29] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:29] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:29] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:29] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:29] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:29] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:29] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:29] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:29] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:29] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:29] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:29] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:29] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:29] [Render thread/INFO]: Resizing Chunk Sections Command Buffer, capacity limit of 256 reached during a single frame. New capacity will be 512.
+[00:10:29] [Render thread/INFO]: Resizing Chunk Sections Instanced, capacity limit of 256 reached during a single frame. New capacity will be 512.
+[00:10:30] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:30] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:30] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:30] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:30] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:30] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:30] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:30] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:30] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:30] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:30] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:30] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:30] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:30] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:30] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:30] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:30] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:30] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:30] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:30] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:30] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:30] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:30] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:30] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:30] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:31] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:31] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:31] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:31] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:31] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:31] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:31] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:31] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:31] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:31] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:31] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:31] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:31] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:31] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:31] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:32] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:32] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:32] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:32] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:32] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:32] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:32] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:32] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:32] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:32] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:32] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:32] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:32] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:32] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:32] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:32] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:32] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:32] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:32] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:32] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:32] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:33] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:33] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:33] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:33] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:33] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:33] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:33] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:33] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:33] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:33] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:33] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:33] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:33] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:33] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:33] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:33] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:33] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:33] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:33] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:33] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:33] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:34] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:34] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:34] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:34] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:34] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:34] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:34] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:34] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:34] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:34] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:34] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:34] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:34] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:34] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:34] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:34] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:34] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:34] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:34] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:34] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:34] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:35] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:35] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:35] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:35] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:35] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:35] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:35] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:35] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:35] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:35] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:35] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:35] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:35] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:35] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:35] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:35] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:35] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:35] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:35] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:35] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:36] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:36] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:36] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:36] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:36] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:36] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:36] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:36] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:36] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:36] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:36] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:36] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:36] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:36] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:36] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:36] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:36] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:36] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:36] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:37] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:37] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:37] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:37] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:37] [Render thread/INFO]: Resizing Chunk Sections Command Buffer, capacity limit of 512 reached during a single frame. New capacity will be 1024.
+[00:10:37] [Render thread/INFO]: Resizing Chunk Sections Instanced, capacity limit of 512 reached during a single frame. New capacity will be 1024.
+[00:10:37] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:37] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:37] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:37] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:37] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:37] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:37] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:37] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:37] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:37] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:37] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:37] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:37] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:37] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:37] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:37] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:37] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:37] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:38] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:38] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:38] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:38] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:38] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:38] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:38] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:38] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:38] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:38] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:38] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:38] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:38] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:38] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:38] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:38] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:38] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:38] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:38] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:38] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:39] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:39] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:39] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:39] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:39] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:39] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:39] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:39] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:39] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:39] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:39] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:39] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:39] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:39] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:39] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:39] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:39] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:39] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:39] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:39] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:39] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:39] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:40] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:40] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:40] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:40] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:40] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:40] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:40] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:40] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:40] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:40] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:40] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:40] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:40] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:40] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:40] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:40] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:40] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:40] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:41] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:41] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:41] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:41] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:41] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:41] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:41] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:41] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:41] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:41] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:41] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:41] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:41] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:41] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:41] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:41] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:41] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:41] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:41] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:41] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:42] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:42] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:42] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:42] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:42] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:42] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:42] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:42] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:42] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:42] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:42] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:42] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:42] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:42] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:42] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:42] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:42] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:42] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:42] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:42] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:43] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:43] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:43] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:43] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:43] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:43] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:43] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:43] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:43] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:43] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:43] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:43] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:43] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:43] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:43] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:43] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:43] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:43] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:43] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:43] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:43] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:44] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:44] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:44] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:44] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:44] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:44] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:44] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:44] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:44] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:44] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:44] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:44] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:44] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:44] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:44] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:44] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:44] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:44] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:44] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:45] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:45] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:45] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:45] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:45] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:45] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:45] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:45] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:45] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:45] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:45] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.TestHooks$Hold@16e84d93
+[00:10:45] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@59f5a376
+[00:10:45] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@59f5a376
+[00:10:45] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@59f5a376
+[00:10:45] [Server thread/INFO]: Saving and pausing game...
+[00:10:45] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[00:10:45] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[00:10:45] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[00:10:45] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@59f5a376
+[00:10:45] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@59f5a376
+[00:10:45] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@59f5a376
+[00:10:45] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@59f5a376
+[00:10:45] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@59f5a376
+[00:10:45] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@59f5a376
+[00:10:46] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@59f5a376
+[00:10:46] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@59f5a376
+[00:10:46] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@59f5a376
+[00:10:46] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@59f5a376
+[00:10:46] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@25639668
+[00:10:46] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@25639668
+[00:10:46] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@25639668
+[00:10:46] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@25639668
+[00:10:46] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@25639668
+[00:10:46] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@25639668
+[00:10:46] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@25639668
+[00:10:46] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@25639668
+[00:10:46] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@25639668
+[00:10:46] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@25639668
+[00:10:46] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@25639668
+[00:10:46] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@25639668
+[00:10:46] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@25639668
+[00:10:46] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@5e783f78
+[00:10:46] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@5e783f78
+[00:10:46] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@5e783f78
+[00:10:46] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@5e783f78
+[00:10:47] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@5e783f78
+[00:10:47] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@5e783f78
+[00:10:47] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@5e783f78
+[00:10:47] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@5e783f78
+[00:10:47] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@5e783f78
+[00:10:47] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@5e783f78
+[00:10:47] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@5e783f78
+[00:10:47] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@5e783f78
+[00:10:47] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@5e783f78
+[00:10:47] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@713c8cbb
+[00:10:47] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@713c8cbb
+[00:10:47] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@713c8cbb
+[00:10:47] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@713c8cbb
+[00:10:47] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@713c8cbb
+[00:10:47] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@713c8cbb
+[00:10:47] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@713c8cbb
+[00:10:47] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@713c8cbb
+[00:10:47] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@713c8cbb
+[00:10:47] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@713c8cbb
+[00:10:47] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@713c8cbb
+[00:10:48] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@713c8cbb
+[00:10:48] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@713c8cbb
+[00:10:48] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@51d26fed
+[00:10:48] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@51d26fed
+[00:10:48] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@51d26fed
+[00:10:48] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@51d26fed
+[00:10:48] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@51d26fed
+[00:10:48] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@51d26fed
+[00:10:48] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@51d26fed
+[00:10:48] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@51d26fed
+[00:10:48] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@51d26fed
+[00:10:48] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@51d26fed
+[00:10:48] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@51d26fed
+[00:10:48] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@51d26fed
+[00:10:48] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@51d26fed
+[00:10:48] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@51d26fed
+[00:10:48] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@51d26fed
+[00:10:48] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@51d26fed
+[00:10:48] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@51d26fed
+[00:10:48] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@51d26fed
+[00:10:49] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@51d26fed
+[00:10:49] [Render thread/INFO]: Range Sight client self-test: live settings: colors, presets, opacity, ring, lines/particles, particle types, spacing, limit, HUD, scan speed, outline limit, nearest of each, messages, sounds, tip, settings pages, Reset OK
+[00:10:49] [Render thread/INFO]: Range Sight client self-test: settings OK (283 checks)
+[00:10:49] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@46059b73
+[00:10:49] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@46059b73
+[00:10:49] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@46059b73
+[00:10:49] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@46059b73
+[00:10:49] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@46059b73
+[00:10:49] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@46059b73
+[00:10:49] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@46059b73
+[00:10:49] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@46059b73
+[00:10:49] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@46059b73
+[00:10:49] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@46059b73
+[00:10:49] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@46059b73
+[00:10:49] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@46059b73
+[00:10:49] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@46059b73
+[00:10:49] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@46059b73
+[00:10:49] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@46059b73
+[00:10:49] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@46059b73
+[00:10:49] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@46059b73
+[00:10:49] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@46059b73
+[00:10:49] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@46059b73
+[00:10:49] [Render thread/INFO]: Screen not yet null: com.cosmiclogic.rangesight.client.SettingsScreen@46059b73
+[00:10:49] [Render thread/INFO]: Range Sight client self-test PASS: found the beacon's 50-block range in the Overworld and the Nether, plus trial spawner and vault ranges, old outlines were cleared on the dimension change, every setting works (bad values fall back, reset works), and the settings screen works
+[00:10:50] [Render thread/INFO]: Running game tests...
+[00:10:50] [Server thread/INFO]: TestFunctions: []
+[00:10:50] [Render thread/INFO]: No tests found, Successfully finished.
+[00:10:50] [Server thread/INFO]: Stopping server
+[00:10:50] [Server thread/INFO]: Saving players
+[00:10:50] [Server thread/INFO]: Offline lost connection: Server closed
+[00:10:50] [Server thread/INFO]: System chat: Offline left the game
+[00:10:50] [Server thread/INFO]: Stopping singleplayer server as player logged out
+[00:10:50] [Server thread/INFO]: Saving worlds
+[00:10:50] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[00:10:51] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[00:10:51] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[00:10:51] [Render thread/INFO]: Stopping!
