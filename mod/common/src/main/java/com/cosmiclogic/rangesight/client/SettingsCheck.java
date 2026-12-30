@@ -373,7 +373,13 @@ public final class SettingsCheck {
         // Spacing and the particle limit change how many points an outline gets.
         add(1, p -> {
             RangeConfig c = p.config();
-            List<RangeShape> shapes = p.rescan();
+            // only the beacon: a village next to it can have so many outlines that both reach the limit
+            List<RangeShape> shapes = new java.util.ArrayList<RangeShape>(p.rescan());
+            for (java.util.Iterator<RangeShape> it = shapes.iterator(); it.hasNext(); ) {
+                if (it.next().type != RangeType.BEACON) {
+                    it.remove();
+                }
+            }
             c.set(set("particles.spacing"), "0.5");
             c.set(set("particles.max"), "5000");
             int dense = ParticlePoints.make(shapes, c, 64, (x, y, z, argb) -> { });
@@ -619,7 +625,7 @@ public final class SettingsCheck {
             check(p, p.config().picks().isEmpty(), "the quick menu did not bring the hidden block back");
             savedA = p.messages();
             savedB = p.hints();
-            p.pick(0, -100000, 0, false);
+            p.pick(0, 100000, 0, false);   // straight up: under the feet there may be anything
             check(p, p.messages() == savedA && p.hints() == savedB + 1, "nothing to pick: no tip");
             p.config().resetToDefaults();
             p.config().hintShown = true;

@@ -444,7 +444,8 @@ final class ClientSelfTest {
 
         @Override
         public List<RangeShape> preview(boolean down) {
-            Features.preview(mc, config, mc.player.getEyePosition(1f), new net.minecraft.world.phys.Vec3(0, down ? -1 : 1, 0));
+            // up means above every tree: a leaf over the player would be a place for the block
+            Features.preview(mc, config, mc.player.getEyePosition(1f).add(0, down ? 0 : 400, 0), new net.minecraft.world.phys.Vec3(0, down ? -1 : 1, 0));
             return Features.drawn(RangeClient.rescanNow(), config);
         }
 
