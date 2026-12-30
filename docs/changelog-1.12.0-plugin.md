@@ -10,7 +10,4 @@
 - `/range help` and tab completion know the new command where it's allowed.
 - Players who only have slime chunks on don't make the server look for range blocks.
 
-## Fixed
-- Nothing this time.
-
 Tested automatically on a real Paper server for every supported Minecraft version before release, and compared with the server's own slime chunks.

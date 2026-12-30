@@ -11,7 +11,4 @@
 - Text boxes in the settings can hold longer text.
 - Slime chunks are only worked out again when you walk into another chunk or change a setting, so they cost next to nothing. They're off until you switch them on.
 
-## Fixed
-- Nothing this time.
-
 Tested automatically in a real game on every Minecraft version and loader before release, including a check of 3,600 chunks against the game's own slime chunks.
