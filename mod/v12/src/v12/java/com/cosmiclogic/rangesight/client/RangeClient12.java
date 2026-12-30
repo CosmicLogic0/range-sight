@@ -870,7 +870,7 @@ public final class RangeClient12 {
         @Override
         public List<RangeShape> preview(boolean down) {
             // up means above every tree: a leaf over the player would be a place for the block
-            RangeClient12.preview(mc, mc.player.getPositionEyes(1f).addVector(0, down ? 0 : 400, 0), new net.minecraft.util.math.Vec3d(0, down ? -1 : 1, 0));
+            RangeClient12.preview(mc, mc.player.getPositionEyes(1f).add(new net.minecraft.util.math.Vec3d(0, down ? 0 : 400, 0)), new net.minecraft.util.math.Vec3d(0, down ? -1 : 1, 0));
             scanNow(mc);
             return drawn(mc);
         }
