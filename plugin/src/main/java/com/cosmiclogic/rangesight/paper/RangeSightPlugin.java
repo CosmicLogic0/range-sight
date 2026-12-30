@@ -171,9 +171,10 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
                 rememberRanges(player, p, types); // the saved spot was missing or bad
             }
             Spot spot = spots.get(player.getUniqueId());
-            drawer.draw(player, types, p, spot, ownSpots.get(player.getUniqueId()));
+            Spot own = ownSpot(player, p);
+            drawer.draw(player, types, p, spot, own);
             if (p.actionbar) {
-                String line = drawer.summary(player, types, p, spot, ownSpots.get(player.getUniqueId()));
+                String line = drawer.summary(player, types, p, spot, own);
                 if (line != null && !Effects.actionBar(player, line) && !warnedActionBar) {
                     warnedActionBar = true;
                     getLogger().warning("This server can't show text above the hotbar; the Range Sight summary is off here.");
@@ -293,6 +294,9 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
             if (why == null && args.length > 2) {
                 why = mine.set("area", args[2], settings.limits);
             }
+            if (why == null && args.length > 3) { // "/range custom 40 cylinder 10": and its height
+                why = mine.set("height", args[3], settings.limits);
+            }
             if (why != null) {
                 LogicText.send(player, PREFIX, "&cYour own range: " + why + ".");
                 return true;
@@ -317,6 +321,15 @@ public final class RangeSightPlugin extends JavaPlugin implements Listener {
             }
         }
         return true;
+    }
+
+    /** The middle of the player's own range: their picked spot, or where they are now if it moves with them. */
+    private Spot ownSpot(Player player, PlayerPrefs p) {
+        if (!p.follow) {
+            return ownSpots.get(player.getUniqueId());
+        }
+        org.bukkit.Location at = player.getLocation();
+        return Spot.block(player.getWorld().getName(), at.getX(), at.getY(), at.getZ());
     }
 
     /** A switch message, unless the player turned messages off. */

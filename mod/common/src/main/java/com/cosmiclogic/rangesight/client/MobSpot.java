@@ -35,20 +35,39 @@ public final class MobSpot {
             out.add(RangeShape.sphere(RangeType.MOB_SPAWN, color, spot.x, spot.y, spot.z, RangeMath.MOB_DESPAWN_INSTANT));
         }
         // The player's own range (1.7.0) starts from the middle of the block they stand on, like measuring with blocks.
-        spot = spot(config, RangeType.CUSTOM, here, Math.floor(px) + 0.5, Math.floor(py + 0.01), Math.floor(pz) + 0.5);
+        double bx = Math.floor(px) + 0.5;
+        double by = Math.floor(py + 0.01);
+        double bz = Math.floor(pz) + 0.5;
+        spot = spot(config, RangeType.CUSTOM, here, bx, by, bz);
+        if (config.customFollow && config.isEnabled(RangeType.CUSTOM)) {
+            spot = new MobSpot(here, bx, by, bz); // the picked spot is kept for when following is switched off again
+        }
         if (spot != null) {
-            int color = config.color(RangeType.CUSTOM);
-            int r = config.customRadius;
-            switch (config.customShape) {
-                case "circle":
-                    out.add(RangeShape.circle(RangeType.CUSTOM, color, spot.x, spot.y + 0.05, spot.z, r));
-                    break;
-                case "cube":
-                    out.add(RangeShape.column(RangeType.CUSTOM, color, spot.x - r, spot.z - r, spot.x + r, spot.z + r, spot.y - r, spot.y + r));
-                    break;
-                default:
-                    out.add(RangeShape.sphere(RangeType.CUSTOM, color, spot.x, spot.y, spot.z, r));
-            }
+            out.add(own(config, spot));
+        }
+    }
+
+    /** The player's own range around this spot, in the size and shape they chose. */
+    private static RangeShape own(RangeConfig config, MobSpot spot) {
+        int color = config.color(RangeType.CUSTOM);
+        int r = config.customRadius;
+        boolean corner = config.customMiddle.equals("corner");
+        double cx = spot.x + (corner ? 0.5 : 0);
+        double cz = spot.z + (corner ? 0.5 : 0);
+        // Height 0: as far up and down as to the sides. Otherwise that many blocks up from the ground.
+        double low = config.customHeight == 0 ? spot.y - r : spot.y;
+        double high = config.customHeight == 0 ? spot.y + r : spot.y + config.customHeight;
+        switch (config.customShape) {
+            case "circle":
+                return RangeShape.circle(RangeType.CUSTOM, color, cx, spot.y + 0.05, cz, r);
+            case "blocks":
+                return RangeShape.blocks(RangeType.CUSTOM, color, spot.x, spot.y + 0.05, spot.z, r, corner);
+            case "cylinder":
+                return RangeShape.cylinder(RangeType.CUSTOM, color, cx, cz, r, low, high);
+            case "cube":
+                return RangeShape.column(RangeType.CUSTOM, color, cx - r, cz - r, cx + r, cz + r, low, high);
+            default:
+                return RangeShape.sphere(RangeType.CUSTOM, color, cx, spot.y, cz, r);
         }
     }
 

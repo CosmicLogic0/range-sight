@@ -204,9 +204,24 @@ final class PrefsSelfTest {
             check(one.size() == 1 && count(one, types, own) > 100, "own range (" + area + ") is not drawn");
             check(one.get(0).contains(new org.bukkit.Location(anywhere, 29, 64, 5)) && !one.get(0).contains(new org.bukkit.Location(anywhere, 30, 64, 5)),
                     "own range (" + area + ") is not 40 blocks");
-            check(one.get(0).contains(new org.bukkit.Location(anywhere, -10, 110, 5)) == area.equals("circle"), "own range (" + area + ") has the wrong height");
+            check(one.get(0).contains(new org.bukkit.Location(anywhere, -10, 110, 5)) == (area.equals("circle") || area.equals("blocks")), "own range (" + area + ") has the wrong height");
         }
         check(RangeDrawer.ownSource(mine, own, "world").isEmpty() && RangeDrawer.ownSource(null, own, "world").isEmpty(), "own range shown in another world");
+        // height, an even width around a corner, and the blocks of a round build
+        own.set("height", "10", all);
+        own.set("area", "cylinder", all);
+        RangeDrawer.Source tall = RangeDrawer.ownSource(mine, own, "some world").get(0);
+        check(tall.minY == 64 && tall.maxY == 74 && tall.contains(new org.bukkit.Location(anywhere, -10, 73, 5))
+                && !tall.contains(new org.bukkit.Location(anywhere, -10, 75, 5)), "own cylinder is not 10 blocks high");
+        own.set("area", "blocks", all);
+        own.set("radius", "5", all);
+        own.set("middle", "corner", all);
+        RangeDrawer.Source round = RangeDrawer.ownSource(mine, own, "some world").get(0);
+        check(round.blocks.size() == BlockCircle.cells(5, true).size() && round.cx == -10 && round.radius == 5, "own block circle is not 10 blocks wide");
+        own.set("middle", "block", all);
+        own.set("height", "0", all);
+        own.set("area", "cube", all);
+        own.set("radius", "40", all);
         tight.maxRadius = 32;
         check(own.set("radius", "33", tight) != null && own.set("radius", "32", tight) == null, "the owner's biggest range was not kept");
         own.set("remember", "on", all);

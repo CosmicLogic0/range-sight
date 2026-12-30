@@ -46,7 +46,7 @@ Shows exactly what Minecraft counts as a village: the 16-block sections with a c
 Stand on a spot, like where you'll AFK, and type `/range mobspawn`. You see how mobs behave around you there: none spawn within 24 blocks, they may disappear past 32, and monsters always disappear past 128 (mobs with a name tag stay). The outlines stay on that spot while you walk away and build your farm.
 
 ### 📏 Your own range
-Building something round, or keeping a farm 128 blocks away? `/range custom 40` draws a range of any size (1 to 256 blocks) around the block you stand on: a sphere, a flat circle for round builds, or a cube. It stays there while you build.
+Building something round, or keeping a farm 128 blocks away? `/range custom 40` draws a range of any size (1 to 256 blocks) around the block you stand on: a sphere, circle, cylinder or cube. It stays there while you build, or follows you if you like. `/range custom 10 blocks` marks exactly which blocks to place for a round tower.
 
 ### 🔭 Visible from far away
 Outlines use long-distance particles of every type and size, so a 50-block beacon range shows completely, not just the part within 32 blocks of you. Server owners can turn this off in `config.yml`.
@@ -70,7 +70,7 @@ Range blocks near each player are looked up every few seconds, not every tick, a
 |---|---|
 | **/range** | Every range on, or off if some are on |
 | **/range beacon** | Beacon range on / off (also: `conduit`, `spawner`, `raid`, `sculk`, `spawnchunks`, `trial`, `village`, `mobspawn`) |
-| **/range custom 40** | Your own range around the block you stand on: any size from 1 to 256, add `circle` or `cube` for another shape |
+| **/range custom 40** | Your own range around the block you stand on: any size from 1 to 256, add `circle`, `blocks`, `cylinder` or `cube` for another shape |
 | **/range all** | Every range on |
 | **/range off** | Every range off |
 | **/range list** | Shows every range type, its color and whether it's on |

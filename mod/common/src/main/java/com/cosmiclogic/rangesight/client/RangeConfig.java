@@ -80,7 +80,8 @@ public final class RangeConfig {
     public static final String[] STYLES = {"lines", "particles", "both"};
     public static final String[] PARTICLE_TYPES = {"dust", "end_rod", "flame", "happy_villager", "crit"};
     public static final String[] CORNERS = {"top_left", "top_right", "bottom_left", "bottom_right"};
-    public static final String[] CUSTOM_SHAPES = {"sphere", "circle", "cube"};
+    public static final String[] CUSTOM_SHAPES = {"sphere", "circle", "blocks", "cylinder", "cube"};
+    public static final String[] CUSTOM_MIDDLES = {"block", "corner"};
     public static final String[] PRESETS = {"default", "colorblind", "high_contrast", "custom"};
 
     /** Every setting except the per-range on/off and colors (those live under "types"). */
@@ -129,7 +130,10 @@ public final class RangeConfig {
             new Setting(PAGE_BEHAVIOR, "sound.volume", "soundVolume", Kind.INT, 0, 100, 10),
             // Extras
             new Setting(PAGE_EXTRAS, "custom.radius", "customRadius", Kind.INT, 1, 256, 1),
-            new Setting(PAGE_EXTRAS, "custom.shape", "customShape", Kind.CHOICE, 0, 0, 0, CUSTOM_SHAPES)));
+            new Setting(PAGE_EXTRAS, "custom.shape", "customShape", Kind.CHOICE, 0, 0, 0, CUSTOM_SHAPES),
+            new Setting(PAGE_EXTRAS, "custom.height", "customHeight", Kind.INT, 0, 384, 1),
+            new Setting(PAGE_EXTRAS, "custom.middle", "customMiddle", Kind.CHOICE, 0, 0, 0, CUSTOM_MIDDLES),
+            new Setting(PAGE_EXTRAS, "custom.follow", "customFollow", Kind.BOOL, 0, 0, 0)));
 
     // ---- Look (defaults = how Range Sight looked before these settings existed)
     public String style = "lines";
@@ -189,6 +193,12 @@ public final class RangeConfig {
     /** The player's own range (1.7.0): blocks from the spot to the edge, and what it looks like. */
     public int customRadius = 16;
     public String customShape = "sphere";
+    /** Cylinders and boxes: blocks up from the ground; 0 = as far up and down as to the sides. */
+    public int customHeight = 0;
+    /** The middle is a block (odd widths) or the corner between four blocks (even widths). */
+    public String customMiddle = "block";
+    /** The range moves along with the player instead of staying on its spot. */
+    public boolean customFollow = false;
 
     /** Automatic test only (CI): config/rangesight-selftest.txt exists (or old "selfTest": true). Never saved. */
     public boolean selfTest;

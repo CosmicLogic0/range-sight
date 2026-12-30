@@ -269,6 +269,27 @@ public final class SettingsCheck {
             c.set(set("custom.shape"), "cube");
             s = own(p.rescan());
             check(p, s != null && s.kind == RangeShape.Kind.COLUMN && s.c - s.a == 80 && s.maxY - s.minY == 80, "your own range is not a 40-block cube");
+            c.set(set("custom.height"), "10");
+            s = own(p.rescan());
+            check(p, s != null && s.maxY - s.minY == 10 && p.stats().inside(RangeType.CUSTOM), "your own range is not a 10-block high box");
+            c.set(set("custom.shape"), "cylinder");
+            s = own(p.rescan());
+            check(p, s != null && s.kind == RangeShape.Kind.CIRCLE && s.maxY - s.minY == 10 && s.playerRing(s.minY + 1).length > 0
+                    && p.stats().inside(RangeType.CUSTOM), "your own range is not a 10-block high cylinder");
+            c.set(set("custom.shape"), "blocks");
+            c.set(set("custom.radius"), "5");
+            s = own(p.rescan());
+            check(p, s != null && s.segments.length == BlockCircle.cells(5, false).size() * 24 && s.c - s.a == 11, "your own range is not an 11 blocks wide block circle");
+            c.set(set("custom.middle"), "corner");
+            s = own(p.rescan());
+            check(p, s != null && s.c - s.a == 10 && Math.abs((s.a + s.c) / 2 - Math.rint((s.a + s.c) / 2)) < 0.001, "the middle of your own range is not a corner");
+            c.set(set("custom.middle"), "block");
+            List<RangeShape> walked = new ArrayList<>();
+            c.set(set("custom.follow"), "true");
+            MobSpot kept = c.spot(RangeType.CUSTOM);
+            MobSpot.add(c, kept.dimension, kept.x + 100, kept.y, kept.z, walked);
+            check(p, own(walked) != null && own(walked).c > kept.x + 100 && c.spot(RangeType.CUSTOM) == kept, "your own range did not follow");
+            c.set(set("custom.follow"), "false");
             p.pressKey(RangeType.CUSTOM);
             check(p, own(p.rescan()) == null && c.spot(RangeType.CUSTOM) == null, "your own range still shown while off");
             p.pressKey(RangeType.CUSTOM);

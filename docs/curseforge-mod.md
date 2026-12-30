@@ -48,7 +48,7 @@ See exactly what Minecraft counts as a village: the 16-block sections with a cla
 Stand on a spot, like where you'll AFK, and press **Numpad \***. You see how mobs behave around you there: none spawn within 24 blocks, they may disappear past 32, and monsters always disappear past 128 (mobs with a name tag stay). The outlines stay on that spot while you walk away and build your farm.
 
 ### 📏 Your own range
-Building something round, or keeping a farm 128 blocks away? Press **Numpad /** to draw a range of any size (1 to 256 blocks) around the block you stand on. Pick a sphere, a flat circle for round builds, or a cube on the **Extras** page. It stays there while you build.
+Building something round, or keeping a farm 128 blocks away? Press **Numpad /** to draw a range of any size (1 to 256 blocks) around the block you stand on. It stays there while you build, or follows you if you like. Pick a sphere, circle, cylinder or box on the **Extras** page, or the **block circle**: it shows exactly which blocks to place for a round tower.
 
 ![Every range, its own color and key](https://raw.githubusercontent.com/CosmicLogic0/range-sight/main/docs/images/ranges.png)
 

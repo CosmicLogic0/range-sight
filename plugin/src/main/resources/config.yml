@@ -59,6 +59,11 @@ players:
     # A player's own range (/range custom): blocks from the middle to the edge, and sphere, circle or cube. Added in 1.7.0.
     radius: 16
     area: sphere
+    # Its height in blocks for cylinder and cube (0 = as far up and down as to the sides), its middle (block for odd
+    # widths, corner for even widths), and whether it moves along with the player.
+    height: 0
+    middle: block
+    follow: false
     # The ranges a player had on come back after a server restart. Added in 1.4.0.
     remember: true
     actionbar: false

@@ -96,6 +96,35 @@ public final class RangeShape {
         return new RangeShape(type, Kind.CIRCLE, s.done(), color, cx - radius, cz - radius, cx + radius, cz + radius, y, y);
     }
 
+    /** The blocks of a circle on the ground (1.7.0): a line around every block to place. x, z = the middle of the middle block. */
+    public static RangeShape blocks(RangeType type, int color, double x, double y, double z, int radius, boolean corner) {
+        java.util.List<int[]> cells = BlockCircle.cells(radius, corner);
+        Segments s = new Segments(cells.size() * 4);
+        double in = 0.04; // a bit inside the block, so the lines of two neighbors stay apart
+        for (int[] c : cells) {
+            rect(s, x + c[0] - 0.5 + in, z + c[1] - 0.5 + in, x + c[0] + 0.5 - in, z + c[1] + 0.5 - in, y);
+        }
+        double shift = corner ? 0.5 : 0;
+        double r = corner ? radius : radius + 0.5;
+        return new RangeShape(type, Kind.CIRCLE, s.done(), color, x + shift - r, z + shift - r, x + shift + r, z + shift + r, y, y);
+    }
+
+    /** A tall round area (1.7.0): circles at the bottom, the top and in between, 8 lines up, and a ring at the player's height. */
+    public static RangeShape cylinder(RangeType type, int color, double cx, double cz, double radius, double minY, double maxY) {
+        int rings = Math.max(1, Math.min(8, (int) Math.ceil((maxY - minY) / 16)));
+        int n = Math.max(RING_SEGMENTS, Math.min(180, (int) Math.ceil(radius * 3)));
+        Segments s = new Segments(n * (rings + 1) + 8);
+        for (int i = 0; i <= rings; i++) {
+            ring(s, cx, minY + (maxY - minY) * i / rings, cz, radius, n);
+        }
+        for (int i = 0; i < 8; i++) {
+            double x = cx + Math.cos(Math.PI * i / 4) * radius;
+            double z = cz + Math.sin(Math.PI * i / 4) * radius;
+            s.add(x, minY, z, x, maxY, z);
+        }
+        return new RangeShape(type, Kind.CIRCLE, s.done(), color, cx - radius, cz - radius, cx + radius, cz + radius, minY, maxY);
+    }
+
     /** How far the outline goes from its middle (0 if that doesn't matter for deciding what is too far away to draw). */
     public double reach() {
         return kind == Kind.SPHERE ? d : kind == Kind.CIRCLE ? (c - a) / 2 : 0;
@@ -134,6 +163,10 @@ public final class RangeShape {
         if (kind == Kind.COLUMN) {
             if (y >= minY && y <= maxY) {
                 rect(s, a, b, c, d, y);
+            }
+        } else if (kind == Kind.CIRCLE) { // only the tall ones: a flat circle has nothing at another height
+            if (maxY > minY && y >= minY && y <= maxY) {
+                horizontalRing(s, (a + c) / 2, y, (b + d) / 2, reach());
             }
         } else if (kind == Kind.SPHERE) {
             double r = RangeMath.sliceRadius(d, y - b);

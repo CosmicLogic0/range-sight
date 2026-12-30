@@ -139,6 +139,9 @@ final class SettingsMenu {
             case "shape": return "Shape";
             case "radius": return "Your own range";
             case "area": return "Your own range is a";
+            case "height": return "Its height (0 = same as size)";
+            case "middle": return "Its middle is a";
+            case "follow": return "It moves with you";
             case "remember": return "Remember after restart";
             case "nearest": return "Nearest of each";
             case "actionbar": return "Summary above hotbar";
@@ -159,6 +162,8 @@ final class SettingsMenu {
             case "ring": return "Ring at your height";
             case "full": return "Full shapes";
             case "circle": return "Flat circle";
+            case "blocks": return "Block circle";
+            case "cube": return "Box";
             default: return value.isEmpty() ? value : Character.toUpperCase(value.charAt(0)) + value.substring(1);
         }
     }

@@ -78,11 +78,12 @@ public final class RangeStats {
                 double dz = pz - cz;
                 in = dx * dx + dy * dy + dz * dz <= s.d * s.d
                         && (s.type != RangeType.MOB_SPAWN || s.d == RangeMath.MOB_SPAWN_MIN); // inside = where nothing spawns
-            } else if (s.kind == RangeShape.Kind.CIRCLE) { // flat: only how far you are to the side counts
+            } else if (s.kind == RangeShape.Kind.CIRCLE) { // a flat one: only how far you are to the side counts
                 cx = (s.a + s.c) / 2;
                 cy = py;
                 cz = (s.b + s.d) / 2;
-                in = (px - cx) * (px - cx) + (pz - cz) * (pz - cz) <= s.reach() * s.reach();
+                in = (px - cx) * (px - cx) + (pz - cz) * (pz - cz) <= s.reach() * s.reach()
+                        && (s.minY == s.maxY || py >= s.minY && py <= s.maxY);
             } else if (s.kind == RangeShape.Kind.COLUMN) {
                 cx = (s.a + s.c) / 2;
                 cy = py;

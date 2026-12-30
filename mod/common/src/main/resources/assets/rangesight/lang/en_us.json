@@ -169,8 +169,19 @@
   "rangesight.setting.custom.radius": "Own range: %s blocks",
   "rangesight.setting.custom.radius.tip": "Blocks from the middle to the edge of your own range (1 to 256). Type a number in the box.",
   "rangesight.setting.custom.shape": "Own range: %s",
-  "rangesight.setting.custom.shape.tip": "A sphere, a flat circle at the height you stood at, or a cube.",
+  "rangesight.setting.custom.shape.tip": "Sphere, flat circle, block circle (which blocks to place for a round build), cylinder, or box.",
   "rangesight.choice.sphere": "Sphere",
   "rangesight.choice.circle": "Flat circle",
-  "rangesight.choice.cube": "Cube"
+  "rangesight.choice.cube": "Box",
+  "rangesight.choice.blocks": "Block circle",
+  "rangesight.choice.cylinder": "Cylinder",
+  "rangesight.setting.custom.height": "Height: %s",
+  "rangesight.setting.custom.height.tip": "How many blocks up from the ground a cylinder or box goes (1 to 384). 0 = as far up and down as to the sides.",
+  "rangesight.choice.same": "same as size",
+  "rangesight.setting.custom.middle": "Middle: %s",
+  "rangesight.setting.custom.middle.tip": "A block for odd widths (5 blocks = 11 wide), or the corner between four blocks for even widths (5 blocks = 10 wide).",
+  "rangesight.choice.block": "A block",
+  "rangesight.choice.corner": "A corner",
+  "rangesight.setting.custom.follow": "Moves with you: %s",
+  "rangesight.setting.custom.follow.tip": "Your own range stays around you while you walk, instead of on the spot where you switched it on."
 }

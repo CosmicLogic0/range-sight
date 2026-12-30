@@ -42,7 +42,8 @@ final class PlayerPrefs {
     static final String[] PRESETS = {"default", "colorblind", "high_contrast", "custom"};
     static final String[] PARTICLES = {"dust", "end_rod", "flame", "happy_villager", "crit"};
     static final String[] SHAPES = {"ring", "full"};
-    static final String[] AREAS = {"sphere", "circle", "cube"};
+    static final String[] AREAS = {"sphere", "circle", "blocks", "cylinder", "cube"};
+    static final String[] MIDDLES = {"block", "corner"};
 
     static final List<Setting> SETTINGS = Collections.unmodifiableList(Arrays.asList(
             new Setting("preset", Kind.CHOICE, 0, 0, 0, "color set: default, colorblind (Okabe-Ito), high_contrast, custom", PRESETS),
@@ -53,7 +54,10 @@ final class PlayerPrefs {
             new Setting("shape", Kind.CHOICE, 0, 0, 0, "ring = only where the range meets your height, full = whole spheres", SHAPES),
             new Setting("nearest", Kind.INT, 0, 20, 1, "only the closest this many of each range, like 1 = the nearest beacon and the nearest spawner (0 = all)"),
             new Setting("radius", Kind.INT, 1, 256, 1, "size of your own range (/range custom), in blocks from the middle to the edge"),
-            new Setting("area", Kind.CHOICE, 0, 0, 0, "shape of your own range: sphere, circle (flat) or cube", AREAS),
+            new Setting("area", Kind.CHOICE, 0, 0, 0, "shape of your own range: sphere, circle (flat), blocks (which blocks to place for a round build), cylinder or cube", AREAS),
+            new Setting("height", Kind.INT, 0, 384, 1, "how many blocks up your own cylinder or cube goes (0 = as far up and down as to the sides)"),
+            new Setting("middle", Kind.CHOICE, 0, 0, 0, "middle of your own range: a block (odd widths) or the corner between four blocks (even widths)", MIDDLES),
+            new Setting("follow", Kind.BOOL, 0, 0, 0, "your own range moves with you instead of staying on its spot"),
             new Setting("remember", Kind.BOOL, 0, 0, 0, "bring your ranges back after a server restart"),
             new Setting("actionbar", Kind.BOOL, 0, 0, 0, "a summary of nearby ranges above your hotbar"),
             new Setting("compact", Kind.BOOL, 0, 0, 0, "shorter summary: only counts"),
@@ -88,6 +92,9 @@ final class PlayerPrefs {
     /** The player's own range (1.7.0). */
     int radius = 16;
     String area = "sphere";
+    int height = 0;
+    String middle = "block";
+    boolean follow = false;
     /** Ranges that were on come back after a restart (1.4.0). */
     boolean remember = true;
     /** The ranges that were on, saved in the player's file while {@link #remember} is on. */
@@ -145,6 +152,9 @@ final class PlayerPrefs {
             case "nearest": return String.valueOf(nearest);
             case "radius": return String.valueOf(radius);
             case "area": return area;
+            case "height": return String.valueOf(height);
+            case "middle": return middle;
+            case "follow": return String.valueOf(follow);
             case "remember": return String.valueOf(remember);
             case "actionbar": return String.valueOf(actionbar);
             case "compact": return String.valueOf(compact);
@@ -230,6 +240,9 @@ final class PlayerPrefs {
             case "nearest": nearest = (int) Math.round((Double) value); break;
             case "radius": radius = (int) Math.round((Double) value); break;
             case "area": area = (String) value; break;
+            case "height": height = (int) Math.round((Double) value); break;
+            case "middle": middle = (String) value; break;
+            case "follow": follow = (Boolean) value; break;
             case "remember":
                 remember = (Boolean) value;
                 if (!remember) {
@@ -310,8 +323,8 @@ final class PlayerPrefs {
                     options.add(s.kind == Kind.INT ? String.valueOf((int) Math.round(v)) : trim(v));
                 }
         }
-        if (s.key.equals("radius")) { // 256 clicks would be too many: stop at every 8th (and at 1)
-            options.removeIf(o -> !o.equals("1") && !o.equals(now) && Integer.parseInt(o) % 8 != 0);
+        if (s.key.equals("radius") || s.key.equals("height")) { // 256 clicks would be too many: stop at every 8th (and at 1)
+            options.removeIf(o -> !(o.equals("1") && s.key.equals("radius")) && !o.equals(now) && Integer.parseInt(o) % 8 != 0);
         }
         int i = options.indexOf(now);
         for (int tries = 0; tries < options.size(); tries++) {
@@ -373,6 +386,9 @@ final class PlayerPrefs {
         nearest = o.nearest;
         radius = o.radius;
         area = o.area;
+        height = o.height;
+        middle = o.middle;
+        follow = o.follow;
         remember = o.remember;
         shown.clear();
         shown.addAll(o.shown);

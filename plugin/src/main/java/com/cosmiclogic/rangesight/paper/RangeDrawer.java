@@ -95,18 +95,36 @@ final class RangeDrawer {
         List<Source> out = new ArrayList<>();
         if (spot != null && spot.world.equals(world)) {
             int r = prefs.radius;
+            boolean corner = prefs.middle.equals("corner");
+            double x = spot.x + (corner ? 0.5 : 0);
+            double z = spot.z + (corner ? 0.5 : 0);
+            // Height 0: as far up and down as to the sides. Otherwise that many blocks up from the ground.
+            double low = prefs.height == 0 ? spot.y - r : spot.y;
+            double high = prefs.height == 0 ? spot.y + r : spot.y + prefs.height;
             Source s;
             switch (prefs.area) {
+                case "blocks":
+                    s = Source.sphere(RangeType.CUSTOM, x, spot.y, z, corner ? r : r + 0.5, null);
+                    s.kind = Kind.CIRCLE;
+                    s.blocks = BlockCircle.cells(r, corner);
+                    s.shift = corner ? 0.5 : 0;
+                    break;
                 case "circle":
-                    s = Source.sphere(RangeType.CUSTOM, spot.x, spot.y, spot.z, r, null);
+                    s = Source.sphere(RangeType.CUSTOM, x, spot.y, z, r, null);
                     s.kind = Kind.CIRCLE;
                     break;
+                case "cylinder":
+                    s = Source.sphere(RangeType.CUSTOM, x, spot.y, z, r, null);
+                    s.kind = Kind.CYLINDER;
+                    s.minY = low;
+                    s.maxY = high;
+                    break;
                 case "cube":
-                    s = Source.square(RangeType.CUSTOM, spot.x - r, spot.z - r, spot.x + r, spot.z + r, spot.y - r);
-                    s.maxY = spot.y + r;
+                    s = Source.square(RangeType.CUSTOM, x - r, z - r, x + r, z + r, low);
+                    s.maxY = high;
                     break;
                 default:
-                    s = Source.sphere(RangeType.CUSTOM, spot.x, spot.y, spot.z, r, null);
+                    s = Source.sphere(RangeType.CUSTOM, x, spot.y, z, r, null);
             }
             out.add(s);
         }
@@ -146,7 +164,22 @@ final class RangeDrawer {
                     }
                     break;
                 case CIRCLE:
-                    pen.circle(s.cx, s.cy + 0.15, s.cz, s.radius, color);
+                    if (s.blocks == null) {
+                        pen.circle(s.cx, s.cy + 0.15, s.cz, s.radius, color);
+                    } else {
+                        for (int[] c : s.blocks) { // one particle on every block to place
+                            pen.point(s.cx - s.shift + c[0], s.cy + 0.15, s.cz - s.shift + c[1], color);
+                        }
+                    }
+                    break;
+                case CYLINDER:
+                    if (y >= s.minY && y <= s.maxY) {
+                        pen.circle(s.cx, y, s.cz, s.radius, color);
+                    }
+                    if (full) {
+                        pen.circle(s.cx, s.minY, s.cz, s.radius, color);
+                        pen.circle(s.cx, s.maxY, s.cz, s.radius, color);
+                    }
                     break;
                 case SPHERE:
                     double r = RangeMath.sliceRadius(s.radius, y - s.cy);
@@ -566,10 +599,13 @@ final class RangeDrawer {
         }
     }
 
-    enum Kind { SQUARE, SPHERE, BOX, AREA, CIRCLE }
+    enum Kind { SQUARE, SPHERE, BOX, AREA, CIRCLE, CYLINDER }
 
     static final class Source {
         RangeType type;
+        /** A circle made of blocks (1.7.0): x, z steps from its middle block, which is {@link #shift} from the middle. */
+        List<int[]> blocks;
+        double shift;
         Kind kind;
         double x1, z1, x2, z2, minY, maxY;
         double cx, cy, cz, radius;
@@ -648,12 +684,15 @@ final class RangeDrawer {
             if (kind == Kind.AREA) {
                 return area.contains(at.getX(), at.getY(), at.getZ());
             }
+            if (kind == Kind.CYLINDER && (at.getY() < minY || at.getY() > maxY)) {
+                return false;
+            }
             if (kind == Kind.SQUARE) {
                 return at.getX() >= x1 && at.getX() <= x2 && at.getZ() >= z1 && at.getZ() <= z2 && at.getY() >= minY
                         && at.getY() <= maxY;
             }
             double dx = at.getX() - cx;
-            double dy = kind == Kind.CIRCLE ? 0 : at.getY() - cy;
+            double dy = kind == Kind.CIRCLE || kind == Kind.CYLINDER ? 0 : at.getY() - cy;
             double dz = at.getZ() - cz;
             return dx * dx + dy * dy + dz * dz <= radius * radius;
         }
