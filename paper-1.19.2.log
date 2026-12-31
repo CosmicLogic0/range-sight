@@ -1,0 +1,124 @@
+Downloading mojang_1.19.2.jar
+Applying patches
+Starting org.bukkit.craftbukkit.Main
+*** Warning, you've not updated in a while! ***
+*** Please download a new build as per instructions from https://papermc.io/downloads ***
+System Info: Java 17 (OpenJDK 64-Bit Server VM 17.0.21.1+2) Host: Linux 7.0.0-1021-aws (amd64)
+Loading libraries, please wait...
+2026-12-30 23:27:17,841 ServerMain WARN Advanced terminal features are not available in this environment
+[23:27:20 INFO]: Building unoptimized datafixer
+[23:27:20 ERROR]: Failed to load properties from file: server.properties
+[23:27:21 INFO]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
+[23:27:21 INFO]: Found new data pack file/bukkit, loading it automatically
+[23:27:22 INFO]: Loaded 7 recipes
+[23:27:23 INFO]: Starting minecraft server version 1.19.2
+[23:27:23 INFO]: Loading properties
+[23:27:23 INFO]: This server is running Paper version git-Paper-307 (MC: 1.19.2) (Implementing API version 1.19.2-R0.1-SNAPSHOT) (Git: 476ef25)
+[23:27:23 INFO]: Using 4 threads for Netty based IO
+[23:27:23 INFO]: Server Ping Player Sample Count: 12
+[23:27:23 INFO]: [ChunkTaskScheduler] Chunk system is using 1 I/O threads, 1 worker threads, and gen parallelism of 1 threads
+[23:27:23 INFO]: Default game type: SURVIVAL
+[23:27:23 INFO]: Generating keypair
+[23:27:23 INFO]: Starting Minecraft server on *:25565
+[23:27:23 INFO]: Using epoll channel type
+[23:27:23 INFO]: Paper: Using libdeflate (Linux x86_64) compression from Velocity.
+[23:27:23 INFO]: Paper: Using OpenSSL 3.0.x (Linux x86_64) cipher from Velocity.
+[23:27:23 INFO]: [LogicLib] Loading LogicLib v0.3.0
+[23:27:23 INFO]: [RangeSight] Loading RangeSight v1.12.0
+[23:27:23 INFO]: Preparing level "world"
+[23:27:33 INFO]: Preparing start region for dimension minecraft:overworld
+[23:27:34 INFO]: Time elapsed: 91 ms
+[23:27:34 INFO]: Preparing start region for dimension minecraft:the_nether
+[23:27:34 INFO]: Time elapsed: 40 ms
+[23:27:34 INFO]: Preparing start region for dimension minecraft:the_end
+[23:27:34 INFO]: Time elapsed: 110 ms
+[23:27:34 INFO]: [LogicLib] Enabling LogicLib v0.3.0
+[23:27:34 INFO]: [LogicLib] LogicLib for Paper 0.3.0 running on Minecraft 1.19.2
+[23:27:34 INFO]: [RangeSight] Enabling RangeSight v1.12.0
+[23:27:34 WARN]: [RangeSight] config.yml has a mistake (around line 1: while parsing a flow sequence). Using the default settings for now. Your file was kept as config.yml.broken-2026-12-30_23-27-34: fix it and rename it back to config.yml.
+[23:27:34 INFO]: [RangeSight] Range Sight 1.12.0 enabled on Minecraft 1.19.2 (long-distance particles on)
+[23:27:34 INFO]: Running delayed init tasks
+[23:27:34 INFO]: Done (11.286s)! For help, type "help"
+[23:27:34 INFO]: Timings Reset
+[23:27:40 INFO]: [RangeSight] Self-test: waiting for chunks near spawn to load...
+[23:27:50 INFO]: [RangeSight] Self-test: waiting for chunks near spawn to load...
+[23:28:00 INFO]: [RangeSight] Self-test: waiting for chunks near spawn to load...
+[23:28:02 INFO]: [RangeSight] Self-test on Minecraft 1.19.2: expected [beacon square 50, spawner sphere 16, spawner box 4, conduit sphere 96, sculk sphere 8, sculk sphere 8, sculk sphere 40, village area 27], found [village area 27, conduit sphere 96, sculk sphere 8, sculk sphere 40, spawner sphere 16, spawner box 4, sculk sphere 8, beacon square 50], spawn chunks [11, -28, 29, -10]
+[23:28:02 INFO]: [RangeSight] Range Sight self-test PASS
+[23:28:02 WARN]: [RangeSight] players/fdae486f-6c38-4e4d-bc95-3b34dc4f306f.yml has a mistake (while parsing a flow sequence
+ in 'reader', line 1, column 11:
+    particle: [unclosed
+              ^
+expected ',' or ']', but got :
+ in 'reader', line 2, column 5:
+      - : :
+        ^
+). Using the default settings for this player; the file was kept as players/fdae486f-6c38-4e4d-bc95-3b34dc4f306f.yml.broken-20261230-232802
+[23:28:02 WARN]: [RangeSight] players/fdae486f-6c38-4e4d-bc95-3b34dc4f306f.yml: particle: use one of: dust, end_rod, flame, happy_villager, crit; using the default for that setting
+[23:28:02 WARN]: [RangeSight] players/fdae486f-6c38-4e4d-bc95-3b34dc4f306f.yml: size: use a number from 0.5 to 4; using the default for that setting
+[23:28:02 INFO]: [RangeSight] Range Sight settings self-test: 175 chunks checked against the server's slime chunks
+[23:28:02 INFO]: No player was found
+[23:28:02 INFO]: No player was found
+[23:28:02 INFO]: No player was found
+[23:28:02 INFO]: No player was found
+[23:28:02 INFO]: No player was found
+[23:28:02 INFO]: No player was found
+[23:28:02 INFO]: No player was found
+[23:28:02 INFO]: No player was found
+[23:28:02 INFO]: No player was found
+[23:28:02 INFO]: No player was found
+[23:28:02 INFO]: No player was found
+[23:28:02 INFO]: No player was found
+[23:28:02 INFO]: No player was found
+[23:28:02 INFO]: No player was found
+[23:28:02 INFO]: No player was found
+[23:28:02 INFO]: No player was found
+[23:28:02 INFO]: No player was found
+[23:28:02 INFO]: No player was found
+[23:28:02 INFO]: No player was found
+[23:28:02 INFO]: No player was found
+[23:28:02 INFO]: No player was found
+[23:28:02 INFO]: No player was found
+[23:28:02 INFO]: No player was found
+[23:28:02 INFO]: No player was found
+[23:28:02 INFO]: No player was found
+[23:28:02 INFO]: No player was found
+[23:28:02 INFO]: No player was found
+[23:28:02 INFO]: No player was found
+[23:28:02 INFO]: No player was found
+[23:28:02 INFO]: No player was found
+[23:28:02 INFO]: No player was found
+[23:28:02 INFO]: No player was found
+[23:28:02 INFO]: No player was found
+[23:28:02 INFO]: No player was found
+[23:28:02 INFO]: [RangeSight] Self-test: settings menu sent with /tellraw (34 lines)
+[23:28:02 INFO]: [RangeSight] Range Sight settings self-test PASS (466 checks)
+[23:28:03 INFO]: Stopping the server
+[23:28:03 INFO]: Stopping server
+[23:28:03 INFO]: [RangeSight] Disabling RangeSight v1.12.0
+[23:28:03 INFO]: [LogicLib] Disabling LogicLib v0.3.0
+[23:28:03 INFO]: Saving players
+[23:28:03 INFO]: Saving worlds
+[23:28:03 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[23:28:03 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'world'
+[23:28:03 INFO]: [ChunkHolderManager] Halted chunk system for world 'world'
+[23:28:03 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'world'
+[23:28:04 INFO]: [ChunkHolderManager] Saved 1849 block chunks, 317 entity chunks, 2 poi chunks in world 'world' in 0.94s
+[23:28:04 INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[23:28:04 INFO]: Saving chunks for level 'ServerLevel[world_nether]'/minecraft:the_nether
+[23:28:04 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'world_nether'
+[23:28:04 INFO]: [ChunkHolderManager] Halted chunk system for world 'world_nether'
+[23:28:04 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'world_nether'
+[23:28:05 INFO]: [ChunkHolderManager] Saved 2025 block chunks, 529 entity chunks, 0 poi chunks in world 'world_nether' in 0.67s
+[23:28:05 INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[23:28:05 INFO]: Saving chunks for level 'ServerLevel[world_the_end]'/minecraft:the_end
+[23:28:05 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'world_the_end'
+[23:28:05 INFO]: [ChunkHolderManager] Halted chunk system for world 'world_the_end'
+[23:28:05 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'world_the_end'
+[23:28:05 INFO]: [ChunkHolderManager] Saved 2025 block chunks, 529 entity chunks, 0 poi chunks in world 'world_the_end' in 0.29s
+[23:28:05 INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[23:28:05 INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[23:28:05 INFO]: Flushing Chunk IO
+[23:28:05 INFO]: Closing Thread Pool
+2026-12-30 23:28:05,396 Log4j2-AsyncAppenderEventDispatcher-1-Async WARN Advanced terminal features are not available in this environment
+[23:28:05 INFO]: Closing Server
