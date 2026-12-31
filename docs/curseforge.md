@@ -2,6 +2,8 @@
 
 Is the spawner close enough? Does the beacon reach my house? Will the sculk sensor hear me? **Range Sight draws the hidden ranges in your Minecraft Bedrock world as thin colored lines, right where they are.** No experiments and no cheats needed.
 
+🧪 **This is a beta.** It passed its automatic tests on real Bedrock servers, but the lines and menus haven't been checked on every kind of device. If something looks wrong, tell me on Discord (link at the bottom).
+
 This is the Bedrock version of the Java mod [Range Sight](https://www.curseforge.com/minecraft/mc-mods/range-sight).
 
 ![Preview graphic: beacon, trial spawner and sculk sensor ranges](https://raw.githubusercontent.com/CosmicLogic0/range-sight/bedrock/art/preview/many.jpg)
@@ -50,7 +52,7 @@ Lines or lighter dots, thickness, full round shapes or just the ring at your hei
 | **/range list**, **/range settings**, **/range colors**, **/range help** | What's on, your settings, your colors, and help |
 
 ## 📦 Good to know
-- **Minecraft Bedrock 26.30 or newer.** Tested on 26.30 and 26.71.
+- **Minecraft Bedrock 26.30 or newer.** Tested on Bedrock servers from 26.30 to 26.71.
 - Open the `.mcaddon` file and Minecraft imports both packs. Turn on the **Range Sight** behavior pack in your world, and its resource pack comes with it. Everyone who joins gets the lines.
 - Minecraft turns achievements off in worlds with add-ons that aren't from the Marketplace.
 - Raid and village areas from the Java version aren't here: Bedrock doesn't let add-ons see them.
