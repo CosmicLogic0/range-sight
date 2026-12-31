@@ -999,7 +999,7 @@ public final class RangeClient12 {
 
         @Override
         public void closeScreen() {
-            mc.displayGuiScreen(null);
+            mc.displayGuiScreen(HOLD);   // not to no screen at all: the test tool would close the game
         }
 
         @Override
