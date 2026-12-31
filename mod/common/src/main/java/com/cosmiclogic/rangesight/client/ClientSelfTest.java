@@ -553,7 +553,7 @@ final class ClientSelfTest {
 
         @Override
         public void closeScreen() {
-            Screens.open(mc, null);
+            Screens.open(mc, hold);   // not to no screen at all: the test tool would close the game
         }
 
         @Override
