@@ -56,3 +56,11 @@ test("colors", () => {
   for (const bad of ["", "red", "#12345", "#1234567", undefined]) assert.equal(M.parseHex(bad), undefined);
   assert.equal(M.hex(0x00ff10), "#00FF10");
 });
+test("the particles stretch along the line the way the game expects", async () => {
+  const { readFileSync } = await import("node:fs");
+  const c = JSON.parse(readFileSync(new URL("../packs/RP/particles/line.json", import.meta.url))).particle_effect.components;
+  const b = c["minecraft:particle_appearance_billboard"];
+  assert.deepEqual(b.size, ["variable.len", "variable.w"]); // the first size is the one along the direction
+  assert.equal(b.facing_camera_mode, "lookat_direction");
+  assert.equal(b.direction.mode, "custom"); // the docs say "custom_direction", the game's own files use "custom"
+});

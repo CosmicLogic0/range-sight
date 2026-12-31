@@ -138,7 +138,9 @@ export function segmentSpec(s, eye, thickness) {
   const t = Math.max(0, Math.min(1, ((eye.x - s[0]) * dx + (eye.y - s[1]) * dy + (eye.z - s[2]) * dz) / (len * len)));
   const dist = Math.hypot(s[0] + dx * t - eye.x, s[1] + dy * t - eye.y, s[2] + dz * t - eye.z);
   const half = Math.max(0.02, dist * 0.0022) * thickness;
-  return { mid, dir: { x: dx / len, y: dy / len, z: dz / len }, half: len / 2 + half * 0.5, width: half, dist };
+  // A line looks the same both ways. Pointing it east avoids the one direction (straight west) that can turn badly.
+  const way = dx < 0 ? -1 : 1;
+  return { mid, dir: { x: way * dx / len, y: way * dy / len, z: way * dz / len }, half: len / 2 + half * 0.5, width: half, dist };
 }
 
 /** "#RRGGBB" or "RRGGBB" to a number, or undefined. */
