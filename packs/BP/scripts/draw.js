@@ -126,7 +126,7 @@ export function outlinesFor(player, prefs) {
   return out;
 }
 
-function pieces(s, player, prefs, live) {
+function pieces(s, player, prefs, live, max) {
   const y = Math.floor(player.location.y) + 0.1;
   const eye = player.getHeadLocation();
   const life = (live ? LIVE_EVERY : FIXED_EVERY) / 20 + OVERLAP;
@@ -138,6 +138,7 @@ function pieces(s, player, prefs, live) {
       for (const seg of segments) {
         if (Math.hypot((seg[0] + seg[3]) / 2 - eye.x, (seg[1] + seg[4]) / 2 - eye.y, (seg[2] + seg[5]) / 2 - eye.z) < SEE) {
           out.push({ s: seg, rgb: part.rgb, life });
+          if (out.length >= max) return out; // outlines are nearest first
         }
       }
     }
@@ -158,12 +159,12 @@ export function tick(player) {
     s.fixedAt = now;
     s.outlines = outlinesFor(player, prefs);
     label(player, s, s.outlines, prefs.labels);
-    s.queue = pieces(s, player, prefs, false).slice(0, MAX_PIECES);
+    s.queue = pieces(s, player, prefs, false, MAX_PIECES);
     s.perTick = Math.max(4, Math.ceil(s.queue.length / (FIXED_EVERY - 10)));
   }
   if (now - s.liveAt >= LIVE_EVERY) {
     s.liveAt = now;
-    const live = pieces(s, player, prefs, true).slice(0, MAX_PIECES / 3);
+    const live = pieces(s, player, prefs, true, MAX_PIECES / 3);
     s.live = live;
     s.livePerTick = Math.ceil(live.length / (LIVE_EVERY - 4));
     if (prefs.inside) insideBar(player, s.outlines);

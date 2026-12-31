@@ -10,7 +10,12 @@ import { PRESET_IDS, PRESET_NAMES, SHAPES, SHAPE_NAMES, TYPES, TYPE_IDS } from "
 /** Shows a form. Right after a command the chat is still open, so try again for a few seconds. */
 async function show(form, player) {
   for (let i = 0; i < 20; i++) {
-    const r = await form.show(player);
+    let r;
+    try {
+      r = await form.show(player);
+    } catch {
+      return undefined; // the player left
+    }
     if (r.cancelationReason !== FormCancelationReason.UserBusy) return r.canceled ? undefined : r;
     await system.waitTicks(10);
     if (!player.isValid) return undefined;

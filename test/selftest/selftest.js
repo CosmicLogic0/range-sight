@@ -32,19 +32,21 @@ async function main() {
   const prefs = () => Prefs.get(p);
   const cmd = async (c, t = 5) => { p.runCommand(c); await wait(t); };
   const outline = (type) => Draw.state(p).outlines.find((o) => o.type === type);
+  // The test world has a real dungeon spawner nearby, so look for ours.
+  const ours = () => Draw.state(p).outlines.find((o) => o.key === `spawner|4,${Y},4`);
   check("first-join tip was given once", prefs().tip);
 
   // Blocks
   set(4, Y, 4, "minecraft:mob_spawner");
   await cmd("range spawner", 200);
   check("/range spawner turns it on", prefs().on.spawner === true);
-  check("spawner found", outline("spawner")?.label === "Spawner: 16 blocks", outline("spawner")?.label);
+  check("spawner found", ours()?.label === "Spawner: 16 blocks", ours()?.label);
   check("lines are sent", Draw.stats.sent > 50, Draw.stats.sent);
   check("no line failed", Draw.stats.failed === 0, Draw.stats.failed);
-  check("label shown", shown() === 1, shown());
+  check("one label per outline", shown() === Draw.state(p).outlines.length, shown());
   set(4, Y, 4, "minecraft:air");
   await wait(70);
-  check("a removed spawner stops showing", !outline("spawner") && shown() === 0);
+  check("a removed spawner stops showing", !ours() && shown() === Draw.state(p).outlines.length);
 
   await cmd("rangesight:range all");
   for (let l = 1; l <= 4; l++) for (let x = -l; x <= l; x++) for (let z = -l; z <= l; z++) set(20 + x, Y - l, z, l % 2 ? "minecraft:iron_block" : "minecraft:diamond_block");
@@ -63,7 +65,7 @@ async function main() {
   set(0, Y, -20, "minecraft:trial_spawner");
   set(5, Y, -20, "minecraft:vault");
   await wait(420);
-  const labels = Draw.state(p).outlines.map((o) => o.label).sort();
+  const labels = Draw.state(p).outlines.filter((o) => o.type !== "spawner").map((o) => o.label).sort();
   check("every kind of block found by the scan", labels.join("|") === ["Beacon: 50 blocks", "Calibrated sensor: 16 blocks",
     "Conduit: 48 blocks", "Sculk sensor: 8 blocks", "Shrieker: hears 8, Darkness 40", "Trial spawner: 14 blocks", "Vault: 4 blocks"].join("|"), labels.join("|"));
 
