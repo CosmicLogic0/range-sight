@@ -2,6 +2,7 @@
 # Usage: ci/bds-test.sh <bedrock server version> <release|selftest>
 # Starts the real Bedrock server with the add-on. release: the exact released packs, no experiments. selftest: with the in-game tests.
 set -euo pipefail
+trap "" PIPE
 cd "$(dirname "$0")/.."
 VER=$1; MODE=$2; S=run/$VER-$MODE
 rm -rf "$S"; mkdir -p "$S" run
@@ -22,7 +23,7 @@ for kind, pack in (("behavior", "BP"), ("resource", "RP")):
     h = json.load(open(f"{w}/{kind}_packs/RangeSight_{pack}/manifest.json"))["header"]
     json.dump([{"pack_id": h["uuid"], "version": h["version"]}], open(f"{w}/world_{kind}_packs.json", "w"))
 P
-sed -i 's/^level-name=.*/level-name=Test/; s/^online-mode=.*/online-mode=false/; s/^level-seed=.*/level-seed=1/; s/^content-log-console-output-enabled=.*/content-log-console-output-enabled=true/' "$S/server.properties"
+sed -i 's/^level-name=.*/level-name=Test/; s/^online-mode=.*/online-mode=false/; s/^allow-list=.*/allow-list=false/; s/^level-seed=.*/level-seed=1/; s/^content-log-console-output-enabled=.*/content-log-console-output-enabled=true/' "$S/server.properties"
 grep -q content-log-console-output-enabled "$S/server.properties" || echo "content-log-console-output-enabled=true" >> "$S/server.properties"
 chmod +x "$S/bedrock_server"
 run() { # until <pattern> or timeout
@@ -32,12 +33,13 @@ run() { # until <pattern> or timeout
   local PID=$!
   exec 3> "$S/in"
   for _ in $(seq "$T"); do grep -qE "$PAT" "$S/log-$LOG.txt" 2>/dev/null && break; kill -0 $PID 2>/dev/null || break; sleep 1; done
-  sleep 2; echo stop >&3; exec 3>&-
+  sleep 2; { echo stop >&3; } 2>/dev/null || true; exec 3>&-
   for _ in $(seq 30); do kill -0 $PID 2>/dev/null || break; sleep 1; done
   kill $PID 2>/dev/null || true; wait $PID 2>/dev/null || true
 }
 if [ "$MODE" = selftest ]; then
   run first "Server started" 90
+  tail -3 "$S/log-first.txt"
   python3 ci/enable-beta.py "$W/level.dat"
   run test "SELFTEST\] DONE" 240
   grep -E "SELFTEST|ERROR" "$S/log-test.txt" || true
