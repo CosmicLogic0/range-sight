@@ -204,3 +204,9 @@ export function forget(playerId) {
   for (const l of s?.labels.values() ?? []) l.shape.remove();
   states.delete(playerId);
 }
+
+export function labelCount() {
+  let n = 0;
+  for (const s of states.values()) n += s.labels.size;
+  return n;
+}

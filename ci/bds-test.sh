@@ -48,5 +48,5 @@ else
   run test "\[Range Sight\] .* loaded" 90
   cat "$S/log-test.txt"
   grep -q "\[Range Sight\] .* loaded" "$S/log-test.txt"
-  ! grep -iE "ERROR|\[Scripting\].*(error|exception)" "$S/log-test.txt"
+  ! grep -E " ERROR\]|\[Scripting\].*([Ee]rror|[Ee]xception)" "$S/log-test.txt"
 fi

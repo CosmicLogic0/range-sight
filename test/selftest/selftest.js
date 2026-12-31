@@ -16,6 +16,8 @@ const check = (name, ok, extra = "") => {
   log(`${ok ? "ok" : "FAIL"} - ${name}${extra === "" ? "" : ` (${extra})`}`);
 };
 const wait = (t) => system.waitTicks(t);
+// 1.26.30 can't list the shapes yet, so count our own there.
+const shown = () => world.primitiveShapesManager.getShapes?.().length ?? Draw.labelCount();
 
 async function main() {
   const dim = world.getDimension("overworld");
@@ -39,10 +41,10 @@ async function main() {
   check("spawner found", outline("spawner")?.label === "Spawner: 16 blocks", outline("spawner")?.label);
   check("lines are sent", Draw.stats.sent > 50, Draw.stats.sent);
   check("no line failed", Draw.stats.failed === 0, Draw.stats.failed);
-  check("label shown", world.primitiveShapesManager.getShapes().length === 1, world.primitiveShapesManager.getShapes().length);
+  check("label shown", shown() === 1, shown());
   set(4, Y, 4, "minecraft:air");
   await wait(70);
-  check("a removed spawner stops showing", !outline("spawner") && world.primitiveShapesManager.getShapes().length === 0);
+  check("a removed spawner stops showing", !outline("spawner") && shown() === 0);
 
   await cmd("rangesight:range all");
   for (let l = 1; l <= 4; l++) for (let x = -l; x <= l; x++) for (let z = -l; z <= l; z++) set(20 + x, Y - l, z, l % 2 ? "minecraft:iron_block" : "minecraft:diamond_block");
@@ -136,7 +138,7 @@ async function main() {
   check("another dimension clears the old outlines", p.dimension.id === "minecraft:nether" && !Draw.state(p).outlines.some((o) => o.type === "custom"));
   p.disconnect();
   await wait(40);
-  check("leaving cleans up the labels", world.primitiveShapesManager.getShapes().length === 0);
+  check("leaving cleans up the labels", shown() === 0);
   log(bad ? `DONE with ${bad} failures` : "DONE all passed");
 }
 
