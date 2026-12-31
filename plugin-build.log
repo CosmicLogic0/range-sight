@@ -1,0 +1,82 @@
+
+Welcome to Gradle 8.10!
+
+Here are the highlights of this release:
+ - Support for Java 23
+ - Faster configuration cache
+ - Better configuration cache reports
+
+For more details see https://docs.gradle.org/8.10/release-notes.html
+
+
+> Task :compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :processResources
+> Task :classes
+> Task :jar
+> Task :sourcesJar
+> Task :assemble
+> Task :compileTestJava
+> Task :processTestResources NO-SOURCE
+> Task :testClasses
+
+> Task :test
+
+BlockSliceTest > theEdgeIsExactlyAroundTheBlocksInRange() PASSED
+
+BlockSliceTest > nothingAboveTheRange() PASSED
+
+ColorTest > everyTypeHasAUniqueId() PASSED
+
+ColorTest > rejectsBrokenColors() PASSED
+
+ColorTest > readsHexColors() PASSED
+
+LibVersionTest > parsesOddVersionStrings() PASSED
+
+LibVersionTest > needsAtLeastTheRequiredVersion() PASSED
+
+PlayerPrefsTest > rangesThatWereOnAreRemembered() PASSED
+
+PlayerPrefsTest > nearestOfEachKeepsWholeBlocks() PASSED
+
+PlayerPrefsTest > everySettingRefusesBadValuesAndCanChange() PASSED
+
+PlayerPrefsTest > badSavedValuesFallBackOneByOne() PASSED
+
+PlayerPrefsTest > theMobSpotIsSavedWhileItsRangeIsOn() PASSED
+
+PlayerPrefsTest > ownerLimitsAreKept() PASSED
+
+PlayerPrefsTest > mapRoundTripKeepsEverything() PASSED
+
+RangeMathTest > conduitRanges() PASSED
+
+RangeMathTest > beaconRanges() PASSED
+
+RangeMathTest > sculk() PASSED
+
+RangeMathTest > slice() PASSED
+
+RangeMathTest > conduitHas42FramePositions() PASSED
+
+RangeMathTest > spawnChunks() PASSED
+
+SectionAreaTest > anInnerCornerIsDrawnButAFlatSideIsNot() PASSED
+
+SectionAreaTest > noEdgeWhereTheSearchStopped() PASSED
+
+SectionAreaTest > villagesNextToEachOtherAreOneArea() PASSED
+
+SectionAreaTest > packingKeepsNegativeSections() PASSED
+
+SectionAreaTest > oneClaimedBedGivesA48BlockCube() PASSED
+
+> Task :check
+> Task :build
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798671531414.json
+
+BUILD SUCCESSFUL in 4s
+6 actionable tasks: 6 executed

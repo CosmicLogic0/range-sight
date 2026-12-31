@@ -1,0 +1,121 @@
+Downloading mojang_1.20.1.jar
+Applying patches
+Starting org.bukkit.craftbukkit.Main
+*** Warning, you've not updated in a while! ***
+*** Please download a new build as per instructions from https://papermc.io/downloads/paper ***
+System Info: Java 17 (OpenJDK 64-Bit Server VM 17.0.21.1+2) Host: Linux 7.0.0-1024-azure (amd64)
+Loading libraries, please wait...
+2026-12-30 23:36:42,853 ServerMain WARN Advanced terminal features are not available in this environment
+[23:36:47 INFO]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
+[23:36:47 INFO]: Found new data pack file/bukkit, loading it automatically
+[23:36:48 INFO]: Loaded 7 recipes
+[23:36:49 INFO]: Starting minecraft server version 1.20.1
+[23:36:49 INFO]: Loading properties
+[23:36:49 INFO]: This server is running Paper version git-Paper-196 (MC: 1.20.1) (Implementing API version 1.20.1-R0.1-SNAPSHOT) (Git: 773dd72)
+[23:36:49 INFO]: Using 4 threads for Netty based IO
+[23:36:49 INFO]: Server Ping Player Sample Count: 12
+[23:36:49 INFO]: [ChunkTaskScheduler] Chunk system is using 1 I/O threads, 1 worker threads, and gen parallelism of 1 threads
+[23:36:49 WARN]: [!] The timings profiler has been enabled but has been scheduled for removal from Paper in the future.
+    We recommend installing the spark profiler as a replacement: https://spark.lucko.me/
+    For more information please visit: https://github.com/PaperMC/Paper/issues/8948
+[23:36:49 INFO]: Default game type: SURVIVAL
+[23:36:49 INFO]: Generating keypair
+[23:36:50 INFO]: Starting Minecraft server on *:25565
+[23:36:50 INFO]: Using epoll channel type
+[23:36:50 INFO]: Paper: Using libdeflate (Linux x86_64) compression from Velocity.
+[23:36:50 INFO]: Paper: Using OpenSSL 3.0.x (Linux x86_64) cipher from Velocity.
+[23:36:50 INFO]: [LogicLib] Loading server plugin LogicLib v0.3.0
+[23:36:50 INFO]: [RangeSight] Loading server plugin RangeSight v1.11.0
+[23:36:50 INFO]: Preparing level "world"
+[23:36:58 INFO]: Preparing start region for dimension minecraft:overworld
+[23:36:59 INFO]: Time elapsed: 124 ms
+[23:36:59 INFO]: Preparing start region for dimension minecraft:the_nether
+[23:36:59 INFO]: Time elapsed: 52 ms
+[23:36:59 INFO]: Preparing start region for dimension minecraft:the_end
+[23:36:59 INFO]: Time elapsed: 97 ms
+[23:36:59 INFO]: [LogicLib] Enabling LogicLib v0.3.0
+[23:36:59 INFO]: [LogicLib] LogicLib for Paper 0.3.0 running on Minecraft 1.20.1
+[23:36:59 INFO]: [RangeSight] Enabling RangeSight v1.11.0
+[23:36:59 WARN]: [RangeSight] config.yml has a mistake (around line 1: while parsing a flow sequence). Using the default settings for now. Your file was kept as config.yml.broken-2026-12-30_23-36-59: fix it and rename it back to config.yml.
+[23:36:59 INFO]: [RangeSight] Range Sight 1.11.0 enabled on Minecraft 1.20.1 (long-distance particles on)
+[23:36:59 INFO]: Running delayed init tasks
+[23:36:59 INFO]: Done (10.020s)! For help, type "help"
+[23:36:59 INFO]: Timings Reset
+[23:37:05 INFO]: [RangeSight] Self-test: waiting for chunks near spawn to load...
+[23:37:14 INFO]: [RangeSight] Self-test: waiting for chunks near spawn to load...
+[23:37:24 INFO]: [RangeSight] Self-test: waiting for chunks near spawn to load...
+[23:37:34 INFO]: [RangeSight] Self-test: waiting for chunks near spawn to load...
+[23:37:37 INFO]: [RangeSight] Self-test on Minecraft 1.20.1: expected [beacon square 50, spawner sphere 16, spawner box 4, conduit sphere 96, sculk sphere 8, sculk sphere 16, sculk sphere 8, sculk sphere 40, village area 27], found [village area 27, conduit sphere 96, sculk sphere 16, sculk sphere 8, sculk sphere 40, spawner sphere 16, spawner box 4, sculk sphere 8, beacon square 50], spawn chunks [-8, -9, 10, 9]
+[23:37:37 INFO]: [RangeSight] Range Sight self-test PASS
+[23:37:37 WARN]: [RangeSight] players/c4c13aad-bc56-4de6-ab0d-c256bf8d0f9c.yml has a mistake (while parsing a flow sequence
+ in 'reader', line 1, column 11:
+    particle: [unclosed
+              ^
+expected ',' or ']', but got :
+ in 'reader', line 2, column 5:
+      - : :
+        ^
+). Using the default settings for this player; the file was kept as players/c4c13aad-bc56-4de6-ab0d-c256bf8d0f9c.yml.broken-20261230-233737
+[23:37:37 WARN]: [RangeSight] players/c4c13aad-bc56-4de6-ab0d-c256bf8d0f9c.yml: particle: use one of: dust, end_rod, flame, happy_villager, crit; using the default for that setting
+[23:37:37 WARN]: [RangeSight] players/c4c13aad-bc56-4de6-ab0d-c256bf8d0f9c.yml: size: use a number from 0.5 to 4; using the default for that setting
+[23:37:37 INFO]: No player was found
+[23:37:37 INFO]: No player was found
+[23:37:37 INFO]: No player was found
+[23:37:37 INFO]: No player was found
+[23:37:37 INFO]: No player was found
+[23:37:37 INFO]: No player was found
+[23:37:37 INFO]: No player was found
+[23:37:37 INFO]: No player was found
+[23:37:37 INFO]: No player was found
+[23:37:37 INFO]: No player was found
+[23:37:37 INFO]: No player was found
+[23:37:37 INFO]: No player was found
+[23:37:37 INFO]: No player was found
+[23:37:37 INFO]: No player was found
+[23:37:37 INFO]: No player was found
+[23:37:37 INFO]: No player was found
+[23:37:37 INFO]: No player was found
+[23:37:37 INFO]: No player was found
+[23:37:37 INFO]: No player was found
+[23:37:37 INFO]: No player was found
+[23:37:37 INFO]: No player was found
+[23:37:37 INFO]: No player was found
+[23:37:37 INFO]: No player was found
+[23:37:37 INFO]: No player was found
+[23:37:37 INFO]: No player was found
+[23:37:37 INFO]: No player was found
+[23:37:37 INFO]: No player was found
+[23:37:37 INFO]: No player was found
+[23:37:37 INFO]: No player was found
+[23:37:37 INFO]: No player was found
+[23:37:37 INFO]: [RangeSight] Self-test: settings menu sent with /tellraw (30 lines)
+[23:37:37 INFO]: [RangeSight] Range Sight settings self-test PASS (269 checks)
+[23:37:38 INFO]: Stopping the server
+[23:37:38 INFO]: Stopping server
+[23:37:38 INFO]: [RangeSight] Disabling RangeSight v1.11.0
+[23:37:38 INFO]: [LogicLib] Disabling LogicLib v0.3.0
+[23:37:38 INFO]: Saving players
+[23:37:38 INFO]: Saving worlds
+[23:37:38 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[23:37:38 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'world'
+[23:37:38 INFO]: [ChunkHolderManager] Halted chunk system for world 'world'
+[23:37:38 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'world'
+[23:37:39 INFO]: [ChunkHolderManager] Saved 2025 block chunks, 529 entity chunks, 3 poi chunks in world 'world' in 1.24s
+[23:37:39 INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[23:37:39 INFO]: Saving chunks for level 'ServerLevel[world_nether]'/minecraft:the_nether
+[23:37:39 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'world_nether'
+[23:37:39 INFO]: [ChunkHolderManager] Halted chunk system for world 'world_nether'
+[23:37:39 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'world_nether'
+[23:37:40 INFO]: [ChunkHolderManager] Saved 2025 block chunks, 529 entity chunks, 0 poi chunks in world 'world_nether' in 0.77s
+[23:37:40 INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[23:37:40 INFO]: Saving chunks for level 'ServerLevel[world_the_end]'/minecraft:the_end
+[23:37:40 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'world_the_end'
+[23:37:40 INFO]: [ChunkHolderManager] Halted chunk system for world 'world_the_end'
+[23:37:40 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'world_the_end'
+[23:37:40 INFO]: [ChunkHolderManager] Saved 2025 block chunks, 529 entity chunks, 0 poi chunks in world 'world_the_end' in 0.31s
+[23:37:40 INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[23:37:40 INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[23:37:40 INFO]: Flushing Chunk IO
+[23:37:40 INFO]: Closing Thread Pool
+2026-12-30 23:37:40,864 Log4j2-AsyncAppenderEventDispatcher-1-Async WARN Advanced terminal features are not available in this environment
+[23:37:40 INFO]: Closing Server
