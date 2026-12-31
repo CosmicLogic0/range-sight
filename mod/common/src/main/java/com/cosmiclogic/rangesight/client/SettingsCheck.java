@@ -661,12 +661,13 @@ public final class SettingsCheck {
                 free = look;
                 for (RangeShape s : all) {
                     double[] at = BlockPicks.block(s);
-                    if (at != null) {
+                    if (at != null && s.kind != RangeShape.Kind.BOX) {
                         double x = at[0] - me.a;
-                        double y = at[1] - me.b;
+                        double y = at[1] - (me.b + 1.1);   // from the eyes
                         double z = at[2] - me.c;
                         double along = x * look[0] + y * look[1] + z * look[2];
-                        free = along > -3 && Math.sqrt(Math.max(0, x * x + y * y + z * z - along * along)) < 4 + Math.max(0, along) * 0.06 ? null : free;
+                        // what counts as looked at is 0.9 + 0.035 per block; the rest is for not knowing exactly where the eyes are
+                        free = along > -1 && Math.sqrt(Math.max(0, x * x + y * y + z * z - along * along)) < 1.9 + Math.max(0, along) * 0.05 ? null : free;
                     }
                 }
             }
