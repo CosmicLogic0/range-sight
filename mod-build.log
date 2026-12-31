@@ -1,0 +1,288 @@
+Downloading https://services.gradle.org/distributions/gradle-8.10-bin.zip
+.............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%.............100%
+
+Welcome to Gradle 8.10!
+
+Here are the highlights of this release:
+ - Support for Java 23
+ - Faster configuration cache
+ - Better configuration cache reports
+
+For more details see https://docs.gradle.org/8.10/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.10/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :buildSrc:extractPluginRequests
+> Task :buildSrc:generatePluginAdapters
+> Task :buildSrc:compileJava
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:compileGroovyPlugins
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+> Task :buildSrc:jar
+
+> Configure project :forge
+Neither the 'eclipse' nor the 'idea' plugins were found, but IDE resource copy has been enabled.
+
+> Task :common:createMinecraftArtifacts
+Loaded 72 artifacts from /home/runner/work/range-sight/range-sight/mod/common/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
+[1m*** Started working on [4mdownloadJson[0m[0m
+  ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
+  ↓ https://piston-meta.mojang.com/v1/packages/46a0d7e24a0c94496e0390bbe6e6c416d1ee16be/1.21.1.json
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.46s
+[1m*** Started working on [4mdownloadClientMappings[0m[0m
+[1m*** Started working on [4mdownloadClient[0m[0m
+[1m*** Started working on [4mdownloadServer[0m[0m
+[1m*** Started working on [4mlistLibraries[0m[0m
+  ↓ https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar
+  ↓ https://piston-data.mojang.com/v1/objects/2244b6f072256667bcd9a73df124d6c58de77992/client.txt
+  ↓ https://piston-data.mojang.com/v1/objects/59353fb40c36d304f2035d51e7d6e6baa98dc05c/server.jar
+ [1m[92m✓[0m Completed [4mlistLibraries[0m in 0.03s
+ [1m[92m✓[0m Completed [4mdownloadClientMappings[0m in 0.45s
+[1m*** Started working on [4mmergeMappings[0m[0m
+ ↳ Running external tool net.neoforged.installertools:installertools:2.1.2:fatjar
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.81s
+[1m*** Started working on [4mstripClient[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.32s
+[1m*** Started working on [4mextractServer[0m[0m
+ ↳ Running external tool net.neoforged.installertools:installertools:2.1.2:fatjar
+ [1m[92m✓[0m Completed [4mextractServer[0m in 0.79s
+[1m*** Started working on [4mstripServer[0m[0m
+ [1m[92m✓[0m Completed [4mmergeMappings[0m in 4.29s
+ [1m[92m✓[0m Completed [4mstripServer[0m in 2.55s
+ [1m[92m✓[0m Completed [4mstripClient[0m in 4.21s
+[1m*** Started working on [4mmerge[0m[0m
+ ↳ Running external tool net.neoforged:mergetool:2.0.3:fatjar
+ [1m[92m✓[0m Completed [4mmerge[0m in 3.14s
+[1m*** Started working on [4mrename[0m[0m
+ ↳ Running external tool net.neoforged:AutoRenamingTool:2.0.3:all
+ [1m[92m✓[0m Completed [4mrename[0m in 6.15s
+[1m*** Started working on [4mdecompile[0m[0m
+ ↳ Running external tool org.vineflower:vineflower:1.10.1
+ [1m[92m✓[0m Completed [4mdecompile[0m in 66.63s
+[1m*** Started working on [4minject[0m[0m
+ [1m[92m✓[0m Completed [4minject[0m in 3.40s
+[1m*** Started working on [4mpatch[0m[0m
+ ↳ Running external tool codechicken:DiffPatch:1.5.0.29:all
+ [1m[92m✓[0m Completed [4mpatch[0m in 2.62s
+[1m*** Started working on [4mtransformSources[0m[0m
+ ↳ Running external tool net.neoforged.jst:jst-cli-bundle:1.0.66
+ [1m[92m✓[0m Completed [4mtransformSources[0m in 16.97s
+[1m*** Started working on [4mrecompile[0m[0m
+ 60 items on the compile classpath
+ 0 items on the sourcepath
+ Compiling 5364 source files
+Copied 0 resource files
+ [1m[92m✓[0m Completed [4mrecompile[0m in 36.40s
+[1m*** Started working on [4mmergeWithSources[0m[0m
+ [1m[92m✓[0m Completed [4mmergeWithSources[0m in 2.22s
+Total runtime: 143.76s
+
+
+> Task :common:compileJava
+> Task :common:processResources
+> Task :common:classes
+> Task :common:jarJar NO-SOURCE
+> Task :common:jar
+> Task :common:javadoc
+> Task :common:javadocJar
+> Task :common:sourcesJar
+> Task :common:assemble
+> Task :common:compileTestJava
+> Task :common:processTestResources NO-SOURCE
+> Task :common:testClasses
+
+> Task :common:test
+
+RangeTypeTest > byIdIgnoresCase() PASSED
+
+RangeTypeTest > onlyRangesTheVersionHasGetKeys() PASSED
+
+RangeTypeTest > versionCompare() PASSED
+
+RangeTypeTest > spawnChunksStopAt1219() PASSED
+
+RangeTypeTest > everyTypeHasItsOwnKeyAndColor() PASSED
+
+SectionAreaTest > anInnerCornerIsDrawnButAFlatSideIsNot() PASSED
+
+SectionAreaTest > noEdgeWhereTheSearchStopped() PASSED
+
+SectionAreaTest > villagesNextToEachOtherAreOneArea() PASSED
+
+SectionAreaTest > packingKeepsNegativeSections() PASSED
+
+SectionAreaTest > oneClaimedBedGivesA48BlockCube() PASSED
+
+BlockCircleTest > shapesKnowTheirSizeAndHeight() PASSED
+
+BlockCircleTest > widthsAreOddAroundABlockAndEvenAroundACorner() PASSED
+
+BlockCircleTest > circlesAreClosedAndMirrored() PASSED
+
+BlockPicksTest > picksWhatThePlayerLooksAt() PASSED
+
+BlockPicksTest > badPicksInTheFile() PASSED
+
+BlockPicksTest > everyOutlineOfABlockBelongsToIt() PASSED
+
+BlockPicksTest > switchedOffRangesAndBrokenBlocks() PASSED
+
+BlockPicksTest > onlyHideAndBack() PASSED
+
+HudLayoutTest > hudThatFitsKeepsItsSize() PASSED
+
+HudLayoutTest > bigHudOnASmallScreenShrinksToFitInEveryCorner() PASSED
+
+RangeConfigTest > theMobSpotStaysUntilTheRangeIsSwitchedOff() PASSED
+
+RangeConfigTest > selfTestMarkerFileTurnsOnTheTest() PASSED
+
+RangeConfigTest > presetsIncludingColorBlind() PASSED
+
+RangeConfigTest > everyWorldRemembersItsRanges() PASSED
+
+RangeConfigTest > savedSets(Path) PASSED
+
+RangeConfigTest > aBadSpotIsReportedAndPickedAgain() PASSED
+
+RangeConfigTest > theOwnRangeHasItsOwnSpotSizeAndShape() PASSED
+
+RangeConfigTest > version110FileKeepsEverythingAndLooksTheSame() PASSED
+
+RangeConfigTest > everySettingKeepsAGoodValueAndResetBringsBackTheDefault() PASSED
+
+RangeConfigTest > brokenFileIsKeptNotOverwritten() PASSED
+
+RangeConfigTest > aNewRangeUsesTheChosenPreset() PASSED
+
+RangeConfigTest > version010FileStillLoads() PASSED
+
+RangeConfigTest > textValuesAreChecked() PASSED
+
+RangeConfigTest > everySettingFallsBackToItsDefaultOnABadValue() PASSED
+
+RangeConfigTest > oldSteppersStillWrapAround() PASSED
+
+SettingsRowsTest > everyPageOpensAndEveryButtonWorks() PASSED
+
+> Task :common:check
+> Task :common:build
+
+> Task :forge:compileJava
+Setting up MCP environment
+Initializing steps
+Executing steps
+ > Running 'downloadManifest'
+ > Running 'downloadJson'
+ > Running 'downloadClient'
+ > Running 'downloadServer'
+ > Running 'extractServer'
+ > Running 'downloadClientMappings'
+ > Running 'mergeMappings'
+ > Running 'stripClient'
+ > Running 'stripServer'
+ > Running 'merge'
+ > Running 'listLibraries'
+ > Running 'rename'
+Stopping at requested step: /home/runner/.gradle/caches/forge_gradle/mcp_repo/de/oceanlabs/mcp/mcp_config/1.21.1-20240808.132146/joined/rename/output.jar
+[22:54:40] [main/INFO]: Writing debug log file accesstransform.log
+[22:54:40] [main/INFO]: Access Transformer processor running version 8.2.14
+[22:54:40] [main/INFO]: Command line arguments [--inJar, /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.21.1-52.0.28/forge-1.21.1-52.0.28-injected.jar, --outJar, /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.21.1-52.0.28_mapped_official_1.21.1/forge-1.21.1-52.0.28_mapped_official_1.21.1.jar, --logFile, accesstransform.log, --atFile, /home/runner/work/range-sight/range-sight/mod/forge/build/_atJar_4/parent_at.cfg]
+[22:54:40] [main/INFO]: Reading from /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.21.1-52.0.28/forge-1.21.1-52.0.28-injected.jar
+[22:54:40] [main/INFO]: Writing to /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.21.1-52.0.28_mapped_official_1.21.1/forge-1.21.1-52.0.28_mapped_official_1.21.1.jar
+[22:54:40] [main/INFO]: Transformer file /home/runner/work/range-sight/range-sight/mod/forge/build/_atJar_4/parent_at.cfg
+[22:54:40] [main/WARN]: Found existing output jar /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.21.1-52.0.28_mapped_official_1.21.1/forge-1.21.1-52.0.28_mapped_official_1.21.1.jar, overwriting
+[22:54:43] [main/INFO]: JAR transformation complete /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.21.1-52.0.28_mapped_official_1.21.1/forge-1.21.1-52.0.28_mapped_official_1.21.1.jar
+Creating SRG -> MCP TSRG
+/home/runner/work/range-sight/range-sight/mod/forge/src/main/java/com/cosmiclogic/rangesight/client/RangeSightForgeClient.java:45: warning: [removal] getPoseStack() in RenderLevelStageEvent has been deprecated and marked for removal
+            poseStack.mulPose(event.getPoseStack());
+                                   ^
+1 warning
+
+> Task :forge:processResources
+> Task :forge:classes
+> Task :forge:jar
+> Task :forge:javadoc
+> Task :forge:javadocJar
+> Task :forge:sourcesJar
+> Task :forge:assemble
+> Task :forge:compileTestJava NO-SOURCE
+> Task :forge:processTestResources NO-SOURCE
+> Task :forge:testClasses UP-TO-DATE
+> Task :forge:test NO-SOURCE
+> Task :forge:check UP-TO-DATE
+> Task :forge:build
+
+> Task :neoforge:createMinecraftArtifacts
+Loaded 110 artifacts from /home/runner/work/range-sight/range-sight/mod/neoforge/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
+[1m*** Started working on [4mdownloadJson[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.02s
+[1m*** Started working on [4mdownloadServer[0m[0m
+[1m*** Started working on [4mdownloadClient[0m[0m
+[1m*** Started working on [4mdownloadClientMappings[0m[0m
+[1m*** Started working on [4mlistLibraries[0m[0m
+ [1m[92m♻[0m Used cache of [4mlistLibraries[0m in 0.00s
+ [1m[92m✓[0m Completed [4mdownloadClientMappings[0m in 0.04s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.04s
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.04s
+[1m*** Started working on [4mmergeMappings[0m[0m
+ [1m[92m♻[0m Used cache of [4mmergeMappings[0m in 0.00s
+[1m*** Started working on [4mstripClient[0m[0m
+ [1m[92m♻[0m Used cache of [4mstripClient[0m in 0.00s
+[1m*** Started working on [4mextractServer[0m[0m
+ [1m[92m♻[0m Used cache of [4mextractServer[0m in 0.00s
+[1m*** Started working on [4mstripServer[0m[0m
+ [1m[92m♻[0m Used cache of [4mstripServer[0m in 0.00s
+[1m*** Started working on [4mmerge[0m[0m
+ [1m[92m♻[0m Used cache of [4mmerge[0m in 0.00s
+[1m*** Started working on [4mrename[0m[0m
+ [1m[92m♻[0m Used cache of [4mrename[0m in 0.00s
+[1m*** Started working on [4mdecompile[0m[0m
+ [1m[92m♻[0m Used cache of [4mdecompile[0m in 0.00s
+[1m*** Started working on [4minject[0m[0m
+ [1m[92m♻[0m Used cache of [4minject[0m in 0.00s
+[1m*** Started working on [4mpatch[0m[0m
+ [1m[92m♻[0m Used cache of [4mpatch[0m in 0.00s
+[1m*** Started working on [4mapplyNeoforgePatches[0m[0m
+ ↳ Running external tool codechicken:DiffPatch:1.5.0.29:all
+ [1m[92m✓[0m Completed [4mapplyNeoforgePatches[0m in 2.05s
+[1m*** Started working on [4mtransformSources[0m[0m
+ ↳ Running external tool net.neoforged.jst:jst-cli-bundle:1.0.66
+ [1m[92m✓[0m Completed [4mtransformSources[0m in 17.71s
+[1m*** Started working on [4mrecompile[0m[0m
+ 110 items on the compile classpath
+ 0 items on the sourcepath
+[1m*** Started working on [4msourcesWithNeoForge[0m[0m
+ Compiling 5364 source files
+ [1m[92m✓[0m Completed [4msourcesWithNeoForge[0m in 4.67s
+Copied 0 resource files
+ [1m[92m✓[0m Completed [4mrecompile[0m in 36.83s
+[1m*** Started working on [4mcompiledWithNeoForge[0m[0m
+Cannot inject duplicate file mcp/client/Start.class
+ [1m[92m✓[0m Completed [4mcompiledWithNeoForge[0m in 5.74s
+[1m*** Started working on [4msourcesAndCompiledWithNeoForge[0m[0m
+ [1m[92m✓[0m Completed [4msourcesAndCompiledWithNeoForge[0m in 2.69s
+Total runtime: 65.99s
+
+
+> Task :neoforge:compileJava
+> Task :neoforge:processResources
+> Task :neoforge:classes
+> Task :neoforge:jarJar NO-SOURCE
+> Task :neoforge:jar
+> Task :neoforge:javadoc
+> Task :neoforge:javadocJar
+> Task :neoforge:sourcesJar
+> Task :neoforge:assemble
+> Task :neoforge:compileTestJava NO-SOURCE
+> Task :neoforge:processTestResources NO-SOURCE
+> Task :neoforge:testClasses UP-TO-DATE
+> Task :neoforge:test NO-SOURCE
+> Task :neoforge:check UP-TO-DATE
+> Task :neoforge:build
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798670990443.json
+
+BUILD SUCCESSFUL in 6m 38s
+29 actionable tasks: 29 executed

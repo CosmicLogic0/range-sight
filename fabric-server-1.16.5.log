@@ -1,0 +1,119 @@
+Downloading Minecraft server
+Installing Fabric Loader 0.20.1(1.16.5) on the server
+Downloading required files
+Downloading library org.ow2.asm:asm:9.10.1
+Downloading library org.ow2.asm:asm-analysis:9.10.1
+Downloading library org.ow2.asm:asm-commons:9.10.1
+Downloading library org.ow2.asm:asm-tree:9.10.1
+Downloading library org.ow2.asm:asm-util:9.10.1
+Downloading library net.fabricmc:sponge-mixin:0.17.5+mixin.0.8.7
+Downloading library net.fabricmc:intermediary:1.16.5
+Downloading library net.fabricmc:fabric-loader:0.20.1
+Generating server launch JAR
+ScriptEngineManager providers.next(): javax.script.ScriptEngineFactory: Provider jdk.nashorn.api.scripting.NashornScriptEngineFactory not found
+[00:17:44] [main/INFO]: Loading Minecraft 1.16.5 with Fabric Loader 0.20.1
+[00:17:44] [main/INFO]: Fabric is preparing JARs on first launch, this may take a few seconds...
+[00:17:44] [main/INFO]: Loading 39 mods:
+	- fabric 0.42.0+1.16
+	   |-- fabric-api-base 0.4.0+3cc0f0907d
+	   |-- fabric-api-lookup-api-v1 1.3.1+3cc0f0907d
+	   |-- fabric-biome-api-v1 3.1.13+3cc0f0907d
+	   |-- fabric-command-api-v1 1.1.3+3cc0f0907d
+	   |-- fabric-commands-v0 0.2.3+3cc0f0907d
+	   |-- fabric-containers-v0 0.1.12+3cc0f0907d
+	   |-- fabric-content-registries-v0 0.2.5+3cc0f0907d
+	   |-- fabric-crash-report-info-v1 0.1.4+3cc0f0907d
+	   |-- fabric-dimensions-v1 2.0.8+3cc0f0907d
+	   |-- fabric-entity-events-v1 1.2.4+3cc0f0907d
+	   |-- fabric-events-interaction-v0 0.4.5+3cc0f0907d
+	   |-- fabric-events-lifecycle-v0 0.2.2+3cc0f0907d
+	   |-- fabric-game-rule-api-v1 1.0.7+3cc0f0907d
+	   |-- fabric-item-api-v1 1.2.2+3cc0f0907d
+	   |-- fabric-item-groups-v0 0.3.1+3cc0f0907d
+	   |-- fabric-lifecycle-events-v1 1.2.2+3cc0f0907d
+	   |-- fabric-loot-tables-v1 1.0.3+3cc0f0907d
+	   |-- fabric-mining-levels-v0 0.1.4+3cc0f0907d
+	   |-- fabric-networking-api-v1 1.0.5+3cc0f0907d
+	   |-- fabric-networking-blockentity-v0 0.2.9+3cc0f0907d
+	   |-- fabric-networking-v0 0.3.3+3cc0f0907d
+	   |-- fabric-object-builder-api-v1 1.9.6+3cc0f0907d
+	   |-- fabric-object-builders-v0 0.7.3+3cc0f0907d
+	   |-- fabric-particles-v1 0.2.5+3cc0f0907d
+	   |-- fabric-registry-sync-v0 0.7.6+3cc0f0907d
+	   |-- fabric-rendering-data-attachment-v1 0.1.6+3cc0f0907d
+	   |-- fabric-rendering-fluids-v1 0.1.15+3cc0f0907d
+	   |-- fabric-resource-loader-v0 0.4.8+3cc0f0907d
+	   |-- fabric-screen-handler-api-v1 1.1.6+3cc0f0907d
+	   |-- fabric-structure-api-v1 1.1.12+3cc0f0907d
+	   |-- fabric-tag-extensions-v0 1.1.2+3cc0f0907d
+	   |-- fabric-tool-attribute-api-v1 1.2.8+3cc0f0907d
+	   \-- fabric-transfer-api-v1 1.5.0+3cc0f0907d
+	- fabricloader 0.20.1
+	   \-- mixinextras 0.5.5
+	- java 8
+	- minecraft 1.16.5
+	- rangesight 1.9.0
+[00:17:44] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/work/range-sight/range-sight/server/libraries/net/fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=Knot/Fabric Env=SERVER
+[00:17:45] [main/INFO]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[00:17:48] [main/INFO]: Range Sight loaded on Fabric
+[00:17:48] [main/ERROR]: Failed to load properties from file: server.properties
+[00:17:48] [main/INFO]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
+[00:17:48] [main/INFO]: Found new data pack Fabric Mods, loading it automatically
+[00:17:49] [main/WARN]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[00:17:49] [main/WARN]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[00:17:49] [main/WARN]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[00:17:49] [main/WARN]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[00:17:49] [main/WARN]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[00:17:49] [main/INFO]: Reloading ResourceManager: Default, Fabric Mods (Fabric Tool Attribute API (v1))
+[00:17:49] [Worker-Main-5/INFO]: Loaded 7 recipes
+[00:17:50] [Worker-Main-5/INFO]: Loaded 927 advancements
+[00:17:51] [main/INFO]: Applied 0 biome modifications to 0 of 79 new biomes in 8.242 ms
+[00:17:51] [Server thread/INFO]: Starting minecraft server version 1.16.5
+[00:17:51] [Server thread/INFO]: Loading properties
+[00:17:51] [Server thread/INFO]: Default game type: SURVIVAL
+[00:17:51] [Server thread/INFO]: Generating keypair
+[00:17:51] [Server thread/INFO]: Starting Minecraft server on *:25565
+Dec 31, 2026 12:17:51 AM io.netty.util.internal.SystemPropertyUtil getBoolean
+WARNING: Unable to parse the boolean system property 'java.net.preferIPv6Addresses':system - using the default value: false
+[00:17:51] [Server thread/INFO]: Using epoll channel type
+[00:17:51] [Server thread/INFO]: Preparing level "world"
+[00:17:55] [Server thread/INFO]: Preparing start region for dimension minecraft:overworld
+[00:17:55] [Worker-Main-5/INFO]: Preparing spawn area: 0%
+[00:17:55] [Worker-Main-5/INFO]: Preparing spawn area: 0%
+[00:17:56] [Worker-Main-5/INFO]: Preparing spawn area: 0%
+[00:17:56] [Worker-Main-6/INFO]: Preparing spawn area: 1%
+[00:17:57] [Worker-Main-6/INFO]: Preparing spawn area: 1%
+[00:17:57] [Worker-Main-6/INFO]: Preparing spawn area: 1%
+[00:17:58] [Worker-Main-6/INFO]: Preparing spawn area: 4%
+[00:17:58] [Worker-Main-5/INFO]: Preparing spawn area: 8%
+[00:17:59] [Worker-Main-6/INFO]: Preparing spawn area: 12%
+[00:17:59] [Worker-Main-4/INFO]: Preparing spawn area: 15%
+[00:18:00] [Worker-Main-5/INFO]: Preparing spawn area: 15%
+[00:18:00] [Worker-Main-4/INFO]: Preparing spawn area: 32%
+[00:18:01] [Worker-Main-6/INFO]: Preparing spawn area: 32%
+[00:18:01] [Worker-Main-4/INFO]: Preparing spawn area: 45%
+[00:18:02] [Worker-Main-4/INFO]: Preparing spawn area: 45%
+[00:18:02] [Worker-Main-6/INFO]: Preparing spawn area: 45%
+[00:18:03] [Worker-Main-4/INFO]: Preparing spawn area: 55%
+[00:18:03] [Worker-Main-4/INFO]: Preparing spawn area: 55%
+[00:18:04] [Worker-Main-4/INFO]: Preparing spawn area: 68%
+[00:18:05] [Worker-Main-6/INFO]: Preparing spawn area: 68%
+[00:18:05] [Worker-Main-4/INFO]: Preparing spawn area: 68%
+[00:18:05] [Worker-Main-6/INFO]: Preparing spawn area: 68%
+[00:18:06] [Worker-Main-6/INFO]: Preparing spawn area: 85%
+[00:18:06] [Worker-Main-6/INFO]: Preparing spawn area: 85%
+[00:18:07] [Server thread/INFO]: Time elapsed: 11787 ms
+[00:18:07] [Server thread/INFO]: Done (15.386s)! For help, type "help"
+[00:18:12] [Server thread/INFO]: Stopping the server
+[00:18:12] [Server thread/INFO]: Stopping server
+[00:18:12] [Server thread/INFO]: Saving players
+[00:18:12] [Server thread/INFO]: Saving worlds
+[00:18:12] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[00:18:14] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[00:18:14] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[00:18:14] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[00:18:14] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[00:18:14] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[00:18:14] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[00:18:14] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[00:18:14] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved

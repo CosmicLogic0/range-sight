@@ -1,0 +1,170 @@
+Downloading mojang_1.21.1.jar
+Applying patches
+Starting org.bukkit.craftbukkit.Main
+*** Warning, you've not updated in a while! ***
+*** Please download a new build as per instructions from https://papermc.io/downloads/paper ***
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[23:47:06 INFO]: [bootstrap] Running Java 21 (OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS; Eclipse Adoptium Temurin-21.0.13.1+2) on Linux 7.0.0-1021-aws (amd64)
+[23:47:06 INFO]: [bootstrap] Loading Paper 1.21.1-133-ver/1.21.1@3cb8529 (2025-03-28T16:14:36Z) for Minecraft 1.21.1
+[23:47:06 INFO]: [PluginInitializerManager] Initializing plugins...
+[23:47:07 INFO]: [ReobfServer] Remapping server...
+[23:47:11 INFO]: [ReobfServer] Done remapping server in 4517ms.
+[23:47:11 INFO]: [PluginRemapper] Remapping plugin 'plugins/rangesight-paper-1.9.0.jar'...
+[23:47:11 INFO]: [PluginRemapper] Remapping plugin 'plugins/logiclib-paper-0.3.0.jar'...
+[23:47:11 INFO]: [PluginRemapper] Done remapping plugin 'plugins/logiclib-paper-0.3.0.jar' in 115ms.
+[23:47:11 INFO]: [PluginRemapper] Done remapping plugin 'plugins/rangesight-paper-1.9.0.jar' in 135ms.
+[23:47:11 INFO]: [PluginInitializerManager] Initialized 2 plugins
+[23:47:11 INFO]: [PluginInitializerManager] Bukkit plugins (2):
+ - LogicLib (0.3.0), RangeSight (1.9.0)
+[23:47:15 INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[23:47:15 INFO]: Found new data pack file/bukkit, loading it automatically
+[23:47:15 INFO]: Found new data pack paper, loading it automatically
+[23:47:15 INFO]: No existing world data, creating new world
+[23:47:15 ERROR]: No key layers in MapLike[{}]
+[23:47:15 INFO]: Loaded 1290 recipes
+[23:47:16 INFO]: Loaded 1399 advancements
+[23:47:16 INFO]: Starting minecraft server version 1.21.1
+[23:47:16 INFO]: Loading properties
+[23:47:16 INFO]: This server is running Paper version 1.21.1-133-ver/1.21.1@3cb8529 (2025-03-28T16:14:36Z) (Implementing API version 1.21.1-R0.1-SNAPSHOT)
+[23:47:16 INFO]: [spark] This server bundles the spark profiler. For more information please visit https://docs.papermc.io/paper/profiling
+[23:47:16 INFO]: Server Ping Player Sample Count: 12
+[23:47:16 INFO]: Using 4 threads for Netty based IO
+[23:47:17 INFO]: [ChunkTaskScheduler] Chunk system is using 1 I/O threads, 1 worker threads, and population gen parallelism of 1 threads
+[23:47:17 INFO]: Default game type: CREATIVE
+[23:47:17 INFO]: Generating keypair
+[23:47:17 INFO]: Starting Minecraft server on *:25565
+[23:47:17 INFO]: Using epoll channel type
+[23:47:17 INFO]: Paper: Using libdeflate (Linux x86_64) compression from Velocity.
+[23:47:17 INFO]: Paper: Using OpenSSL 3.x.x (Linux x86_64) cipher from Velocity.
+[23:47:17 INFO]: [LogicLib] Loading server plugin LogicLib v0.3.0
+[23:47:17 INFO]: [RangeSight] Loading server plugin RangeSight v1.9.0
+[23:47:17 WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[23:47:17 WARN]: The server will make no attempt to authenticate usernames. Beware.
+[23:47:17 WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[23:47:17 WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[23:47:17 INFO]: Preparing level "world"
+[23:47:17 ERROR]: No key layers in MapLike[{}]
+[23:47:18 ERROR]: No key layers in MapLike[{}]
+[23:47:19 ERROR]: No key layers in MapLike[{}]
+[23:47:19 INFO]: Preparing start region for dimension minecraft:overworld
+[23:47:19 INFO]: Time elapsed: 218 ms
+[23:47:19 INFO]: Preparing start region for dimension minecraft:the_nether
+[23:47:21 INFO]: Time elapsed: 1858 ms
+[23:47:21 INFO]: Preparing start region for dimension minecraft:the_end
+[23:47:21 INFO]: Time elapsed: 317 ms
+[23:47:21 INFO]: [LogicLib] Enabling LogicLib v0.3.0
+[23:47:21 INFO]: [LogicLib] LogicLib for Paper 0.3.0 running on Minecraft 1.21.1
+[23:47:21 INFO]: [RangeSight] Enabling RangeSight v1.9.0
+[23:47:21 INFO]: [RangeSight] Range Sight 1.9.0 enabled on Minecraft 1.21.1 (long-distance particles on)
+[23:47:21 INFO]: [spark] Starting background profiler...
+[23:47:22 INFO]: Done preparing level "world" (4.608s)
+[23:47:22 INFO]: Running delayed init tasks
+[23:47:22 INFO]: Done (17.465s)! For help, type "help"
+[23:47:22 INFO]: *************************************************************************************
+[23:47:22 INFO]: This is the first time you're starting this server.
+[23:47:22 INFO]: It's recommended you read our 'Getting Started' documentation for guidance.
+[23:47:22 INFO]: View this and more helpful information here: https://docs.papermc.io/paper/next-steps
+[23:47:22 INFO]: *************************************************************************************
+[23:47:22 INFO]: Timings Reset
+[23:49:05 INFO]: UUID of player Offline is 912c6f84-446d-3039-8711-7608ef7feac4
+[23:49:06 INFO]: Offline joined the game
+[23:49:06 INFO]: Offline[/127.0.0.1:54856] logged in with entity id 23 at ([world]8.5, -60.0, -1.5)
+[23:49:07 INFO]: Offline issued server command: /time set 6000
+[23:49:07 INFO]: [Offline: Set the time to 6000]
+[23:49:07 INFO]: Offline issued server command: /weather clear
+[23:49:07 INFO]: [Offline: Set the weather to clear]
+[23:49:07 INFO]: Offline issued server command: /gamerule doDaylightCycle false
+[23:49:07 INFO]: [Offline: Gamerule doDaylightCycle is now set to: false]
+[23:49:07 INFO]: Offline issued server command: /gamerule doWeatherCycle false
+[23:49:07 INFO]: [Offline: Gamerule doWeatherCycle is now set to: false]
+[23:49:07 INFO]: Offline issued server command: /gamerule doMobSpawning false
+[23:49:07 INFO]: [Offline: Gamerule doMobSpawning is now set to: false]
+[23:49:07 INFO]: Offline issued server command: /gamemode creative
+[23:49:07 INFO]: Offline issued server command: /gamerule sendCommandFeedback false
+[23:49:07 INFO]: [Offline: Gamerule sendCommandFeedback is now set to: false]
+[23:49:07 INFO]: Offline issued server command: /fill 7 -57 23 9 -57 25 iron_block
+[23:49:07 INFO]: [Offline: Successfully filled 9 block(s)]
+[23:49:07 INFO]: Offline issued server command: /fill 6 -58 22 10 -58 26 iron_block
+[23:49:07 INFO]: [Offline: Successfully filled 25 block(s)]
+[23:49:07 INFO]: Offline issued server command: /fill 5 -59 21 11 -59 27 iron_block
+[23:49:07 INFO]: [Offline: Successfully filled 49 block(s)]
+[23:49:07 INFO]: Offline issued server command: /fill 4 -60 20 12 -60 28 iron_block
+[23:49:07 INFO]: [Offline: Successfully filled 81 block(s)]
+[23:49:07 INFO]: Offline issued server command: /setblock 8 -56 24 beacon
+[23:49:07 INFO]: [Offline: Changed the block at 8, -56, 24]
+[23:49:07 INFO]: Offline issued server command: /setblock -8 -60 32 spawner
+[23:49:07 INFO]: [Offline: Changed the block at -8, -60, 32]
+[23:49:07 INFO]: Offline issued server command: /setblock 22 -60 16 sculk_sensor
+[23:49:07 INFO]: [Offline: Changed the block at 22, -60, 16]
+[23:49:07 INFO]: Offline issued server command: /setblock 27 -60 28 calibrated_sculk_sensor
+[23:49:07 INFO]: [Offline: Changed the block at 27, -60, 28]
+[23:49:07 INFO]: Offline issued server command: /setblock 19 -60 39 sculk_shrieker
+[23:49:07 INFO]: [Offline: Changed the block at 19, -60, 39]
+[23:49:07 INFO]: Offline issued server command: /fill 45 -60 -35 51 -54 -29 glass
+[23:49:07 INFO]: [Offline: Successfully filled 343 block(s)]
+[23:49:07 INFO]: Offline issued server command: /fill 46 -59 -34 50 -55 -30 water
+[23:49:07 INFO]: [Offline: Successfully filled 125 block(s)]
+[23:49:07 INFO]: Offline issued server command: /fill 46 -57 -34 50 -57 -30 prismarine_bricks
+[23:49:07 INFO]: [Offline: Successfully filled 25 block(s)]
+[23:49:07 INFO]: Offline issued server command: /fill 47 -57 -33 49 -57 -31 water
+[23:49:07 INFO]: [Offline: Successfully filled 9 block(s)]
+[23:49:07 INFO]: Offline issued server command: /setblock 48 -57 -32 conduit
+[23:49:07 INFO]: [Offline: Changed the block at 48, -57, -32]
+[23:49:07 INFO]: Offline issued server command: /setblock -32 -60 4 trial_spawner
+[23:49:07 INFO]: [Offline: Changed the block at -32, -60, 4]
+[23:49:07 INFO]: Offline issued server command: /setblock -26 -60 4 vault
+[23:49:07 INFO]: [Offline: Changed the block at -26, -60, 4]
+[23:49:17 INFO]: Offline issued server command: /range off
+[23:49:17 INFO]: Offline issued server command: /range all
+[23:49:17 INFO]: Offline issued server command: /tp @s -3.5 -49.0 16.5 -29.1 30.5
+[23:49:17 INFO]: [Offline: Teleported Offline to -3.500000, -49.000000, 16.500000]
+[23:49:21 INFO]: Offline issued server command: /range off
+[23:49:21 INFO]: Offline issued server command: /range beacon
+[23:49:21 INFO]: Offline issued server command: /tp @s -49.5 -50.0 -1.5 -13.2 8.3
+[23:49:21 INFO]: [Offline: Teleported Offline to -49.500000, -50.000000, -1.500000]
+[23:49:25 INFO]: Offline issued server command: /range off
+[23:49:25 INFO]: Offline issued server command: /range spawner
+[23:49:25 INFO]: Offline issued server command: /tp @s -18.5 -55.0 19.5 -40.2 16.7
+[23:49:25 INFO]: [Offline: Teleported Offline to -18.500000, -55.000000, 19.500000]
+[23:49:29 INFO]: Offline issued server command: /range off
+[23:49:29 INFO]: Offline issued server command: /range sculk
+[23:49:29 INFO]: Offline issued server command: /tp @s 13.5 -54.0 16.5 -40.6 21.1
+[23:49:29 INFO]: [Offline: Teleported Offline to 13.500000, -54.000000, 16.500000]
+[23:49:33 INFO]: Offline issued server command: /range off
+[23:49:33 INFO]: Offline issued server command: /range conduit
+[23:49:33 INFO]: Offline issued server command: /tp @s 30.5 -51.0 -51.5 -42.0 14.8
+[23:49:33 INFO]: [Offline: Teleported Offline to 30.500000, -51.000000, -51.500000]
+[23:49:36 INFO]: Offline issued server command: /range off
+[23:49:36 INFO]: Offline issued server command: /range spawnchunks
+[23:49:36 INFO]: Offline issued server command: /tp @s -21.5 -54.0 -37.5 -19.7 9.8
+[23:49:36 INFO]: [Offline: Teleported Offline to -21.500000, -54.000000, -37.500000]
+[23:49:40 INFO]: Offline issued server command: /range off
+[23:49:40 INFO]: Offline issued server command: /range spawner
+[23:49:40 INFO]: Offline issued server command: /tp @s -15.5 -56.0 22.5 -38.7 9.4
+[23:49:40 INFO]: [Offline: Teleported Offline to -15.500000, -56.000000, 22.500000]
+[23:49:44 INFO]: Offline issued server command: /range off
+[23:49:44 INFO]: Offline issued server command: /range trial
+[23:49:44 INFO]: Offline issued server command: /tp @s -40.5 -59.0 -5.5 -50.2 7.7
+[23:49:44 INFO]: [Offline: Teleported Offline to -40.500000, -59.000000, -5.500000]
+[23:49:48 INFO]: Offline issued server command: /range off
+[23:49:48 INFO]: Offline issued server command: /range beacon
+[23:49:48 INFO]: Offline issued server command: /tp @s -51.5 -59.0 12.5 -78.7 1.0
+[23:49:48 INFO]: [Offline: Teleported Offline to -51.500000, -59.000000, 12.500000]
+[23:49:52 INFO]: Offline issued server command: /range off
+[23:49:52 INFO]: Offline issued server command: /tp @s -21.5 -59.0 -5.5 -45.0 -1.2
+[23:49:52 INFO]: [Offline: Teleported Offline to -21.500000, -59.000000, -5.500000]
+[23:49:54 INFO]: Offline issued server command: /range beacon
+[23:49:54 INFO]: Offline issued server command: /range spawner
+[23:49:54 INFO]: Offline issued server command: /range list
+[23:49:55 INFO]: Offline issued server command: /range off
+[23:49:55 INFO]: Offline issued server command: /range all
+[23:49:57 INFO]: Offline issued server command: /range off
+[23:49:58 INFO]: Offline issued server command: /range settings
+[23:50:01 INFO]: Offline issued server command: /range set preset colorblind
+[23:50:02 INFO]: Offline issued server command: /range off
+[23:50:02 INFO]: Offline issued server command: /range all
+[23:50:02 INFO]: Offline issued server command: /tp @s -3.5 -49.0 16.5 -29.1 30.5
+[23:50:02 INFO]: [Offline: Teleported Offline to -3.500000, -49.000000, 16.500000]
+[23:50:06 INFO]: Offline issued server command: /range set preset default
+[23:50:06 INFO]: Offline lost connection: Disconnected
+[23:50:06 INFO]: Offline left the game
