@@ -1,0 +1,46 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Range Sight Resources",
+    "description": "The lines Range Sight draws. Needed by the Range Sight behavior pack.",
+    "uuid": "d3657aeb-30a6-5a71-bda5-62ebd6303e98",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      30
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "dc8a67a5-b631-5702-8057-5dd30003faee",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "e617d095-5386-5179-849d-ce29f3449b62",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "CosmicLogic"
+    ],
+    "url": "https://github.com/CosmicLogic0/range-sight",
+    "license": "All Rights Reserved"
+  }
+}

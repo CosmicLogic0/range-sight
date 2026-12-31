@@ -1,0 +1,41 @@
+name: Bedrock add-on
+on:
+  push:
+    branches: [bedrock]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        bds: ["1.26.71.1", "1.26.30.5"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: node --test test/math.test.mjs
+      - name: Type check against the oldest supported script API
+        run: |
+          mkdir /tmp/tc && cd /tmp/tc && npm init -y >/dev/null
+          npm i --ignore-scripts @minecraft/server@2.8.0 @minecraft/server-ui@2.0.0 typescript@5
+          cp -r "$GITHUB_WORKSPACE/packs/BP/scripts" .
+          npx tsc --allowJs --checkJs --noEmit --target es2022 --module nodenext --moduleResolution nodenext --skipLibCheck scripts/main.js
+      - run: python3 ci/build.py
+      - name: Released packs load
+        run: ci/bds-test.sh ${{ matrix.bds }} release
+      - name: In-game tests
+        run: ci/bds-test.sh ${{ matrix.bds }} selftest
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logs-${{ matrix.bds }}
+          path: run/*/log-*.txt
+      - uses: actions/upload-artifact@v4
+        if: matrix.bds == '1.26.71.1'
+        with:
+          name: addon
+          path: dist/*.mcaddon

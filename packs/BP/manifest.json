@@ -1,0 +1,65 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Range Sight",
+    "description": "See beacon, conduit, spawner, sculk, trial and mob spawning ranges. Type /range.",
+    "uuid": "e617d095-5386-5179-849d-ce29f3449b62",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      30
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "940f63ff-e839-5159-9162-a3e5ef19dd9f",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "entry": "scripts/main.js",
+      "uuid": "e69f6e74-2b3c-5575-a3e5-2b97126bc30d",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.8.0"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.0.0"
+    },
+    {
+      "uuid": "d3657aeb-30a6-5a71-bda5-62ebd6303e98",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "CosmicLogic"
+    ],
+    "url": "https://github.com/CosmicLogic0/range-sight",
+    "license": "All Rights Reserved"
+  }
+}
