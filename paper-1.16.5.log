@@ -1,0 +1,128 @@
+Downloading vanilla jar...
+Patching vanilla jar...
+System Info: Java 11 (OpenJDK 64-Bit Server VM 11.0.33.1+1) Host: Linux 7.0.0-1024-azure (amd64)
+Loading libraries, please wait...
+2026-12-31 10:23:09,813 main WARN Advanced terminal features are not available in this environment
+[10:23:12 ERROR]: Failed to load properties from file: server.properties
+[10:23:12 INFO]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
+[10:23:12 INFO]: Found new data pack file/bukkit, loading it automatically
+[10:23:13 INFO]: Reloading ResourceManager: Default, bukkit
+[10:23:13 INFO]: Loaded 7 recipes
+[10:23:14 INFO]: Starting minecraft server version 1.16.5
+[10:23:14 INFO]: Loading properties
+[10:23:14 INFO]: This server is running Paper version git-Paper-794 (MC: 1.16.5) (Implementing API version 1.16.5-R0.1-SNAPSHOT)
+[10:23:14 INFO]: Server Ping Player Sample Count: 12
+[10:23:14 INFO]: Using 4 threads for Netty based IO
+[10:23:14 INFO]: Debug logging is disabled
+[10:23:14 INFO]: Default game type: SURVIVAL
+[10:23:14 INFO]: Generating keypair
+[10:23:14 INFO]: Starting Minecraft server on *:25565
+[10:23:14 INFO]: Using epoll channel type
+[10:23:15 INFO]: [LogicLib] Loading LogicLib v0.3.0
+[10:23:15 INFO]: [RangeSight] Loading RangeSight v1.13.0
+[10:23:15 INFO]: Preparing level "world"
+[10:23:17 WARN]: Unable to find spawn biome
+[10:23:17 WARN]: Unable to find spawn biome
+[10:23:18 INFO]: Preparing start region for dimension minecraft:overworld
+[10:23:18 INFO]: Preparing spawn area: 0%
+[10:23:18 INFO]: Time elapsed: 344 ms
+[10:23:18 INFO]: Preparing start region for dimension minecraft:the_nether
+[10:23:18 INFO]: Preparing spawn area: 0%
+[10:23:18 INFO]: Time elapsed: 365 ms
+[10:23:18 INFO]: Preparing start region for dimension minecraft:the_end
+[10:23:19 INFO]: Time elapsed: 394 ms
+[10:23:19 INFO]: [LogicLib] Enabling LogicLib v0.3.0
+[10:23:19 INFO]: [LogicLib] LogicLib for Paper 0.3.0 running on Minecraft 1.16.5
+[10:23:19 INFO]: [RangeSight] Enabling RangeSight v1.13.0
+[10:23:19 WARN]: [RangeSight] config.yml has a mistake (around line 1: while parsing a flow sequence). Using the default settings for now. Your file was kept as config.yml.broken-2026-12-31_10-23-19: fix it and rename it back to config.yml.
+[10:23:19 INFO]: [RangeSight] Range Sight 1.13.0 enabled on Minecraft 1.16.5 (long-distance particles on)
+[10:23:19 INFO]: Running delayed init tasks
+[10:23:19 INFO]: Done (5.024s)! For help, type "help"
+[10:23:19 WARN]: [io.papermc.paper.util.PaperJvmChecker] ************************************************************
+[10:23:19 WARN]: [io.papermc.paper.util.PaperJvmChecker] * WARNING - YOU ARE RUNNING AN OUTDATED VERSION OF JAVA.
+[10:23:19 WARN]: [io.papermc.paper.util.PaperJvmChecker] * PAPER WILL STOP BEING COMPATIBLE WITH THIS VERSION OF
+[10:23:19 WARN]: [io.papermc.paper.util.PaperJvmChecker] * JAVA WHEN MINECRAFT 1.17 IS RELEASED.
+[10:23:19 WARN]: [io.papermc.paper.util.PaperJvmChecker] *
+[10:23:19 WARN]: [io.papermc.paper.util.PaperJvmChecker] * Please update the version of Java you use to run Paper
+[10:23:19 WARN]: [io.papermc.paper.util.PaperJvmChecker] * to at least Java 16. When Paper for Minecraft 1.17 is
+[10:23:19 WARN]: [io.papermc.paper.util.PaperJvmChecker] * released support for versions of Java before 16 will
+[10:23:19 WARN]: [io.papermc.paper.util.PaperJvmChecker] * be dropped.
+[10:23:19 WARN]: [io.papermc.paper.util.PaperJvmChecker] *
+[10:23:19 WARN]: [io.papermc.paper.util.PaperJvmChecker] * Current Java version: 11.0.33.1
+[10:23:19 WARN]: [io.papermc.paper.util.PaperJvmChecker] *
+[10:23:19 WARN]: [io.papermc.paper.util.PaperJvmChecker] * Check this forum post for more information: 
+[10:23:19 WARN]: [io.papermc.paper.util.PaperJvmChecker] *   https://papermc.io/java16
+[10:23:19 WARN]: [io.papermc.paper.util.PaperJvmChecker] ************************************************************
+[10:23:19 INFO]: Timings Reset
+[10:23:25 INFO]: [RangeSight] Self-test: waiting for chunks near spawn to load...
+[10:23:30 INFO]: [RangeSight] Self-test on Minecraft 1.16.5: expected [beacon square 50, spawner sphere 16, spawner box 4, conduit sphere 96, village area 27], found [village area 27, conduit sphere 96, spawner sphere 16, spawner box 4, beacon square 50], spawn chunks [-6, -9, 12, 9]
+[10:23:30 INFO]: [RangeSight] Range Sight self-test PASS
+[10:23:30 WARN]: [RangeSight] players/de27f018-3633-474e-89ec-73e5191978a2.yml has a mistake (while parsing a flow sequence
+ in 'string', line 1, column 11:
+    particle: [unclosed
+              ^
+expected ',' or ']', but got :
+ in 'string', line 2, column 5:
+      - : :
+        ^
+). Using the default settings for this player; the file was kept as players/de27f018-3633-474e-89ec-73e5191978a2.yml.broken-20261231-102330
+[10:23:30 WARN]: [RangeSight] players/de27f018-3633-474e-89ec-73e5191978a2.yml: particle: use one of: dust, end_rod, flame, happy_villager, crit; using the default for that setting
+[10:23:30 WARN]: [RangeSight] players/de27f018-3633-474e-89ec-73e5191978a2.yml: size: use a number from 0.5 to 4; using the default for that setting
+[10:23:30 INFO]: [RangeSight] Range Sight settings self-test: 183 chunks checked against the server's slime chunks
+[10:23:30 INFO]: [RangeSight] Range Sight settings self-test: nether portals OK, the search area is 16 blocks in the Nether
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: No player was found
+[10:23:30 INFO]: [RangeSight] Self-test: settings menu sent with /tellraw (36 lines)
+[10:23:30 INFO]: [RangeSight] Range Sight settings self-test PASS (485 checks)
+[10:23:31 INFO]: Stopping the server
+[10:23:31 INFO]: Stopping server
+[10:23:31 INFO]: [RangeSight] Disabling RangeSight v1.13.0
+[10:23:31 INFO]: [LogicLib] Disabling LogicLib v0.3.0
+[10:23:31 INFO]: Saving players
+[10:23:31 INFO]: Saving worlds
+[10:23:31 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[10:23:35 INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[10:23:35 INFO]: Saving chunks for level 'ServerLevel[world_nether]'/minecraft:the_nether
+[10:23:36 INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[10:23:36 INFO]: Saving chunks for level 'ServerLevel[world_the_end]'/minecraft:the_end
+[10:23:36 INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[10:23:36 INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[10:23:36 INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[10:23:36 INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[10:23:36 INFO]: Flushing Chunk IO
+[10:23:36 INFO]: Closing Thread Pool
+[10:23:36 INFO]: Closing Server

@@ -1,0 +1,165 @@
+Downloading Minecraft server
+Installing Fabric Loader 0.20.1(1.19.2) on the server
+Downloading required files
+Downloading library org.ow2.asm:asm:9.10.1
+Downloading library org.ow2.asm:asm-analysis:9.10.1
+Downloading library org.ow2.asm:asm-commons:9.10.1
+Downloading library org.ow2.asm:asm-tree:9.10.1
+Downloading library org.ow2.asm:asm-util:9.10.1
+Downloading library net.fabricmc:sponge-mixin:0.17.5+mixin.0.8.7
+Downloading library net.fabricmc:intermediary:1.19.2
+Downloading library net.fabricmc:fabric-loader:0.20.1
+Generating server launch JAR
+Unpacking 1.19.2/server-1.19.2.jar (versions:1.19.2) to versions/1.19.2/server-1.19.2.jar
+Unpacking com/github/oshi/oshi-core/5.8.5/oshi-core-5.8.5.jar (libraries:com.github.oshi:oshi-core:5.8.5) to libraries/com/github/oshi/oshi-core/5.8.5/oshi-core-5.8.5.jar
+Unpacking com/google/code/gson/gson/2.8.9/gson-2.8.9.jar (libraries:com.google.code.gson:gson:2.8.9) to libraries/com/google/code/gson/gson/2.8.9/gson-2.8.9.jar
+Unpacking com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar (libraries:com.google.guava:failureaccess:1.0.1) to libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar
+Unpacking com/google/guava/guava/31.0.1-jre/guava-31.0.1-jre.jar (libraries:com.google.guava:guava:31.0.1-jre) to libraries/com/google/guava/guava/31.0.1-jre/guava-31.0.1-jre.jar
+Unpacking com/mojang/authlib/3.11.49/authlib-3.11.49.jar (libraries:com.mojang:authlib:3.11.49) to libraries/com/mojang/authlib/3.11.49/authlib-3.11.49.jar
+Unpacking com/mojang/brigadier/1.0.18/brigadier-1.0.18.jar (libraries:com.mojang:brigadier:1.0.18) to libraries/com/mojang/brigadier/1.0.18/brigadier-1.0.18.jar
+Unpacking com/mojang/datafixerupper/5.0.28/datafixerupper-5.0.28.jar (libraries:com.mojang:datafixerupper:5.0.28) to libraries/com/mojang/datafixerupper/5.0.28/datafixerupper-5.0.28.jar
+Unpacking com/mojang/javabridge/1.2.24/javabridge-1.2.24.jar (libraries:com.mojang:javabridge:1.2.24) to libraries/com/mojang/javabridge/1.2.24/javabridge-1.2.24.jar
+Unpacking com/mojang/logging/1.0.0/logging-1.0.0.jar (libraries:com.mojang:logging:1.0.0) to libraries/com/mojang/logging/1.0.0/logging-1.0.0.jar
+Unpacking commons-io/commons-io/2.11.0/commons-io-2.11.0.jar (libraries:commons-io:commons-io:2.11.0) to libraries/commons-io/commons-io/2.11.0/commons-io-2.11.0.jar
+Unpacking io/netty/netty-buffer/4.1.77.Final/netty-buffer-4.1.77.Final.jar (libraries:io.netty:netty-buffer:4.1.77.Final) to libraries/io/netty/netty-buffer/4.1.77.Final/netty-buffer-4.1.77.Final.jar
+Unpacking io/netty/netty-codec/4.1.77.Final/netty-codec-4.1.77.Final.jar (libraries:io.netty:netty-codec:4.1.77.Final) to libraries/io/netty/netty-codec/4.1.77.Final/netty-codec-4.1.77.Final.jar
+Unpacking io/netty/netty-common/4.1.77.Final/netty-common-4.1.77.Final.jar (libraries:io.netty:netty-common:4.1.77.Final) to libraries/io/netty/netty-common/4.1.77.Final/netty-common-4.1.77.Final.jar
+Unpacking io/netty/netty-handler/4.1.77.Final/netty-handler-4.1.77.Final.jar (libraries:io.netty:netty-handler:4.1.77.Final) to libraries/io/netty/netty-handler/4.1.77.Final/netty-handler-4.1.77.Final.jar
+Unpacking io/netty/netty-resolver/4.1.77.Final/netty-resolver-4.1.77.Final.jar (libraries:io.netty:netty-resolver:4.1.77.Final) to libraries/io/netty/netty-resolver/4.1.77.Final/netty-resolver-4.1.77.Final.jar
+Unpacking io/netty/netty-transport/4.1.77.Final/netty-transport-4.1.77.Final.jar (libraries:io.netty:netty-transport:4.1.77.Final) to libraries/io/netty/netty-transport/4.1.77.Final/netty-transport-4.1.77.Final.jar
+Unpacking io/netty/netty-transport-classes-epoll/4.1.77.Final/netty-transport-classes-epoll-4.1.77.Final.jar (libraries:io.netty:netty-transport-classes-epoll:4.1.77.Final) to libraries/io/netty/netty-transport-classes-epoll/4.1.77.Final/netty-transport-classes-epoll-4.1.77.Final.jar
+Unpacking io/netty/netty-transport-native-epoll/4.1.77.Final/netty-transport-native-epoll-4.1.77.Final-linux-x86_64.jar (libraries:io.netty:netty-transport-native-epoll:4.1.77.Final:linux-x86_64) to libraries/io/netty/netty-transport-native-epoll/4.1.77.Final/netty-transport-native-epoll-4.1.77.Final-linux-x86_64.jar
+Unpacking io/netty/netty-transport-native-epoll/4.1.77.Final/netty-transport-native-epoll-4.1.77.Final-linux-aarch_64.jar (libraries:io.netty:netty-transport-native-epoll:4.1.77.Final:linux-aarch_64) to libraries/io/netty/netty-transport-native-epoll/4.1.77.Final/netty-transport-native-epoll-4.1.77.Final-linux-aarch_64.jar
+Unpacking io/netty/netty-transport-native-unix-common/4.1.77.Final/netty-transport-native-unix-common-4.1.77.Final.jar (libraries:io.netty:netty-transport-native-unix-common:4.1.77.Final) to libraries/io/netty/netty-transport-native-unix-common/4.1.77.Final/netty-transport-native-unix-common-4.1.77.Final.jar
+Unpacking it/unimi/dsi/fastutil/8.5.6/fastutil-8.5.6.jar (libraries:it.unimi.dsi:fastutil:8.5.6) to libraries/it/unimi/dsi/fastutil/8.5.6/fastutil-8.5.6.jar
+Unpacking net/java/dev/jna/jna/5.10.0/jna-5.10.0.jar (libraries:net.java.dev.jna:jna:5.10.0) to libraries/net/java/dev/jna/jna/5.10.0/jna-5.10.0.jar
+Unpacking net/java/dev/jna/jna-platform/5.10.0/jna-platform-5.10.0.jar (libraries:net.java.dev.jna:jna-platform:5.10.0) to libraries/net/java/dev/jna/jna-platform/5.10.0/jna-platform-5.10.0.jar
+Unpacking net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar (libraries:net.sf.jopt-simple:jopt-simple:5.0.4) to libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar
+Unpacking org/apache/commons/commons-lang3/3.12.0/commons-lang3-3.12.0.jar (libraries:org.apache.commons:commons-lang3:3.12.0) to libraries/org/apache/commons/commons-lang3/3.12.0/commons-lang3-3.12.0.jar
+Unpacking org/apache/logging/log4j/log4j-api/2.17.0/log4j-api-2.17.0.jar (libraries:org.apache.logging.log4j:log4j-api:2.17.0) to libraries/org/apache/logging/log4j/log4j-api/2.17.0/log4j-api-2.17.0.jar
+Unpacking org/apache/logging/log4j/log4j-core/2.17.0/log4j-core-2.17.0.jar (libraries:org.apache.logging.log4j:log4j-core:2.17.0) to libraries/org/apache/logging/log4j/log4j-core/2.17.0/log4j-core-2.17.0.jar
+Unpacking org/apache/logging/log4j/log4j-slf4j18-impl/2.17.0/log4j-slf4j18-impl-2.17.0.jar (libraries:org.apache.logging.log4j:log4j-slf4j18-impl:2.17.0) to libraries/org/apache/logging/log4j/log4j-slf4j18-impl/2.17.0/log4j-slf4j18-impl-2.17.0.jar
+Unpacking org/slf4j/slf4j-api/1.8.0-beta4/slf4j-api-1.8.0-beta4.jar (libraries:org.slf4j:slf4j-api:1.8.0-beta4) to libraries/org/slf4j/slf4j-api/1.8.0-beta4/slf4j-api-1.8.0-beta4.jar
+Starting net.fabricmc.loader.impl.game.minecraft.BundlerClassPathCapture
+[10:26:43] [main/INFO]: Loading Minecraft 1.19.2 with Fabric Loader 0.20.1
+[10:26:43] [main/INFO]: Fabric is preparing JARs on first launch, this may take a few seconds...
+[10:26:43] [main/INFO]: Loading 43 mods:
+	- fabric-api 0.77.0+1.19.2
+	   |-- fabric-api-base 0.4.15+8f4e8eb390
+	   |-- fabric-api-lookup-api-v1 1.6.14+93d8cb8290
+	   |-- fabric-biome-api-v1 9.1.1+16f1e31390
+	   |-- fabric-block-api-v1 1.0.2+e415d50e90
+	   |-- fabric-command-api-v1 1.2.16+f71b366f90
+	   |-- fabric-command-api-v2 2.2.1+413cbbc790
+	   |-- fabric-commands-v0 0.2.33+df3654b390
+	   |-- fabric-containers-v0 0.1.42+df3654b390
+	   |-- fabric-content-registries-v0 3.5.2+7c6cd14d90
+	   |-- fabric-convention-tags-v1 1.3.0+4bc6e26290
+	   |-- fabric-crash-report-info-v1 0.2.8+aeb40ebe90
+	   |-- fabric-data-generation-api-v1 5.3.9+413cbbc790
+	   |-- fabric-dimensions-v1 2.1.35+0d0f210290
+	   |-- fabric-entity-events-v1 1.5.4+9244241690
+	   |-- fabric-events-interaction-v0 0.4.34+562bff6e90
+	   |-- fabric-events-lifecycle-v0 0.2.36+df3654b390
+	   |-- fabric-game-rule-api-v1 1.0.24+b6b6abb490
+	   |-- fabric-item-api-v1 1.6.6+b7d1888890
+	   |-- fabric-item-groups-v0 0.3.39+9244241690
+	   |-- fabric-lifecycle-events-v1 2.2.4+1b46dc7890
+	   |-- fabric-loot-api-v2 1.1.13+83a8659290
+	   |-- fabric-loot-tables-v1 1.1.16+9e7660c690
+	   |-- fabric-message-api-v1 5.0.7+93d8cb8290
+	   |-- fabric-mining-level-api-v1 2.1.24+33fbc73890
+	   |-- fabric-networking-api-v1 1.2.12+def3f86d90
+	   |-- fabric-networking-v0 0.3.29+df3654b390
+	   |-- fabric-object-builder-api-v1 4.2.2+d8ef690890
+	   |-- fabric-particles-v1 1.1.0+ee641e7390
+	   |-- fabric-recipe-api-v1 1.0.2+413cbbc790
+	   |-- fabric-registry-sync-v0 0.9.33+9244241690
+	   |-- fabric-rendering-data-attachment-v1 0.3.19+6e0787e690
+	   |-- fabric-rendering-fluids-v1 3.0.11+4d0d570390
+	   |-- fabric-resource-conditions-api-v1 2.1.2+aae9039d90
+	   |-- fabric-resource-loader-v0 0.8.4+edbdcddb90
+	   |-- fabric-screen-handler-api-v1 1.3.8+1cc24b1b90
+	   |-- fabric-transfer-api-v1 2.1.6+413cbbc790
+	   \-- fabric-transitive-access-wideners-v1 1.3.3+08b73de490
+	- fabricloader 0.20.1
+	   \-- mixinextras 0.5.5
+	- java 17
+	- minecraft 1.19.2
+	- rangesight 1.13.0
+[10:26:43] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/work/range-sight/range-sight/server/libraries/net/fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=Knot/Fabric Env=SERVER
+[10:26:43] [main/INFO]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[10:26:46] [main/INFO]: Building unoptimized datafixer
+[10:26:47] [main/INFO]: Range Sight loaded on Fabric
+[10:26:47] [main/ERROR]: Failed to load properties from file: server.properties
+[10:26:47] [main/INFO]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
+[10:26:49] [main/INFO]: Loaded 7 recipes
+[10:26:49] [main/INFO]: Loaded 1179 advancements
+[10:26:50] [main/INFO]: Applied 0 biome modifications to 0 of 63 new biomes in 1.777 ms
+[10:26:50] [Server thread/INFO]: Starting minecraft server version 1.19.2
+[10:26:50] [Server thread/INFO]: Loading properties
+[10:26:50] [Server thread/INFO]: Default game type: SURVIVAL
+[10:26:50] [Server thread/INFO]: Generating keypair
+[10:26:50] [Server thread/INFO]: Starting Minecraft server on *:25565
+[10:26:50] [Server thread/WARN]: Unable to parse the boolean system property 'java.net.preferIPv6Addresses':system - using the default value: false
+[10:26:50] [Server thread/INFO]: Using epoll channel type
+[10:26:50] [Server thread/INFO]: Preparing level "world"
+[10:27:01] [Server thread/INFO]: Preparing start region for dimension minecraft:overworld
+[10:27:01] [Worker-Main-3/INFO]: Preparing spawn area: 0%
+[10:27:01] [Worker-Main-3/INFO]: Preparing spawn area: 0%
+[10:27:02] [Worker-Main-2/INFO]: Preparing spawn area: 0%
+[10:27:02] [Worker-Main-3/INFO]: Preparing spawn area: 0%
+[10:27:03] [Worker-Main-1/INFO]: Preparing spawn area: 0%
+[10:27:03] [Worker-Main-3/INFO]: Preparing spawn area: 0%
+[10:27:04] [Worker-Main-3/INFO]: Preparing spawn area: 1%
+[10:27:04] [Worker-Main-2/INFO]: Preparing spawn area: 3%
+[10:27:05] [Worker-Main-1/INFO]: Preparing spawn area: 5%
+[10:27:05] [Worker-Main-3/INFO]: Preparing spawn area: 5%
+[10:27:06] [Worker-Main-3/INFO]: Preparing spawn area: 8%
+[10:27:06] [Worker-Main-2/INFO]: Preparing spawn area: 9%
+[10:27:07] [Worker-Main-1/INFO]: Preparing spawn area: 10%
+[10:27:07] [Worker-Main-1/INFO]: Preparing spawn area: 14%
+[10:27:08] [Worker-Main-2/INFO]: Preparing spawn area: 16%
+[10:27:08] [Worker-Main-1/INFO]: Preparing spawn area: 17%
+[10:27:09] [Worker-Main-3/INFO]: Preparing spawn area: 20%
+[10:27:09] [Worker-Main-2/INFO]: Preparing spawn area: 23%
+[10:27:10] [Worker-Main-1/INFO]: Preparing spawn area: 25%
+[10:27:10] [Worker-Main-1/INFO]: Preparing spawn area: 27%
+[10:27:11] [Worker-Main-1/INFO]: Preparing spawn area: 30%
+[10:27:11] [Worker-Main-2/INFO]: Preparing spawn area: 32%
+[10:27:12] [Worker-Main-1/INFO]: Preparing spawn area: 34%
+[10:27:12] [Worker-Main-1/INFO]: Preparing spawn area: 37%
+[10:27:13] [Worker-Main-1/INFO]: Preparing spawn area: 40%
+[10:27:13] [Worker-Main-1/INFO]: Preparing spawn area: 43%
+[10:27:14] [Worker-Main-2/INFO]: Preparing spawn area: 46%
+[10:27:14] [Worker-Main-1/INFO]: Preparing spawn area: 48%
+[10:27:15] [Worker-Main-1/INFO]: Preparing spawn area: 52%
+[10:27:15] [Worker-Main-3/INFO]: Preparing spawn area: 54%
+[10:27:16] [Worker-Main-3/INFO]: Preparing spawn area: 57%
+[10:27:16] [Worker-Main-1/INFO]: Preparing spawn area: 59%
+[10:27:17] [Worker-Main-2/INFO]: Preparing spawn area: 62%
+[10:27:17] [Worker-Main-2/INFO]: Preparing spawn area: 65%
+[10:27:18] [Worker-Main-1/INFO]: Preparing spawn area: 68%
+[10:27:18] [Worker-Main-3/INFO]: Preparing spawn area: 72%
+[10:27:19] [Worker-Main-1/INFO]: Preparing spawn area: 74%
+[10:27:19] [Worker-Main-2/INFO]: Preparing spawn area: 76%
+[10:27:20] [Worker-Main-2/INFO]: Preparing spawn area: 80%
+[10:27:20] [Worker-Main-3/INFO]: Preparing spawn area: 82%
+[10:27:21] [Worker-Main-2/INFO]: Preparing spawn area: 86%
+[10:27:21] [Worker-Main-1/INFO]: Preparing spawn area: 87%
+[10:27:22] [Worker-Main-1/INFO]: Preparing spawn area: 90%
+[10:27:22] [Worker-Main-2/INFO]: Preparing spawn area: 93%
+[10:27:23] [Worker-Main-1/INFO]: Preparing spawn area: 96%
+[10:27:23] [Server thread/INFO]: Time elapsed: 22347 ms
+[10:27:23] [Server thread/INFO]: Done (32.728s)! For help, type "help"
+[10:27:28] [Server thread/INFO]: Stopping the server
+[10:27:28] [Server thread/INFO]: Stopping server
+[10:27:28] [Server thread/INFO]: Saving players
+[10:27:28] [Server thread/INFO]: Saving worlds
+[10:27:29] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[10:27:30] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[10:27:30] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[10:27:30] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[10:27:30] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[10:27:30] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[10:27:30] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
